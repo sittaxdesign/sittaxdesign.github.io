@@ -325,3 +325,7 @@ figcaption { color: var(--typography-secondary); }
 .button-primary.st-neutro.style-outline { border-color: var(--border-default); color: var(--typography-neutral-dark); }
 .exemplo-previa .button-primary, .exemplo-previa .button-secondary, .dd-exemplo .button-primary, .dd-exemplo .button-secondary { cursor: default; }
 .esquematico { margin-left: auto; align-self: flex-start; }
+
+/* figura do círculo do grafismo (Sobre o Mandala DS) */
+.figura-grafismo { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-tiny); margin: var(--spacing-medium) 0; }
+.figura-grafismo img { display: block; width: var(--spacing-super); height: var(--spacing-super); }
