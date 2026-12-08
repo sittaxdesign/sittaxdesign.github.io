@@ -1,0 +1,72 @@
+/* [PROPOSTA] Entrada da tela em blocos: o conteúdo sobe de baixo para cima, perto do fim aparece o título
+   e por último o menu contextual. Os atrasos (--d) são calculados em animacao.js.
+   Cartões e menu contextual: 1) uma linha desenha o contorno, 2) o conteúdo aparece de cima para baixo, 3) o fundo preenche. */
+@property --asst-ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@property --asst-p { syntax: "<percentage>"; initial-value: 0%; inherits: false; }
+@keyframes anim-bloco { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes anim-borda { 0% { --asst-ang: 0deg; opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { --asst-ang: 300deg; opacity: 0; } }
+@keyframes cartao-linha { 0% { --asst-p: 0%; opacity: 1; } 85% { --asst-p: 100%; opacity: 1; } 100% { --asst-p: 100%; opacity: 0; } }
+@keyframes cartao-borda { from { border-color: transparent; } to { border-color: var(--lin, var(--border-dark)); } }
+@keyframes cartao-fundo { from { background-color: transparent; } }
+@keyframes cartao-item { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+
+/* blocos soltos (título, mensagens, progresso...): sobem e aparecem; os cartões e seus contêineres se desenham sozinhos */
+.entrando .pagina > *:not(:is(.card-pagina, .proxima, .card-emp, .fase, .passo-card, .mt-stat, .corpo, .lay, .passo-corpo, .assistente-cfg, .mt-stats, .mt-ajuda)) { animation: anim-bloco .52s cubic-bezier(.33, 1, .68, 1) backwards; animation-delay: var(--d, 0ms); }
+
+/* cartões e menu contextual */
+.entrando .card-pagina, .entrando .proxima, .entrando .card-emp, .entrando .fase, .entrando .passo-card, .entrando .mt-stat, .entrando .menu-flut { position: relative; }
+.entrando .menu-flut { position: relative; --lin: var(--border-dark); }
+.entrando .menu-nota { animation: cartao-item .3s cubic-bezier(.33, 1, .68, 1) backwards; animation-delay: calc(var(--d, 0ms) + 700ms); }
+.entrando .card-pagina, .entrando .proxima, .entrando .card-emp, .entrando .fase, .entrando .passo-card, .entrando .mt-stat, .entrando .menu-flut { animation: cartao-fundo .4s ease-out backwards, cartao-borda .15s linear backwards; animation-delay: calc(var(--d, 0ms) + 620ms), calc(var(--d, 0ms) + 440ms); }
+.entrando .card-pagina::after, .entrando .proxima::after, .entrando .card-emp::after, .entrando .fase::after, .entrando .passo-card::after, .entrando .mt-stat::after, .entrando .menu-flut::after { content: ""; position: absolute; inset: calc(-1 * var(--border-min)); padding: var(--border-min); border-radius: inherit; pointer-events: none;
+  background: conic-gradient(from 0deg, var(--lin, var(--border-dark)) var(--asst-p), transparent 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: cartao-linha .55s ease-in-out both; animation-delay: var(--d, 0ms); }
+.entrando .card-pagina > *, .entrando .proxima > *, .entrando .card-emp > *, .entrando .fase > *, .entrando .passo-card > *, .entrando .mt-stat > *, .entrando .menu-flut > * { animation: cartao-item .3s cubic-bezier(.33, 1, .68, 1) backwards; animation-delay: calc(var(--d, 0ms) + 320ms + var(--k, 0) * 45ms); }
+.entrando .card-pagina > :nth-child(1), .entrando .proxima > :nth-child(1), .entrando .card-emp > :nth-child(1), .entrando .fase > :nth-child(1), .entrando .passo-card > :nth-child(1), .entrando .mt-stat > :nth-child(1) { --k: 0; }
+.entrando .card-pagina > :nth-child(2), .entrando .proxima > :nth-child(2), .entrando .card-emp > :nth-child(2), .entrando .fase > :nth-child(2), .entrando .passo-card > :nth-child(2), .entrando .mt-stat > :nth-child(2) { --k: 1; }
+.entrando .card-pagina > :nth-child(3), .entrando .proxima > :nth-child(3), .entrando .card-emp > :nth-child(3), .entrando .fase > :nth-child(3), .entrando .passo-card > :nth-child(3), .entrando .mt-stat > :nth-child(3) { --k: 2; }
+.entrando .card-pagina > :nth-child(4), .entrando .proxima > :nth-child(4), .entrando .card-emp > :nth-child(4), .entrando .fase > :nth-child(4), .entrando .passo-card > :nth-child(4), .entrando .mt-stat > :nth-child(4) { --k: 3; }
+.entrando .card-pagina > :nth-child(5), .entrando .proxima > :nth-child(5), .entrando .card-emp > :nth-child(5), .entrando .fase > :nth-child(5), .entrando .passo-card > :nth-child(5), .entrando .mt-stat > :nth-child(5) { --k: 4; }
+.entrando .card-pagina > :nth-child(6), .entrando .proxima > :nth-child(6), .entrando .card-emp > :nth-child(6), .entrando .fase > :nth-child(6), .entrando .passo-card > :nth-child(6), .entrando .mt-stat > :nth-child(6) { --k: 5; }
+.entrando .card-pagina > :nth-child(7), .entrando .proxima > :nth-child(7), .entrando .card-emp > :nth-child(7), .entrando .fase > :nth-child(7), .entrando .passo-card > :nth-child(7), .entrando .mt-stat > :nth-child(7) { --k: 6; }
+.entrando .card-pagina > :nth-child(8), .entrando .proxima > :nth-child(8), .entrando .card-emp > :nth-child(8), .entrando .fase > :nth-child(8), .entrando .passo-card > :nth-child(8), .entrando .mt-stat > :nth-child(8) { --k: 7; }
+.entrando .card-pagina > :nth-child(9), .entrando .proxima > :nth-child(9), .entrando .card-emp > :nth-child(9), .entrando .fase > :nth-child(9), .entrando .passo-card > :nth-child(9), .entrando .mt-stat > :nth-child(9) { --k: 8; }
+.entrando .card-pagina > :nth-child(10), .entrando .proxima > :nth-child(10), .entrando .card-emp > :nth-child(10), .entrando .fase > :nth-child(10), .entrando .passo-card > :nth-child(10), .entrando .mt-stat > :nth-child(10) { --k: 9; }
+.entrando .card-pagina > :nth-child(11), .entrando .proxima > :nth-child(11), .entrando .card-emp > :nth-child(11), .entrando .fase > :nth-child(11), .entrando .passo-card > :nth-child(11), .entrando .mt-stat > :nth-child(11) { --k: 10; }
+.entrando .card-pagina > :nth-child(12), .entrando .proxima > :nth-child(12), .entrando .card-emp > :nth-child(12), .entrando .fase > :nth-child(12), .entrando .passo-card > :nth-child(12), .entrando .mt-stat > :nth-child(12) { --k: 11; }
+.entrando .card-pagina > :nth-child(13), .entrando .proxima > :nth-child(13), .entrando .card-emp > :nth-child(13), .entrando .fase > :nth-child(13), .entrando .passo-card > :nth-child(13), .entrando .mt-stat > :nth-child(13) { --k: 12; }
+.entrando .card-pagina > :nth-child(14), .entrando .proxima > :nth-child(14), .entrando .card-emp > :nth-child(14), .entrando .fase > :nth-child(14), .entrando .passo-card > :nth-child(14), .entrando .mt-stat > :nth-child(14) { --k: 13; }
+.entrando .menu-flut > :nth-child(1) { --k: 0; }
+.entrando .menu-flut > :nth-child(2) { --k: 1; }
+.entrando .menu-flut > :nth-child(3) { --k: 2; }
+.entrando .menu-flut > :nth-child(4) { --k: 3; }
+.entrando .menu-flut > :nth-child(5) { --k: 4; }
+.entrando .menu-flut > :nth-child(6) { --k: 5; }
+.entrando .menu-flut > :nth-child(7) { --k: 6; }
+.entrando .menu-flut > :nth-child(8) { --k: 7; }
+.entrando .menu-flut > :nth-child(9) { --k: 8; }
+.entrando .menu-flut > :nth-child(10) { --k: 9; }
+.entrando .menu-flut > :nth-child(11) { --k: 10; }
+.entrando .menu-flut > :nth-child(12) { --k: 11; }
+.entrando .menu-flut > :nth-child(13) { --k: 12; }
+.entrando .menu-flut > :nth-child(14) { --k: 13; }
+.entrando .menu-flut > :nth-child(15) { --k: 14; }
+.entrando .menu-flut > :nth-child(16) { --k: 15; }
+.entrando .menu-flut > :nth-child(17) { --k: 16; }
+.entrando .menu-flut > :nth-child(18) { --k: 17; }
+.entrando .menu-flut > :nth-child(19) { --k: 18; }
+.entrando .menu-flut > :nth-child(20) { --k: 19; }
+
+/* mensagens: um arco na cor da própria borda percorre o contorno e some */
+.entrando .messagebox-horizontal { position: relative; }
+.entrando .messagebox-horizontal::after { content: ""; position: absolute; inset: 0; padding: var(--border-medium); border-radius: inherit; pointer-events: none; opacity: 0;
+  background: conic-gradient(from var(--asst-ang), transparent 0 55%, var(--anel, var(--border-darker)) 85%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: anim-borda 1s ease-in-out both; animation-delay: var(--d, 0ms); }
+.entrando .messagebox-horizontal.type-error { --anel: transparent; }
+.entrando .messagebox-horizontal.type-alert { --anel: var(--border-warningbox); }
+.entrando .messagebox-horizontal.type-info { --anel: var(--border-infobox); }
+.entrando .messagebox-horizontal.type-success { --anel: var(--border-successbox); }
+
+@media (prefers-reduced-motion: reduce) { .entrando .pagina > *, .entrando .pagina *, .entrando .pagina *::after, .entrando .menu-flut, .entrando .menu-flut::after, .entrando .menu-flut > * { animation: none !important; } }

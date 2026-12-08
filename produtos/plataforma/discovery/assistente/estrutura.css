@@ -1,0 +1,688 @@
+/* [PROPOSTA] Estrutura nova (body.lay2): sem barra superior, faixa lateral de ícones, linha do tempo das etapas
+   no topo e menu contextual à direita. Carregado depois de linguagem.css.
+   Espaços: entre blocos 24px (spacing-default), gap 16px (spacing-medium), margem 24px (spacing-default). */
+body.lay2 { --rail: 64px; --ctx: 264px; }
+body.lay2 [data-screen] { position: relative; }
+body.lay2 .navbar, body.lay2 .title-bar-hub, body.lay2 .saudacao { display: none; }
+body.lay2 .pagina { row-gap: var(--spacing-default); column-gap: var(--spacing-medium); padding: var(--spacing-default); padding-left: calc(var(--rail) + var(--spacing-default)); min-height: 0; }
+body.lay2 .rodape-pagina { padding-left: calc(var(--rail) + var(--spacing-default)); padding-right: var(--spacing-default); }
+body.lay2 .corpo, body.lay2 .lay, body.lay2 .passo-corpo, body.lay2 .assistente-cfg, body.lay2 .mt-stats, body.lay2 .mt-ajuda { column-gap: var(--spacing-medium); row-gap: var(--spacing-medium); }
+body.lay2 .card-pagina, body.lay2 .proxima { gap: var(--spacing-medium); }
+body.lay2 .com-menu .pagina, body.lay2 .com-menu .rodape-pagina { padding-right: var(--spacing-default); }
+body.lay2 .com-menu .pagina, body.lay2 .com-menu .rodape-pagina { padding-left: calc(var(--ctx) + var(--spacing-default) + var(--spacing-default)); }
+@media (max-width: 1279px) { body.lay2 .com-menu .pagina, body.lay2 .com-menu .rodape-pagina { padding-left: var(--spacing-default); } }
+
+/* mensagem wall: começa depois da faixa lateral */
+body.lay2 .msg-topo.messagebox-horizontal { padding-left: calc(var(--rail) + var(--spacing-default)); padding-right: var(--spacing-default); }
+
+/* faixa lateral: só ícones; ao passar o mouse abre semitransparente sobre a tela */
+.rail { position: absolute; left: 0; top: 0; bottom: 0; width: var(--rail); z-index: 60; }
+.rail-painel { position: sticky; top: calc(var(--proto-barra, 0px) / var(--proto-zoom, 1)); height: calc((100vh - var(--proto-barra, 0px)) / var(--proto-zoom, 1)); width: var(--rail); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--spacing-min); padding: var(--spacing-default) var(--spacing-small); overflow: hidden; transition: width .25s ease, background-color .25s ease, box-shadow .25s ease; border-radius: 0 var(--radius-default) var(--radius-default) 0; }
+.rail-painel:hover, .rail-painel:focus-within { width: 248px; background: color-mix(in srgb, var(--surface-default) 82%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: var(--shadow-elevation-3); }
+.rail-topo { height: 40px; display: flex; align-items: center; padding-left: var(--spacing-small); margin-bottom: var(--spacing-small); opacity: 0; transition: opacity .2s ease; white-space: nowrap; flex: none; }
+.rail-painel:hover .rail-topo, .rail-painel:focus-within .rail-topo { opacity: 1; }
+.rail-topo .marca { height: 24px; width: auto; }
+.rail-it { display: flex; align-items: center; gap: var(--spacing-medium); height: 44px; padding: 0 var(--spacing-small); border-radius: var(--radius-small); color: var(--typography-secondary); text-decoration: none; position: relative; flex: none; }
+.rail-it svg { flex: none; }
+.rail-rot { font: 400 16px/1.3 var(--font-base); white-space: nowrap; opacity: 0; transition: opacity .2s ease; }
+.rail-painel:hover .rail-rot, .rail-painel:focus-within .rail-rot { opacity: 1; }
+.rail-it:hover { background: color-mix(in srgb, var(--surface-blank) 65%, var(--border-dark)); color: var(--typography-black); }
+.rail-it.on { color: var(--typography-black); background: var(--surface-soft); box-shadow: inset 0 0 0 var(--border-min) var(--border-dark); }
+.rail-it.on svg { color: var(--lg-escuro); }
+.rail-it:focus-visible { outline: 2px solid var(--border-info); outline-offset: -2px; }
+.rail-user { margin-top: auto; display: flex; align-items: center; gap: var(--spacing-medium); padding: 0 var(--spacing-tiny); height: 44px; flex: none; }
+.rail-user .avatar { width: 32px; height: 32px; border-radius: var(--radius-max); background: var(--surface-primary); color: var(--typography-contrast); display: grid; place-items: center; font: 600 13px/1 var(--font-base); flex: none; }
+.rail-user .rail-rot { font-size: 14px; color: var(--typography-secondary); }
+
+/* linha do tempo: a etapa atual fica à esquerda, como um título pequeno */
+.linha-etapas { display: flex; align-items: center; gap: var(--spacing-medium); min-width: 0; min-height: 36px; }
+.le-voltar { flex: none; }
+.le-emp { flex: none; font: 600 16px/1.3 var(--font-base); color: var(--typography-secondary); white-space: nowrap; }
+.le-sep { flex: none; width: var(--border-min); height: 20px; background: var(--border-dark); }
+.le-tit { font: 600 20px/1.3 var(--font-base); color: var(--typography-primary); }
+.le-trilha { flex: 1; min-width: 0; display: flex; align-items: center; margin: 0; padding: 0 var(--spacing-medium) 0 0; list-style: none; overflow-x: auto; scrollbar-width: none; position: relative; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
+.le-trilha::-webkit-scrollbar { display: none; }
+.le-it { flex: none; display: flex; align-items: center; }
+.le-it + .le-it::before { content: ""; width: 24px; height: var(--border-medium); background: var(--border-darker); margin: 0 var(--spacing-tiny); }
+.le-it a { display: flex; align-items: center; gap: var(--spacing-tiny); height: 32px; padding: 0 var(--spacing-tiny); border-radius: var(--radius-tiny); color: var(--typography-secondary); text-decoration: none; font: 400 14px/1.3 var(--font-base); white-space: nowrap; }
+.le-it a:hover { background: color-mix(in srgb, var(--surface-blank) 65%, var(--border-dark)); color: var(--typography-black); }
+.le-it a[data-sem-tela] { cursor: default; }
+.le-pt { width: 10px; height: 10px; border-radius: var(--radius-max); border: var(--border-medium) solid var(--border-dark); background: var(--surface-default); box-sizing: border-box; flex: none; }
+.le-c { min-width: 20px; height: 18px; padding: 0 var(--spacing-tiny); box-sizing: border-box; border-radius: var(--radius-tiny); background: var(--surface-neutral-contrast); color: var(--typography-neutral-dark); font: 600 12px/18px var(--font-base); text-align: center; }
+.le-it.atual a { font: 600 20px/1.3 var(--font-base); color: var(--typography-primary); height: 36px; }
+.le-it.atual .le-pt { background: var(--lg-escuro); border-color: var(--lg-escuro); }
+.le-dir { flex: none; display: flex; align-items: center; gap: var(--spacing-medium); margin-left: auto; }
+.le-dir .progresso-mes { display: flex; }
+.le-pers { flex: none; white-space: nowrap; }
+
+/* menu contextual à direita, sem fundo */
+body.lay2 .menu-trilho { right: auto; left: var(--spacing-default); width: var(--ctx); top: 0; }
+body.lay2 .menu-col { margin-top: var(--spacing-default); top: calc(var(--proto-barra, 56px) + var(--spacing-default)); }
+body.lay2 .menu-flut { background: transparent; border: 0; box-shadow: none; border-radius: 0; padding: 0; }
+body.lay2 .menu-flut .mf-it, body.lay2 .menu-flut .mf-emp { padding-left: var(--spacing-small); padding-right: var(--spacing-small); }
+body.lay2 .menu-flut .mf-it { min-height: 40px; font-size: 16px; }
+body.lay2 .menu-flut .mf-it.on { background: transparent; box-shadow: none; font-weight: 600; }
+body.lay2 .menu-flut .mf-it.on::before { display: none; }
+.mf-emp { display: flex; align-items: center; gap: var(--spacing-small); min-height: 48px; border-radius: var(--radius-small); text-decoration: none; color: var(--typography-primary); font: 400 16px/1.3 var(--font-base); cursor: pointer; flex: none; }
+.mf-emp .mf-t small { display: block; font: 400 13px/1.3 var(--font-base); color: var(--typography-secondary); }
+.mf-emp .mf-seta-d { width: 12px; height: 12px; color: var(--typography-secondary); }
+.menu-flut .mf-emp:hover { background: color-mix(in srgb, var(--surface-blank) 65%, var(--border-dark)); }
+.mf-vazio { margin: 0; padding: 0 var(--spacing-small); font: 400 14px/1.4 var(--font-base); color: var(--typography-secondary); }
+
+/* Início: menos títulos. A fila e os vencimentos se explicam pelo conteúdo */
+body.lay2 .proxima .textos > .rot, body.lay2 .corpo .cab-card h2, body.lay2 .col .cab-card, body.lay2 .proxima .linha-info .tags.type-neutral { display: none; }
+body.lay2 .corpo .cab-card { justify-content: flex-end; }
+body.lay2 .proxima .linha-titulo { gap: var(--spacing-small); }
+body.lay2 .le-dir .pm-t { white-space: nowrap; }
+.le-dir .progresso-mes { align-items: center; gap: var(--spacing-small); position: relative; }
+.le-dir .progresso-mes .pm-t { font: 600 14px/1.3 var(--font-base); color: var(--typography-secondary); white-space: nowrap; }
+.le-dir .progresso-mes .chart-progressbar { width: 72px; flex: none; }
+.le-dir .progresso-mes .tooltip { top: 100%; left: 50%; transform: translateX(-50%); margin-top: var(--spacing-tiny); }
+
+/* a tela ocupa a altura toda da janela (o zoom do protótipo encolhe a tela; compensa-se aqui) */
+body.lay2 [data-screen] { min-height: calc((100vh - var(--proto-barra, 0px)) / var(--proto-zoom, 1)); }
+
+/* linha do tempo: etapa concluída com check verde, pendente em âmbar, atual em destaque azul */
+.le-trilha { padding: var(--spacing-tiny) var(--spacing-medium) var(--spacing-tiny) 0; }
+.le-it .le-pt { width: 18px; height: 18px; display: grid; place-items: center; border-color: var(--border-warning); background: var(--surface-default); }
+.le-it.feito .le-pt { background: var(--surface-success-darker); border-color: var(--surface-success-darker); color: var(--typography-contrast); }
+.le-it.feito a { color: var(--typography-success-dark); }
+.le-it.pend .le-c { background: var(--surface-warning-contrast); color: var(--typography-warning-dark); }
+.le-it + .le-it::before { background: var(--border-dark); }
+.le-it.feito + .le-it::before { background: var(--surface-success-darker); }
+.le-it.atual a { background: var(--surface-info); color: var(--typography-info-dark); padding: 0 var(--spacing-small); border-radius: var(--radius-small); box-shadow: inset 0 0 0 var(--border-medium) var(--border-info); }
+.le-it.atual .le-pt { background: var(--border-info); border-color: var(--border-info); }
+.le-it.atual .le-c { background: var(--border-info); color: var(--typography-contrast); }
+
+/* duas linhas: voltar, empresa e controles em cima; a linha do tempo ocupa a largura toda embaixo */
+.linha-etapas { flex-wrap: wrap; row-gap: var(--spacing-small); }
+.linha-etapas .le-dir { order: 2; }
+.linha-etapas .le-trilha { order: 3; flex: 1 0 100%; padding-right: 0; }
+.linha-etapas .le-emp { font-size: 20px; color: var(--typography-primary); }
+.linha-etapas .le-sep { display: none; }
+.le-it.atual a { background: var(--surface-info-contrast); }
+.le-it.atual .le-pt { background: var(--typography-info-dark); border-color: var(--typography-info-dark); }
+.le-it.atual .le-c { background: var(--typography-info-dark); }
+
+/* a linha de cima vai até a borda direita da tela; o menu contextual flutua logo abaixo dela */
+@media (min-width: 1280px) { body.lay2 .com-menu .linha-etapas { margin-left: calc(-1 * (var(--ctx) + var(--spacing-medium))); } }
+body.lay2 .menu-col { margin-top: var(--spacing-medium); }
+
+/* faixa lateral: ícone centralizado na faixa fechada; selecionado em laranja, sem borda */
+.rail-it { padding: 0 var(--spacing-tiny); }
+.rail-user { padding: 0 var(--spacing-min); }
+.rail-it.on { background: color-mix(in srgb, var(--surface-primary) 14%, transparent); box-shadow: none; color: var(--surface-primary); font-weight: 600; }
+.rail-it.on svg { color: var(--surface-primary); }
+.rail-it.on:hover { background: color-mix(in srgb, var(--surface-primary) 22%, transparent); color: var(--surface-primary); }
+
+/* ícones do menu centralizados na vertical; logo no topo e usuário na base */
+.rail-painel { justify-content: center; }
+.rail-topo { position: absolute; top: var(--spacing-default); left: var(--spacing-small); margin: 0; }
+.rail-user { position: absolute; bottom: var(--spacing-default); left: var(--spacing-small); margin: 0; }
+
+/* etapas da esteira: bloco de largura toda abaixo da mensagem de erro; ícone em cima, nome embaixo, linha ligando os pontos */
+.faixa-etapas { background: var(--surface-default); border-bottom: var(--border-min) solid var(--border-dark); padding: var(--spacing-small) var(--spacing-default) var(--spacing-small) calc(var(--rail) + var(--spacing-default)); position: relative; z-index: 1; }
+.faixa-etapas .le-trilha { display: flex; align-items: flex-start; padding: 0; margin: 0; list-style: none; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: none; mask-image: none; position: relative; }
+.faixa-etapas .le-it { flex: 0 0 140px; position: relative; display: block; text-align: center; }
+.faixa-etapas .le-it a, .faixa-etapas .le-it.atual a { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-tiny); height: auto; padding: 0 var(--spacing-tiny); background: transparent; box-shadow: none; border-radius: 0; font: 400 14px/1.3 var(--font-base); color: var(--typography-secondary); }
+.faixa-etapas .le-it a:hover { background: transparent; color: var(--typography-black); }
+.faixa-etapas .le-it .le-pt { width: 20px; height: 20px; border-width: var(--border-medium); border-color: var(--border-darker); background: var(--surface-default); color: var(--typography-contrast); position: relative; z-index: 1; }
+.faixa-etapas .le-it.feito .le-pt { background: var(--surface-success-darker); border-color: var(--surface-success-darker); }
+.faixa-etapas .le-it.atual .le-pt { background: var(--surface-default); border-color: var(--surface-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--surface-primary) 20%, transparent); }
+.faixa-etapas .le-it.atual .le-pt::after { content: ""; width: 8px; height: 8px; border-radius: var(--radius-max); background: var(--surface-primary); }
+.faixa-etapas .le-it.atual a { color: var(--typography-primary); font-weight: 600; }
+.faixa-etapas .le-it.feito a { color: var(--typography-secondary); }
+.faixa-etapas .le-n { max-width: 128px; }
+.faixa-etapas .le-c, .faixa-etapas .le-it.pend .le-c, .faixa-etapas .le-it.atual .le-c { display: inline-block; margin-left: var(--spacing-tiny); background: var(--surface-neutral-contrast); color: var(--typography-neutral-dark); }
+/* linha ligando os pontos: cinza; do concluído ao ainda não feito, vai do verde ao cinza */
+.faixa-etapas .le-it + .le-it::before { content: ""; position: absolute; top: 9px; left: calc(-50% + 16px); width: calc(100% - 32px); height: var(--border-medium); margin: 0; border-radius: var(--radius-max); background: var(--border-dark); }
+.faixa-etapas .le-it.feito + .le-it.feito::before { background: var(--surface-success-darker); }
+.faixa-etapas .le-it.feito + .le-it:not(.feito)::before { background: linear-gradient(90deg, var(--surface-success-darker), var(--border-dark)); }
+/* a linha de cima fica só com voltar, empresa, progresso e ajuda */
+.linha-etapas { min-height: 40px; }
+.faixa-etapas { display: flex; align-items: center; gap: var(--spacing-medium); }
+.faixa-etapas .le-trilha { flex: 1; min-width: 0; }
+.faixa-etapas .le-dir { flex: none; margin-left: 0; }
+.linha-etapas:empty { display: none; }
+
+/* menu principal: faixa semitransparente de ponta a ponta, sem borda nem sombra; avatar no topo */
+.rail-painel, .rail-painel:hover, .rail-painel:focus-within { background: color-mix(in srgb, var(--surface-default) 60%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: none; border: 0; border-radius: 0; }
+.rail-painel:hover, .rail-painel:focus-within { background: color-mix(in srgb, var(--surface-default) 78%, transparent); }
+.rail-topo { display: none; }
+.rail-user { top: var(--spacing-default); bottom: auto; }
+
+/* menu aberto: sem caixa; um degradê vai da borda esquerda até sumir sobre a tela, e os rótulos ficam soltos sobre o conteúdo */
+.rail-painel:hover, .rail-painel:focus-within { width: 300px; background: linear-gradient(90deg, color-mix(in srgb, var(--surface-default) 94%, transparent) 0%, color-mix(in srgb, var(--surface-default) 80%, transparent) 55%, transparent 100%); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.rail-painel::before { content: ""; position: absolute; inset: 0; z-index: -1; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent); mask-image: linear-gradient(90deg, #000 40%, transparent); opacity: 0; transition: opacity .25s ease; }
+.rail-painel:hover::before, .rail-painel:focus-within::before { opacity: 1; }
+.rail-painel { isolation: isolate; }
+.rail-painel:hover .rail-it:not(.on):hover, .rail-painel:focus-within .rail-it:not(.on):hover { background: transparent; color: var(--typography-black); }
+.rail-painel:hover .rail-it.on, .rail-painel:focus-within .rail-it.on { background: transparent; }
+.rail-painel:hover .rail-it.on::before, .rail-painel:focus-within .rail-it.on::before { content: ""; position: absolute; left: calc(-1 * var(--spacing-tiny)); top: 10px; bottom: 10px; width: var(--border-medium); border-radius: var(--radius-max); background: var(--surface-primary); }
+.rail-painel:hover .rail-rot, .rail-painel:focus-within .rail-rot { font-size: 18px; font-weight: 600; }
+.rail-painel:hover .rail-user .rail-rot { font-size: 16px; font-weight: 400; }
+.rail-painel:hover, .rail-painel:focus-within { background: linear-gradient(90deg, color-mix(in srgb, var(--surface-default) 96%, transparent) 0%, color-mix(in srgb, var(--surface-default) 90%, transparent) 62%, transparent 100%); }
+/* a linha encosta nos ícones: vai de centro a centro, por trás dos pontos */
+.faixa-etapas .le-it + .le-it::before { left: -50%; width: 100%; border-radius: 0; }
+.faixa-etapas .le-it .le-pt { z-index: 2; }
+
+/* o menu principal começa abaixo da mensagem de erro e das etapas (posição ajustada em estrutura.js) */
+.rail-painel { position: fixed; left: 0; }
+
+/* menu lateral oculto por enquanto */
+body.lay2 { --rail: 0px; }
+body.lay2 .rail { display: none; }
+
+/* Início = situação de todas as empresas, cada linha com a ação que ela pede */
+body.lay2 [data-screen="01-inicio"] :is(.saudacao, .progresso-dia, .proxima, .corpo) { display: none; }
+.visao { gap: var(--spacing-small); }
+.visao-filtros { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-medium); flex-wrap: wrap; }
+.visao-filtros .campo-de-texto { width: 300px; }
+.visao .mt-lin { min-height: 64px; }
+.visao .mt-lin .button-primary, .visao .mt-lin .button-secondary { justify-self: end; white-space: nowrap; }
+.visao-onde { color: var(--typography-secondary); font-size: 14px; }
+.visao-rodape { margin: 0; font: 400 14px/1.3 var(--font-base); color: var(--typography-secondary); text-align: center; }
+
+/* rodapé fixo; o andamento do mês fica no centro */
+body.lay2 .rodape-pagina { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--spacing-medium); padding: var(--spacing-small) var(--spacing-default); background: color-mix(in srgb, var(--surface-default) 92%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: var(--border-min) solid var(--border-darker); box-sizing: border-box; }
+body.lay2 .rodape-pagina > :last-child { text-align: right; }
+body.lay2 .rodape-pagina .progresso-mes { display: flex; align-items: center; gap: var(--spacing-small); position: relative; }
+body.lay2 .rodape-pagina .progresso-mes .pm-t { font: 600 14px/1.3 var(--font-base); color: var(--typography-secondary); white-space: nowrap; }
+body.lay2 .rodape-pagina .progresso-mes .chart-progressbar { width: 200px; flex: none; }
+body.lay2 .rodape-pagina .progresso-mes .tooltip { top: auto; bottom: 100%; left: 50%; transform: translateX(-50%); margin: 0 0 var(--spacing-tiny); }
+body.lay2 .pagina { padding-bottom: calc(var(--spacing-default) + 72px); }
+body.lay2 .com-menu .rodape-pagina { padding-left: var(--spacing-default); padding-right: var(--spacing-default); }
+
+/* rodapé só com o andamento do mês, centralizado */
+body.lay2 .rodape-pagina { display: flex; justify-content: center; }
+body.lay2 .rodape-pagina > span:not(.progresso-mes) { display: none; }
+
+/* rodapé menor, na largura do conteúdo da página */
+body.lay2 .rodape-pagina { left: var(--spacing-default); right: var(--spacing-default); padding: var(--spacing-tiny) var(--spacing-default); border: var(--border-min) solid var(--border-darker); border-bottom: 0; border-radius: var(--radius-small) var(--radius-small) 0 0; }
+@media (min-width: 1280px) { body.lay2 .com-menu .rodape-pagina { right: calc(var(--ctx) + var(--spacing-default) + var(--spacing-medium)); padding-left: var(--spacing-default); padding-right: var(--spacing-default); } }
+body.lay2 .pagina { padding-bottom: calc(var(--spacing-default) + 48px); }
+/* a linha inteira da empresa leva direto ao fluxo pendente dela */
+.linha-ir { cursor: pointer; border-radius: var(--radius-tiny); }
+.linha-ir:hover { background: var(--surface-default-hover); }
+
+/* seleção de empresa (Início): sem menu de contexto, a página usa a largura toda */
+body.lay2 [data-screen="01-inicio"] .menu-trilho { display: none; }
+body.lay2 [data-screen="01-inicio"].com-menu .pagina, body.lay2 [data-screen="01-inicio"].com-menu .rodape-pagina { padding-left: var(--spacing-default); }
+body.lay2 [data-screen="01-inicio"].com-menu .linha-etapas { margin-left: 0; }
+@media (min-width: 1280px) { body.lay2 [data-screen="01-inicio"].com-menu .rodape-pagina { right: var(--spacing-default); } }
+.visao-prog { display: flex; align-items: center; gap: var(--spacing-small); }
+.visao-prog .chart-progressbar { flex: 1; min-width: 56px; }
+.visao-prog-n { font: 600 13px/1.3 var(--font-base); color: var(--typography-secondary); white-space: nowrap; }
+
+/* tabela da seleção de empresa: botões e tags menores; Urgente em vermelho */
+.visao .mt-lin .button-primary, .visao .mt-lin .button-secondary { height: 28px; min-height: 0; padding: 0 var(--spacing-small); font-size: 13px; line-height: 1; }
+.visao .tags { height: 20px; min-height: 0; padding: 0 var(--spacing-tiny); font-size: 12px; line-height: 20px; }
+.visao .tags.type-error { background: var(--surface-error-contrast); color: var(--typography-error-dark); }
+.visao .mt-lin { min-height: 56px; }
+
+/* sem cards: o conteúdo fica direto sobre a página, em todas as telas */
+body.lay2 .card-pagina, body.lay2 .passo-card, body.lay2 .assistente-cfg .card-pagina { background: transparent; border: 0; box-shadow: none; border-radius: 0; padding: 0; }
+.visao-mais { min-height: 24px; text-align: center; font: 400 14px/24px var(--font-base); color: var(--typography-secondary); }
+
+/* tabs centralizadas (a busca fica à direita) e fundo cinza suave na navegação de etapas */
+.visao-filtros { display: grid; grid-template-columns: 1fr auto 1fr; }
+.visao-filtros::before { content: ""; }
+.visao-filtros .campo-de-texto { justify-self: end; }
+.faixa-etapas { background: var(--surface-soft); }
+.faixa-etapas .le-it .le-pt { background: var(--surface-soft); }
+
+/* rodapé sem linhas */
+body.lay2 .rodape-pagina { border: 0; box-shadow: none; }
+body.lay2 .rodape-pagina { background: var(--surface-default); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* rodapé: só uma linha no topo e o avatar no canto esquerdo */
+body.lay2 .rodape-pagina { border-top: var(--border-min) solid var(--border-dark); border-radius: 0; }
+body.lay2 .rodape-pagina > span:not(.progresso-mes):not(.rodape-av):not(.rodape-logo) { display: none; }
+body.lay2 .rodape-pagina > .rodape-av { display: grid; position: absolute; left: var(--spacing-default); top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border-radius: var(--radius-max); background: var(--surface-primary); color: var(--typography-contrast); place-items: center; font: 600 12px/1 var(--font-base); }
+body.lay2 .rodape-pagina > span.rodape-av { display: grid; }
+
+/* mensagem de erro no topo: uma linha só; "ver mais" abre o texto inteiro */
+body.lay2 .msg-topo .container { display: flex; flex-direction: row; align-items: baseline; gap: var(--spacing-small); min-width: 0; flex: 1; }
+body.lay2 .msg-topo .container .titulo { flex: none; white-space: nowrap; margin: 0; }
+body.lay2 .msg-topo .container .descricao { flex: 0 1 auto; min-width: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.lay2 .msg-topo .container .ver-mais { flex: none; background: none; border: 0; padding: 0; cursor: pointer; font: 600 14px/1.3 var(--font-base); color: var(--typography-error-dark, currentColor); text-decoration: underline; white-space: nowrap; }
+body.lay2 .msg-topo.expandida .container { flex-wrap: wrap; align-items: flex-start; }
+body.lay2 .msg-topo.expandida .container .descricao { white-space: normal; overflow: visible; text-overflow: clip; flex-basis: 100%; }
+
+/* rodapé com padding de 16px; avatar no canto direito */
+body.lay2 .rodape-pagina, body.lay2 .com-menu .rodape-pagina { padding: var(--spacing-medium); }
+body.lay2 .rodape-pagina > span.rodape-av { left: auto; right: var(--spacing-medium); }
+body.lay2 .pagina { padding-bottom: calc(var(--spacing-default) + 72px); }
+
+/* nome da empresa maior; o voltar vira só um ícone grande, sem borda, no canto direito do rodapé */
+.linha-etapas .le-emp { font: 600 28px/1.3 var(--font-base); color: var(--typography-primary); }
+body.lay2 .rodape-pagina > a.rodape-voltar { position: absolute; right: var(--spacing-medium); top: 50%; transform: translateY(-50%); width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: transparent; border-radius: var(--radius-max); color: var(--typography-primary); cursor: pointer; }
+body.lay2 .rodape-pagina > a.rodape-voltar:hover { background: var(--surface-default-hover); }
+body.lay2 .rodape-pagina > a.rodape-voltar .icone { width: 32px; height: 32px; }
+body.lay2 .rodape-pagina.tem-voltar > span.rodape-av { right: calc(var(--spacing-medium) + 40px + var(--spacing-medium)); }
+
+/* passo da empresa enxuto: só o título da etapa e o que precisa ser resolvido */
+.linha-titulo-passo { display: flex; align-items: center; gap: var(--spacing-small); }
+.linha-titulo-passo h2 { margin: 0; font: 600 24px/1.3 var(--font-base); }
+body.lay2 .passo-card { gap: var(--spacing-medium); }
+
+/* telas enxutas: sem títulos de bloco, sem textos explicativos */
+body.lay2 .cab-card h2, body.lay2 .pagina > .messagebox-horizontal.type-info, body.lay2 .cfg-linha .desc, body.lay2 .mt-txt { display: none; }
+body.lay2 .cfg-linha { padding-top: var(--spacing-small); padding-bottom: var(--spacing-small); }
+
+/* voltar à etapa anterior: seta e texto, no canto esquerdo do rodapé; o avatar volta ao canto direito */
+body.lay2 .rodape-pagina > a.rodape-voltar { right: auto; left: var(--spacing-medium); width: auto; height: 40px; padding: 0 var(--spacing-small) 0 var(--spacing-tiny); gap: var(--spacing-tiny); display: flex; align-items: center; border-radius: var(--radius-small); font: 600 16px/1.3 var(--font-base); text-decoration: none; }
+body.lay2 .rodape-pagina > a.rodape-voltar .icone { width: 28px; height: 28px; }
+body.lay2 .rodape-pagina.tem-voltar > span.rodape-av { right: var(--spacing-medium); }
+
+/* todas as etapas sempre visíveis: dividem a largura e o nome quebra em linhas; só rola se a janela for estreita */
+.faixa-etapas .le-it { flex: 1 1 0; min-width: 72px; }
+.faixa-etapas .le-it a, .faixa-etapas .le-it.atual a { padding: 0 2px; font-size: 12px; line-height: 1.25; text-align: center; }
+.faixa-etapas .le-n { max-width: 100%; overflow-wrap: anywhere; }
+.faixa-etapas .le-it.atual a { font-weight: 600; }
+.faixa-etapas .le-it a { white-space: normal; min-width: 0; width: 100%; box-sizing: border-box; }
+.faixa-etapas .le-n { display: block; white-space: normal; }
+.faixa-etapas .le-it { min-width: 82px; }
+.faixa-etapas .le-n { overflow-wrap: break-word; }
+.faixa-etapas .le-it { min-width: 78px; }
+.faixa-etapas .le-it a, .faixa-etapas .le-it.atual a { font-size: 11px; }
+
+/* símbolo da Sittax (só o símbolo) em um quadrado branco antes das etapas */
+.faixa-etapas .faixa-logo { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: var(--surface-blank); border-radius: var(--radius-small); box-shadow: inset 0 0 0 var(--border-min) var(--border-darker); }
+.faixa-etapas .faixa-logo img { display: block; width: 24px; height: 24px; }
+
+/* busca dentro do componente de tabs, centralizados juntos */
+.visao-filtros { display: flex; justify-content: center; }
+.visao-filtros::before { content: none; }
+.visao-filtros .tabs { align-items: center; gap: var(--spacing-default); }
+.visao-filtros .tabs .campo-de-texto { width: 280px; justify-self: auto; }
+.visao-filtros .tabs .campo-de-texto .icone { width: 16px; height: 16px; }
+
+/* busca como último segmento do componente de tabs (mesma borda laranja, sem vão) */
+.visao-filtros .tabs { gap: 0; align-items: stretch; }
+.visao-filtros .tabs .tab:nth-last-child(2) { border-right-width: 0; border-radius: 0; }
+.visao-filtros .tabs .campo-de-texto { width: 280px; }
+.visao-filtros .tabs .campo-de-texto .caixa { height: 100%; box-sizing: border-box; border: var(--border-min) solid var(--border-primary); border-left-width: 0; border-radius: 0 var(--radius-medium) var(--radius-medium) 0; background: transparent; }
+.visao-filtros .tabs .campo-de-texto .caixa:hover { background: var(--surface-soft); border-color: var(--border-primary); }
+.visao-filtros .tabs .campo-de-texto .caixa:focus-within { border-color: var(--border-primary); }
+
+/* nomes curtos nas etapas, texto maior */
+.faixa-etapas .le-it { min-width: 64px; }
+.faixa-etapas .le-it a, .faixa-etapas .le-it.atual a { font-size: 14px; line-height: 1.25; }
+
+/* busca recolhida: só o ícone; abre com animação ao clicar */
+.visao-filtros .tabs .campo-de-texto { width: 40px; transition: width .28s ease; overflow: hidden; cursor: pointer; }
+.visao-filtros .tabs .campo-de-texto .caixa { padding-left: 11px; padding-right: 0; gap: var(--spacing-tiny); }
+.visao-filtros .tabs .campo-de-texto .caixa .icone { flex: none; }
+.visao-filtros .tabs .campo-de-texto .caixa input { opacity: 0; transition: opacity .2s ease .08s; cursor: text; }
+.visao-filtros .tabs .campo-de-texto.aberta { width: 280px; cursor: auto; }
+.visao-filtros .tabs .campo-de-texto.aberta .caixa { padding-right: var(--spacing-small); }
+.visao-filtros .tabs .campo-de-texto.aberta .caixa input { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .visao-filtros .tabs .campo-de-texto, .visao-filtros .tabs .campo-de-texto .caixa input { transition: none; } }
+
+/* logotipo em divisão própria: a barra de etapas começa depois dele */
+.faixa-etapas { padding: 0 var(--spacing-default) 0 0; gap: 0; align-items: stretch; }
+.faixa-etapas .faixa-logo { align-self: stretch; width: 80px; height: auto; border-radius: 0; box-shadow: none; border-right: var(--border-min) solid var(--border-dark); background: var(--surface-default); margin-right: var(--spacing-default); }
+.faixa-etapas .faixa-logo img { width: 36px; height: 36px; }
+.faixa-etapas .le-trilha { flex: 1; padding: var(--spacing-small) 0; }
+.faixa-etapas .le-dir { align-self: center; margin-left: var(--spacing-medium); }
+
+/* mensagem de erro abaixo da navegação, em caixa com cantos arredondados; "Fechar" dispensa em todas as telas */
+body.lay2 .msg-topo.messagebox-horizontal, body.lay2 .msg-topo.messagebox-horizontal.type-error, body.lay2 .msg-topo.messagebox-horizontal.type-alert { width: auto; margin: var(--spacing-small) var(--spacing-default) 0; border-radius: var(--radius-small); padding: var(--spacing-small) var(--spacing-medium); }
+body.lay2 .msg-topo .fechar-msg { flex: none; margin-left: var(--spacing-medium); white-space: nowrap; font: 600 14px/1.3 var(--font-base); }
+
+/* botão de ajustes no rodapé, ao lado do avatar: ícone pequeno e rótulo abaixo */
+body.lay2 .rodape-pagina > a.rodape-ajustes { position: absolute; top: 50%; transform: translateY(-50%); right: calc(var(--spacing-medium) + 28px + var(--spacing-small)); display: flex; flex-direction: column; align-items: center; gap: var(--spacing-min); padding: var(--spacing-min) var(--spacing-tiny); border-radius: var(--radius-tiny); color: var(--typography-secondary); text-decoration: none; font: 600 12px/1.2 var(--font-base); cursor: pointer; }
+body.lay2 .rodape-pagina > a.rodape-ajustes:hover { background: var(--surface-default-hover); color: var(--typography-primary); }
+body.lay2 .rodape-pagina > a.rodape-ajustes .icone-ajustes { width: 16px; height: 16px; background: currentColor; -webkit-mask: url(ajustes.svg) center / contain no-repeat; mask: url(ajustes.svg) center / contain no-repeat; }
+
+/* fechar da mensagem: ícone X */
+body.lay2 .msg-topo .fechar-msg { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-max); text-decoration: none; color: inherit; margin-left: var(--spacing-small); }
+body.lay2 .msg-topo .fechar-msg:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+body.lay2 .msg-topo .fechar-msg .icone-fechar { width: 16px; height: 16px; background: currentColor; -webkit-mask: url(fechar.svg) center / contain no-repeat; mask: url(fechar.svg) center / contain no-repeat; }
+
+/* navegação de etapas em box, com margem no topo; logotipo no rodapé, sempre à esquerda */
+body.lay2 .faixa-etapas { margin: var(--spacing-default) var(--spacing-default) 0; padding: var(--spacing-small) var(--spacing-default); border: 0; border-radius: var(--radius-default); }
+body.lay2 .faixa-etapas .le-trilha { padding: 0; }
+body.lay2 .rodape-pagina > .rodape-logo { display: grid; position: absolute; left: var(--spacing-default); top: 50%; transform: translateY(-50%); width: 32px; height: 32px; place-items: center; }
+body.lay2 .rodape-pagina > .rodape-logo img { display: block; width: 32px; height: 32px; }
+body.lay2 .rodape-pagina > span.rodape-logo { display: grid; }
+body.lay2 .rodape-pagina > a.rodape-voltar { left: calc(var(--spacing-default) + 32px + var(--spacing-medium)); }
+
+/* busca como aba do componente (mesmas bordas e cantos das outras); abre com animação */
+body.lay2 .tabs .tab-busca { cursor: pointer; }
+body.lay2 .tabs .tab-busca > span { gap: 0; transition: gap .28s ease; }
+body.lay2 .tabs .tab-busca .icone { width: 16px; height: 16px; flex: none; color: var(--typography-secondary); }
+body.lay2 .tabs .tab-busca input { width: 0; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; opacity: 0; font: 400 14px/16px var(--font-base); color: var(--typography-primary); transition: width .28s ease, opacity .2s ease .08s; }
+body.lay2 .tabs .tab-busca input::placeholder { color: var(--typography-secondary); opacity: 1; }
+body.lay2 .tabs .tab-busca.aberta > span { gap: var(--spacing-tiny); }
+body.lay2 .tabs .tab-busca.aberta input { width: 220px; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { body.lay2 .tabs .tab-busca > span, body.lay2 .tabs .tab-busca input { transition: none; } }
+/* a margem do topo fica dentro da tela (não colapsa para fora dela) */
+body.lay2 [data-screen].is-active { display: flow-root; }
+
+/* botões e tags menores em todas as tabelas */
+body.lay2 .mt-tab .mt-lin .button-primary, body.lay2 .mt-tab .mt-lin .button-secondary, body.lay2 .mt-tab .mt-lin .button-tertiary { height: 28px; min-height: 0; padding: 0 var(--spacing-small); font-size: 13px; line-height: 1; white-space: nowrap; }
+body.lay2 .mt-tab .mt-lin .tags { height: 20px; min-height: 0; padding: 0 var(--spacing-tiny); font-size: 12px; line-height: 20px; }
+body.lay2 .mt-tab .mt-lin .tags.type-error { background: var(--surface-error-contrast); color: var(--typography-error-dark); }
+
+/* borda de volta: menu de contexto e cards de números */
+body.lay2 .menu-flut { border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-default); padding: var(--spacing-small); }
+body.lay2 .card-pagina.mt-stat { background: var(--surface-default); border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-default); padding: var(--spacing-medium); }
+
+/* espaço entre os cards de números: 24px */
+body.lay2 .mt-stats { column-gap: var(--spacing-default); row-gap: var(--spacing-default); }
+
+/* criticidade dos cards totalizadores */
+body.lay2 .card-pagina.mt-stat.crit-info { border-color: var(--border-info); }
+body.lay2 .card-pagina.mt-stat.crit-info .mt-n { color: var(--typography-info-dark); }
+body.lay2 .card-pagina.mt-stat.crit-alerta { border-color: var(--border-warning); }
+body.lay2 .card-pagina.mt-stat.crit-alerta .mt-n { color: var(--typography-warning-dark); }
+body.lay2 .card-pagina.mt-stat.crit-erro { border-color: var(--border-error); }
+body.lay2 .card-pagina.mt-stat.crit-erro .mt-n { color: var(--typography-error-dark); }
+body.lay2 .card-pagina.mt-stat.crit-ok { border-color: var(--border-success); }
+body.lay2 .card-pagina.mt-stat.crit-ok .mt-n { color: var(--typography-success-dark); }
+
+/* números dos cards totalizadores menores */
+body.lay2 .mt-stat .mt-n { font-size: 28px; line-height: 1.1; }
+
+/* topo do menu de contexto alinhado ao topo do conteúdo (mesmo padding da página) */
+body.lay2 .menu-col { margin-top: var(--spacing-default); }
+
+/* link da mensagem de erro no tamanho do texto da mensagem */
+body.lay2 .msg-topo a.link:not(.fechar-msg) { font-size: 14px; line-height: 1.3; }
+
+/* ===== barra superior no lugar do rodapé: rola com a página, sem linha embaixo ===== */
+body.lay2 .rodape-pagina { display: none !important; }
+body.lay2 .barra-topo { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--spacing-medium); padding: var(--spacing-small) var(--spacing-default); background: var(--surface-default); border: 0; box-shadow: none; }
+body.lay2 .barra-topo .bt-esq { display: flex; align-items: center; gap: var(--spacing-medium); min-width: 0; }
+body.lay2 .barra-topo .bt-dir { display: flex; align-items: center; justify-content: flex-end; gap: var(--spacing-medium); }
+body.lay2 .barra-topo .bt-logo, body.lay2 .barra-topo .bt-logo img { display: block; width: 32px; height: 32px; flex: none; }
+body.lay2 .barra-topo .rodape-voltar { display: flex; align-items: center; gap: var(--spacing-tiny); height: 40px; padding: 0 var(--spacing-small) 0 var(--spacing-tiny); border-radius: var(--radius-small); color: var(--typography-primary); text-decoration: none; font: 600 16px/1.3 var(--font-base); cursor: pointer; }
+body.lay2 .barra-topo .rodape-voltar:hover { background: var(--surface-default-hover); }
+body.lay2 .barra-topo .rodape-voltar .icone { width: 28px; height: 28px; }
+body.lay2 .barra-topo .progresso-mes { display: flex; align-items: center; gap: var(--spacing-small); position: relative; }
+body.lay2 .barra-topo .progresso-mes .pm-t { font: 600 14px/1.3 var(--font-base); color: var(--typography-secondary); white-space: nowrap; }
+body.lay2 .barra-topo .progresso-mes .chart-progressbar { width: 200px; flex: none; }
+body.lay2 .barra-topo .progresso-mes .tooltip { top: 100%; bottom: auto; left: 50%; transform: translateX(-50%); margin: var(--spacing-tiny) 0 0; }
+body.lay2 .barra-topo .bt-aj { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-min); padding: var(--spacing-min) var(--spacing-tiny); border-radius: var(--radius-tiny); color: var(--typography-secondary); text-decoration: none; font: 600 12px/1.2 var(--font-base); cursor: pointer; }
+body.lay2 .barra-topo .bt-aj:hover { background: var(--surface-default-hover); color: var(--typography-primary); }
+body.lay2 .barra-topo .bt-aj .icone-ajustes { width: 16px; height: 16px; background: currentColor; -webkit-mask: url(ajustes.svg) center / contain no-repeat; mask: url(ajustes.svg) center / contain no-repeat; }
+body.lay2 .barra-topo .bt-av { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-max); background: var(--surface-primary); color: var(--typography-contrast); font: 600 12px/1 var(--font-base); }
+
+/* navegação de etapas: gruda no topo ao rolar, com margem e fundo branco */
+body.lay2 .faixa-etapas { position: sticky; top: var(--spacing-default); z-index: 40; margin-top: 0; }
+body.lay2 .faixa-etapas.fixa { background: var(--surface-default); box-shadow: inset 0 0 0 var(--border-min) var(--border-dark), 0 calc(-1 * var(--spacing-default)) 0 0 var(--surface-default); }
+body.lay2 .faixa-etapas.fixa .le-it .le-pt { background: var(--surface-default); }
+/* o menu de contexto gruda abaixo da navegação */
+body.lay2 .menu-col { top: calc(var(--spacing-default) + 72px + var(--spacing-default)); }
+
+/* cabeçalho das tabelas: fundo cinza claro e gruda abaixo da navegação ao rolar */
+body.lay2 .mt-tab .mt-cab { position: sticky; top: calc(var(--spacing-default) + var(--nav-h, 70px) + var(--spacing-tiny)); z-index: 30; background: var(--surface-soft); border-radius: 0; }
+body.lay2 .menu-col { top: calc(var(--spacing-default) + var(--nav-h, 70px) + var(--spacing-default)); }
+
+/* botões de linha com largura do próprio texto (a primeira linha não estica) */
+body.lay2 .mt-tab .mt-lin .button-primary, body.lay2 .mt-tab .mt-lin .button-secondary, body.lay2 .mt-tab .mt-lin .button-tertiary { justify-self: end; width: auto; }
+/* efeito zebra nas tabelas */
+body.lay2 .mt-tab .mt-cab, body.lay2 .mt-tab .mt-lin { padding-left: var(--spacing-small); padding-right: var(--spacing-small); }
+body.lay2 .mt-tab .mt-lin.zb { background: color-mix(in srgb, var(--surface-soft) 60%, var(--surface-default)); }
+
+/* linhas das tabelas mais baixas */
+body.lay2 .mt-tab .mt-lin, body.lay2 .visao .mt-lin { padding-top: var(--spacing-min); padding-bottom: var(--spacing-min); min-height: 44px; }
+body.lay2 .mt-tab .mt-cab { padding-top: var(--spacing-tiny); padding-bottom: var(--spacing-tiny); }
+
+/* barras de andamento com tamanho fixo e menor */
+body.lay2 .visao-prog .chart-progressbar { flex: none; width: 96px; min-width: 96px; }
+
+/* fundo branco também no vão entre a navegação grudada e o cabeçalho da tabela */
+body.lay2 .faixa-etapas.fixa { box-shadow: inset 0 0 0 var(--border-min) var(--border-dark), 0 calc(-1 * var(--spacing-default)) 0 0 var(--surface-default), 0 var(--spacing-tiny) 0 0 var(--surface-default); }
+
+/* bloco da navegação grudada com o mesmo fundo do cabeçalho da tabela */
+body.lay2 .faixa-etapas.fixa { background: var(--surface-soft); box-shadow: 0 calc(-1 * var(--spacing-default)) 0 0 var(--surface-soft), 0 var(--spacing-tiny) 0 0 var(--surface-soft); }
+body.lay2 .faixa-etapas.fixa .le-it .le-pt { background: var(--surface-soft); }
+
+/* o fundo do bloco grudado vai de ponta a ponta da tela */
+body.lay2 .faixa-etapas.fixa { box-shadow: none; }
+body.lay2 .faixa-etapas.fixa::before { content: ""; position: absolute; z-index: -1; top: calc(-1 * var(--spacing-default)); bottom: calc(-1 * var(--spacing-tiny)); left: calc(-1 * var(--spacing-default)); right: calc(-1 * var(--spacing-default)); background: var(--surface-soft); border-radius: 0; pointer-events: none; }
+
+/* cabeçalho da tabela: o fundo também cobre as laterais (margem da página) */
+body.lay2 .mt-tab .mt-cab.fixo::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(-1 * var(--spacing-default)); right: calc(-1 * var(--spacing-default)); background: var(--surface-soft); pointer-events: none; }
+
+/* paginação dos alertas na mensagem de erro */
+body.lay2 .msg-topo .pag-alerta { flex: none; display: flex; align-items: center; gap: var(--spacing-min); margin-left: var(--spacing-medium); font: 600 14px/1.3 var(--font-base); white-space: nowrap; }
+body.lay2 .msg-topo .pag-alerta button { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-max); background: none; color: inherit; cursor: pointer; }
+body.lay2 .msg-topo .pag-alerta button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+body.lay2 .msg-topo .pag-alerta .icone { width: 16px; height: 16px; }
+
+/* título da coluna de botões ("Ações") alinhado aos botões, à direita */
+body.lay2 .mt-tab .mt-cab > :last-child { text-align: right; justify-self: end; }
+
+/* etapa anterior / próxima etapa (desabilitadas quando não há) */
+body.lay2 .barra-topo .rodape-voltar[aria-disabled="true"] { opacity: .4; cursor: not-allowed; pointer-events: none; }
+body.lay2 .barra-topo .rodape-voltar[aria-disabled="true"]:hover { background: none; }
+body.lay2 .barra-topo .bt-prox .icone { width: 28px; height: 28px; }
+body.lay2 .barra-topo .bt-prox { padding: 0 var(--spacing-tiny) 0 var(--spacing-small); }
+
+/* grudada: as etapas concluídas mantêm o fundo verde e o ícone de check */
+body.lay2 .faixa-etapas.fixa .le-it.feito .le-pt { background: var(--surface-success-darker); border-color: var(--surface-success-darker); color: var(--typography-contrast); }
+body.lay2 .faixa-etapas.fixa .le-it.atual .le-pt { background: var(--surface-soft); border-color: var(--surface-primary); }
+
+/* andamento no lado direito da barra superior, com barra menor */
+body.lay2 .barra-topo .progresso-mes .chart-progressbar { width: 120px; }
+body.lay2 .barra-topo .bt-dir { gap: var(--spacing-default); }
+
+/* componente Navegação entre etapas: dois itens (anterior e próxima) com tamanho mínimo */
+body.lay2 .barra-topo .nav-etapas { display: inline-flex; align-items: center; gap: var(--spacing-tiny); flex: none; }
+body.lay2 .barra-topo .nav-etapas .rodape-voltar { box-sizing: border-box; min-width: 136px; }
+body.lay2 .barra-topo .nav-etapas .bt-ant { justify-content: flex-start; }
+body.lay2 .barra-topo .nav-etapas .bt-prox { justify-content: flex-end; }
+
+/* círculos das etapas ainda não feitas: borda mais escura */
+body.lay2 .faixa-etapas .le-it:not(.feito):not(.atual) .le-pt { border-color: var(--border-dark); }
+
+/* andamento à esquerda (depois do logo); navegação entre etapas à direita */
+body.lay2 .barra-topo .progresso-mes .tooltip { left: 0; transform: none; }
+
+/* ===== a barra volta a ser rodapé fixo, com o mesmo conteúdo ===== */
+body.lay2 .barra-topo { position: fixed; z-index: 50; bottom: 0; left: 0; right: 0; border-top: var(--border-min) solid var(--border-dark); }
+body.lay2 .barra-topo .progresso-mes .tooltip { top: auto; bottom: 100%; left: 0; transform: none; margin: 0 0 var(--spacing-tiny); }
+body.lay2 .faixa-etapas { margin-top: var(--spacing-default); }
+body.lay2 [data-screen] .pagina { padding-bottom: calc(var(--spacing-large) * 2 + var(--spacing-default)); }
+
+/* navegação entre etapas: texto e ícones menores */
+body.lay2 .barra-topo .nav-etapas .rodape-voltar { font-size: 14px; line-height: 1.3; height: 36px; min-width: 112px; }
+body.lay2 .barra-topo .nav-etapas .rodape-voltar .icone, body.lay2 .barra-topo .nav-etapas .bt-prox .icone { width: 24px; height: 24px; }
+
+/* borda em volta dos dois itens da navegação entre etapas, com divisória entre eles */
+body.lay2 .barra-topo .nav-etapas { gap: 0; border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-small); overflow: hidden; }
+body.lay2 .barra-topo .nav-etapas .rodape-voltar { border-radius: 0; }
+body.lay2 .barra-topo .nav-etapas .bt-prox { border-left: var(--border-min) solid var(--border-dark); }
+body.lay2 .barra-topo .bt-esq { gap: var(--spacing-large); }
+body.lay2 .barra-topo .bt-centro { display: flex; align-items: center; justify-content: center; }
+body.lay2 .barra-topo .nav-etapas { gap: var(--spacing-small); border: 0; border-radius: 0; overflow: visible; }
+body.lay2 .barra-topo .nav-etapas .rodape-voltar { border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-small); }
+body.lay2 .barra-topo .nav-etapas .bt-prox { border-left: var(--border-min) solid var(--surface-primary); background: var(--surface-primary); border-color: var(--surface-primary); color: var(--typography-white); }
+body.lay2 .barra-topo .nav-etapas .bt-prox:hover { background: var(--surface-default-pressed); border-color: var(--surface-default-pressed); }
+body.lay2 .barra-topo .nav-etapas .bt-prox[aria-disabled="true"] { background: var(--surface-default); border-color: var(--border-dark); color: var(--typography-primary); }
+body.lay2 .barra-topo .nav-etapas .bt-prox .icone { filter: brightness(0) invert(1); }
+body.lay2 .barra-topo .nav-etapas .bt-prox[aria-disabled="true"] .icone { filter: none; }
+body.lay2 .barra-topo .nav-etapas { gap: var(--spacing-small); align-items: center; }
+body.lay2 .barra-topo .nav-etapas .rv-t { display: none; }
+body.lay2 .barra-topo .nav-etapas .rodape-voltar, body.lay2 .barra-topo .nav-etapas .bt-prox { min-width: 0; width: 36px; padding: 0; justify-content: center; background: var(--surface-default); border: var(--border-min) solid var(--border-dark); color: var(--typography-primary); }
+body.lay2 .barra-topo .nav-etapas .bt-prox:hover { background: var(--surface-default-hover); border-color: var(--border-dark); }
+body.lay2 .barra-topo .nav-etapas .bt-prox .icone { filter: none; }
+body.lay2 .barra-topo .nav-etapas .ne-atual { display: flex; flex-direction: column; align-items: center; min-width: 160px; line-height: 1.2; }
+body.lay2 .barra-topo .nav-etapas .ne-n { font-size: 12px; color: var(--typography-secondary); }
+body.lay2 .barra-topo .nav-etapas .ne-nome { font: 600 14px/1.3 var(--font-base); color: var(--typography-primary); }
+body.lay2 .linha-etapas .le-tit, body.lay2 .le-tit { font: 600 28px/1.3 var(--font-base); color: var(--typography-primary); }
+body.lay2 #visao-abas .tab { gap: var(--spacing-tiny); align-items: center; }
+body.lay2 #visao-abas .tab-sev { width: 10px; height: 10px; border-radius: var(--radius-max); flex: none; background: var(--surface-default-pressed); }
+body.lay2 #visao-abas [data-sev="erro"] .tab-sev { background: var(--surface-error); }
+body.lay2 #visao-abas [data-sev="alerta"] .tab-sev { background: var(--surface-warning); }
+body.lay2 #visao-abas [data-sev="ok"] .tab-sev { background: var(--surface-success); }
+body.lay2 #visao-abas .tab-n { font-size: 13px; font-weight: 600; line-height: 1.3; min-width: 22px; padding: 0 var(--spacing-tiny); text-align: center; border-radius: var(--radius-max); background: var(--surface-highlighted); color: var(--typography-primary); }
+body.lay2 #visao-abas [data-sev="erro"] .tab-n { background: var(--surface-error); color: var(--typography-white); }
+body.lay2 #visao-abas [data-sev="alerta"] .tab-n { background: var(--surface-warning-contrast); color: var(--typography-primary); }
+body.lay2 #visao-abas [data-sev="ok"] .tab-n { background: var(--surface-success-contrast); color: var(--typography-primary); }
+body.lay2 #visao-abas .tab-sev { display: none; }
+body.lay2 #visao-abas .tab[aria-selected="true"] .tab-n { background: var(--surface-default); color: var(--typography-primary); }
+body.lay2 .visao-dica { margin: var(--spacing-small) 0 0; font-size: 14px; color: var(--typography-secondary); }
+body.lay2 .visao-filtros .visao-dica { grid-column: 1 / -1; margin: 0; text-align: center; }
+body.lay2 #visao-abas .tab[aria-selected="true"][data-sev="erro"] .tab-n { background: var(--surface-error); color: var(--typography-white); }
+body.lay2 #visao-abas .tab[aria-selected="true"][data-sev="alerta"] .tab-n { background: var(--surface-warning-contrast); color: var(--typography-primary); }
+body.lay2 #visao-abas .tab[aria-selected="true"][data-sev="ok"] .tab-n { background: var(--surface-success-contrast); color: var(--typography-primary); }
+body.lay2 .visao-filtros { flex-wrap: wrap; }
+body.lay2 .visao-filtros .visao-dica { flex: 0 0 100%; }
+body.lay2 #visao-abas .tab > span { gap: var(--spacing-small); }
+body.lay2 #visao-abas .tab-n { margin-left: 0; }
+/* filtro por situação: segmentos com divisores, igual à proposta */
+body.lay2 #visao-abas.tabs { display: inline-flex; align-items: stretch; border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-small); overflow: hidden; background: var(--surface-default); }
+body.lay2 #visao-abas .tab { padding: 0; border: 0; border-right: var(--border-min) solid var(--border-default); border-radius: 0; background: none; font: 400 15px/1.3 var(--font-base); color: var(--typography-primary); }
+body.lay2 #visao-abas .tab:last-child { border-right: 0; }
+body.lay2 #visao-abas .tab > span { padding: var(--spacing-small) 14px; border-radius: 0; gap: var(--spacing-small); background: none; color: inherit; font: inherit; }
+body.lay2 #visao-abas .tab:hover > span { background: var(--surface-default-hover); color: var(--typography-primary); }
+body.lay2 #visao-abas .tab[aria-selected="true"] > span { background: var(--typography-primary); color: var(--typography-white); }
+body.lay2 #visao-abas .tab-n { font-size: 13px; font-weight: 600; line-height: 1.4; min-width: 0; padding: 0 var(--spacing-small); border-radius: var(--radius-max); background: var(--typography-secondary); color: var(--typography-white); }
+body.lay2 #visao-abas .tab[aria-selected="true"] .tab-n { background: var(--surface-default); color: var(--typography-primary); }
+body.lay2 #visao-abas .tab:not([aria-selected="true"]) .tab-n[data-n=""] { background: var(--typography-secondary); color: var(--typography-white); }
+body.lay2 #visao-abas .tab[data-sev="erro"] .tab-n, body.lay2 #visao-abas .tab[aria-selected="true"][data-sev="erro"] .tab-n { background: var(--surface-error); color: var(--typography-white); }
+body.lay2 #visao-abas .tab[data-sev="alerta"] .tab-n, body.lay2 #visao-abas .tab[aria-selected="true"][data-sev="alerta"] .tab-n { background: var(--surface-warning-contrast); color: var(--typography-primary); }
+body.lay2 #visao-abas .tab[data-sev="ok"] .tab-n, body.lay2 #visao-abas .tab[aria-selected="true"][data-sev="ok"] .tab-n { background: var(--surface-success-contrast); color: var(--typography-primary); }
+body.lay2 #visao-abas .tab-busca > span { padding: var(--spacing-small) 14px; }
+/* busca abre no lugar das tabs: vale para todas as situações */
+body.lay2 #visao-abas:has(.tab-busca.aberta) .tab:not(.tab-busca) { display: none; }
+body.lay2 #visao-abas .tab-busca.aberta { flex: 1; }
+body.lay2 #visao-abas .tab-busca.aberta > span { width: 100%; }
+body.lay2 #visao-abas .tab-busca.aberta input { width: 360px; }
+/* tooltip de várias linhas (variação local do Tooltip do kit) */
+body.lay2 .tooltip.multi { width: 240px; }
+body.lay2 .tooltip.multi .box { font-size: 12px; line-height: 16px; text-align: left; padding: var(--spacing-tiny) var(--spacing-small); }
+body.lay2 #visao-abas .tab > .tooltip { top: 100%; left: 50%; transform: translateX(-50%); margin-top: var(--spacing-tiny); }
+body.lay2 #visao-abas.tabs { overflow: visible; }
+body.lay2 #visao-abas .tab { position: relative; }
+body.lay2 #visao-abas .tab:first-child > span { border-radius: var(--radius-small) 0 0 var(--radius-small); }
+body.lay2 #visao-abas .tab:last-child > span { border-radius: 0 var(--radius-small) var(--radius-small) 0; }
+body.lay2 #visao-abas .tab-busca.aberta .tooltip { left: 0; transform: none; }
+body.lay2 .tooltip.multi { width: max-content; max-width: 240px; }
+body.lay2 #visao-abas .tab > .tooltip, body.lay2 #visao-abas .tab:hover > .tooltip, body.lay2 #visao-abas .tab[aria-selected="true"] > .tooltip { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
+body.lay2 #visao-abas .tab > .tooltip .seta { margin-bottom: -4px; }
+body.lay2 #visao-abas .tab > .tooltip .box { color: var(--typography-contrast); background: var(--surface-darker); }
+body.lay2 #visao-abas .tab > .tooltip { top: auto; bottom: 100%; margin: 0 0 var(--spacing-tiny); flex-direction: column-reverse; }
+body.lay2 #visao-abas .tab > .tooltip .seta { margin-bottom: 0; margin-top: -4px; }
+body.lay2 #visao-abas .tab > .tooltip.arrow-down, body.lay2 #visao-abas .tab:hover > .tooltip.arrow-down, body.lay2 #visao-abas .tab[aria-selected="true"] > .tooltip.arrow-down { flex-direction: column-reverse; }
+/* o tooltip das tabs aparece por 5 segundos (classe dica-on), não enquanto o mouse estiver em cima */
+body.lay2 #visao-abas .tab.tooltip-ancora:hover > .tooltip, body.lay2 #visao-abas .tab.tooltip-ancora:focus-within > .tooltip { opacity: 0; visibility: hidden; }
+body.lay2 #visao-abas .tab.tooltip-ancora.dica-on > .tooltip { opacity: 1; visibility: visible; }
+/* botões da busca aberta: limpar texto e fechar */
+body.lay2 #visao-abas .tab-busca .busca-limpar, body.lay2 #visao-abas .tab-busca .busca-fechar { display: none; }
+body.lay2 #visao-abas .tab-busca.aberta .busca-fechar { display: inline-flex; }
+body.lay2 #visao-abas .tab-busca.aberta .busca-limpar:not([hidden]) { display: inline-flex; }
+body.lay2 #visao-abas .busca-limpar { align-items: center; height: 24px; padding: 0 var(--spacing-small); border: 0; border-radius: var(--radius-small); background: none; font: 600 13px/1.3 var(--font-base); color: var(--typography-secondary); cursor: pointer; flex: none; }
+body.lay2 #visao-abas .busca-fechar { align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-small); background: none; color: var(--typography-secondary); cursor: pointer; flex: none; }
+body.lay2 #visao-abas .busca-limpar:hover, body.lay2 #visao-abas .busca-fechar:hover { background: var(--surface-default-hover); color: var(--typography-primary); }
+body.lay2 #visao-abas .busca-fechar .icone-fechar { width: 14px; height: 14px; background: currentColor; -webkit-mask: url(fechar.svg) center / contain no-repeat; mask: url(fechar.svg) center / contain no-repeat; }
+body.lay2 #visao-abas .tab-busca.aberta > span { gap: var(--spacing-tiny); }
+body.lay2 #visao-abas .tab:not([aria-selected="true"]):hover > span, body.lay2 #visao-abas .busca-limpar:hover, body.lay2 #visao-abas .busca-fechar:hover { background: var(--surface-soft); }
+/* tooltip das tabs: sem animação e sem herdar as regras do span da busca */
+body.lay2 #visao-abas .tab > .tooltip, body.lay2 #visao-abas .tab > .tooltip * { transition: none !important; animation: none !important; }
+body.lay2 #visao-abas .tab-busca > .tooltip, body.lay2 #visao-abas .tab-busca.aberta > .tooltip { width: max-content; max-width: 240px; padding: 0; gap: 0; }
+/* filtro por situação: sem contorno de foco ao clicar */
+body.lay2 #visao-abas, body.lay2 #visao-abas *, body.lay2 #visao-abas .tab:focus, body.lay2 #visao-abas .tab:focus-visible, body.lay2 #visao-abas button:focus, body.lay2 #visao-abas button:focus-visible, body.lay2 #visao-abas .tab-busca:focus-within { outline: none; -webkit-tap-highlight-color: transparent; }
+/* altura fixa dos segmentos: a busca aberta não muda a altura da barra */
+body.lay2 #visao-abas .tab > span:not(.tooltip) { box-sizing: border-box; height: 40px; padding-top: 0; padding-bottom: 0; }
+body.lay2 #visao-abas .tab-busca input { height: 24px; line-height: 24px; }
+body.lay2 #visao-abas .tab > .tooltip { height: auto; }
+/* efeito vidro nos elementos flutuantes e nos que entram em stick (a tabela fica de fora) */
+body.lay2 .barra-topo .nav-etapas .rodape-voltar { background: rgba(255, 255, 255, .6); }
+body.lay2 .asst-janela > *:not(.asst-cab) { background: transparent; }
+body.lay2 .asst-cab { background: rgba(48, 46, 50, .78); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+/* liquid glass: etapas em stick, rodapé fixo e assistente (a tabela fica opaca) */
+body.lay2 .faixa-etapas.fixa { background: transparent; box-shadow: none; border: 0; }
+body.lay2 .faixa-etapas.fixa::before { bottom: 0; background: linear-gradient(135deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .2) 48%, rgba(255, 255, 255, .45)); -webkit-backdrop-filter: blur(16px) saturate(2.2) brightness(1.06); backdrop-filter: blur(16px) saturate(2.2) brightness(1.06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(255, 255, 255, .55), inset 0 0 26px rgba(255, 255, 255, .4), 0 10px 32px rgba(72, 71, 74, .16); border-bottom: 1px solid rgba(255, 255, 255, .7); }
+body.lay2 .faixa-etapas.fixa .le-it .le-pt { background: rgba(255, 255, 255, .85); }
+body.lay2 .faixa-etapas.fixa .le-it.feito .le-pt { background: var(--surface-success-darker); }
+body.lay2 .mt-tab .mt-cab { top: calc(var(--spacing-default) + var(--nav-h, 70px)); }
+body.lay2 .barra-topo { background: linear-gradient(135deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .2) 48%, rgba(255, 255, 255, .45)); -webkit-backdrop-filter: blur(16px) saturate(2.2) brightness(1.06); backdrop-filter: blur(16px) saturate(2.2) brightness(1.06); border-top: 1px solid rgba(255, 255, 255, .7); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 26px rgba(255, 255, 255, .4), 0 -10px 32px rgba(72, 71, 74, .14); }
+body.lay2 .asst-janela { background: linear-gradient(135deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .22) 50%, rgba(255, 255, 255, .45)); -webkit-backdrop-filter: blur(18px) saturate(2.2) brightness(1.06); backdrop-filter: blur(18px) saturate(2.2) brightness(1.06); border: 1px solid rgba(255, 255, 255, .7); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(255, 255, 255, .5), inset 0 0 28px rgba(255, 255, 255, .4), 0 22px 54px rgba(72, 71, 74, .24); }
+/* etapas no estado normal: placa de vidro com luz e sombra nas bordas, e marcadores como contas de vidro */
+body.lay2 .faixa-etapas:not(.fixa) { background: linear-gradient(135deg, rgba(255, 255, 255, .95), rgba(232, 237, 249, .75) 48%, rgba(255, 255, 255, .88)); border: 1px solid rgba(255, 255, 255, .95); box-shadow: inset 0 1px 0 #fff, inset 1px 0 0 rgba(255, 255, 255, .8), inset 0 -1px 0 rgba(110, 120, 160, .22), inset -1px 0 0 rgba(110, 120, 160, .12), inset 0 0 28px rgba(255, 255, 255, .6), 0 1px 0 rgba(110, 120, 160, .18), 0 14px 30px rgba(72, 71, 74, .10); }
+body.lay2 .faixa-etapas .le-it + .le-it::before { box-shadow: 0 1px 0 rgba(255, 255, 255, .95), inset 0 1px 1px rgba(110, 120, 160, .25); }
+body.lay2 .faixa-etapas .le-it .le-pt, body.lay2 .faixa-etapas.fixa .le-it .le-pt { background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 1), rgba(255, 255, 255, .55) 42%, rgba(205, 213, 235, .6) 100%); border-color: rgba(150, 160, 190, .7); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1), inset 0 -2px 3px rgba(100, 110, 150, .28), 0 2px 6px rgba(72, 71, 74, .20); }
+body.lay2 .faixa-etapas .le-it.feito .le-pt, body.lay2 .faixa-etapas.fixa .le-it.feito .le-pt { background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .85), rgba(80, 215, 150, .95) 48%, #1aac68 100%); border-color: rgba(26, 172, 104, .9); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .9), inset 0 -2px 3px rgba(10, 100, 60, .35), 0 2px 7px rgba(26, 172, 104, .35); }
+body.lay2 .faixa-etapas .le-it.atual .le-pt, body.lay2 .faixa-etapas.fixa .le-it.atual .le-pt { border-color: rgba(242, 107, 55, .9); background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 1), rgba(255, 255, 255, .6) 45%, rgba(255, 214, 196, .75) 100%); box-shadow: inset 0 1px 1px #fff, inset 0 -2px 3px rgba(194, 86, 44, .3), 0 0 0 4px rgba(242, 107, 55, .18), 0 3px 10px rgba(242, 107, 55, .35); }
+body.lay2 .faixa-etapas .le-it.atual .le-pt::after { background: radial-gradient(circle at 35% 28%, #ffb694, #f26b37 58%, #c2562c); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .7), 0 1px 3px rgba(194, 86, 44, .5); }
+/* Liquid Glass (uso moderado): aro de luz especular nas pontas opostas, miolo quase transparente, brilho interno e sombra suave */
+body.lay2 .faixa-etapas:not(.fixa) { background: linear-gradient(135deg, rgba(255, 255, 255, .55), rgba(238, 243, 255, .35) 50%, rgba(255, 255, 255, .5)); -webkit-backdrop-filter: blur(10px) saturate(1.9); backdrop-filter: blur(10px) saturate(1.9); border: 0; box-shadow: inset 0 0 22px 2px rgba(255, 255, 255, .75), inset 0 -6px 14px rgba(120, 135, 180, .10), 0 10px 30px rgba(72, 71, 74, .10), 0 1px 2px rgba(72, 71, 74, .12); }
+body.lay2 .faixa-etapas:not(.fixa)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; background: linear-gradient(135deg, rgba(255, 255, 255, 1), rgba(255, 255, 255, .15) 28%, rgba(180, 190, 220, .25) 55%, rgba(255, 255, 255, .15) 72%, rgba(255, 255, 255, .95)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask-composite: exclude; }
+body.lay2 .faixa-etapas.fixa::before { background: linear-gradient(135deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .14) 50%, rgba(255, 255, 255, .4)); -webkit-backdrop-filter: blur(10px) saturate(2.1) brightness(1.05); backdrop-filter: blur(10px) saturate(2.1) brightness(1.05); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(255, 255, 255, .8), inset 0 0 26px 2px rgba(255, 255, 255, .55), 0 12px 32px rgba(72, 71, 74, .16), 0 1px 2px rgba(72, 71, 74, .15); border-bottom: 1px solid rgba(255, 255, 255, .9); }
+body.lay2 .barra-topo { background: linear-gradient(135deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .14) 50%, rgba(255, 255, 255, .4)); -webkit-backdrop-filter: blur(10px) saturate(2.1) brightness(1.05); backdrop-filter: blur(10px) saturate(2.1) brightness(1.05); border-top: 1px solid rgba(255, 255, 255, .9); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 0 26px 2px rgba(255, 255, 255, .55), 0 -12px 32px rgba(72, 71, 74, .14); }
+body.lay2 .barra-topo .nav-etapas .rodape-voltar { background: rgba(255, 255, 255, .28); -webkit-backdrop-filter: blur(6px) saturate(1.8); backdrop-filter: blur(6px) saturate(1.8); border: 1px solid rgba(255, 255, 255, .85); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1), inset 0 -1px 2px rgba(255, 255, 255, .5), inset 0 0 10px rgba(255, 255, 255, .6), 0 3px 10px rgba(72, 71, 74, .14); }
+/* o assistente aberto é painel de conteúdo: vidro mais fosco; o vidro nítido fica nos controles */
+body.lay2 .asst-janela { background: rgba(255, 255, 255, .82); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); border: 1px solid rgba(255, 255, 255, .9); box-shadow: inset 0 1px 0 #fff, 0 22px 54px rgba(72, 71, 74, .22); }
+
+/* Marcadores como vidro reto (placa plana, sem volume de esfera) */
+body.lay2 .faixa-etapas .le-it .le-pt, body.lay2 .faixa-etapas.fixa .le-it .le-pt { border-radius: var(--radius-max); border: 1px solid rgba(255, 255, 255, .9); background: linear-gradient(135deg, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, .35) 45%, rgba(200, 210, 235, .35) 55%, rgba(255, 255, 255, .6) 100%); box-shadow: inset 0 0 0 1px rgba(120, 130, 170, .28), inset 1px 1px 0 rgba(255, 255, 255, 1), inset -1px -1px 0 rgba(120, 130, 170, .2), 0 1px 4px rgba(72, 71, 74, .14); backdrop-filter: blur(4px) saturate(1.6); -webkit-backdrop-filter: blur(4px) saturate(1.6); }
+body.lay2 .faixa-etapas .le-it.feito .le-pt, body.lay2 .faixa-etapas.fixa .le-it.feito .le-pt { background: linear-gradient(135deg, rgba(255, 255, 255, .55) 0%, rgba(60, 200, 135, .75) 45%, rgba(26, 172, 104, .85) 55%, rgba(120, 225, 175, .8) 100%); border-color: rgba(255, 255, 255, .7); box-shadow: inset 0 0 0 1px rgba(10, 120, 70, .35), inset 1px 1px 0 rgba(255, 255, 255, .85), inset -1px -1px 0 rgba(10, 100, 60, .3), 0 1px 5px rgba(26, 172, 104, .3); }
+body.lay2 .faixa-etapas .le-it.atual .le-pt, body.lay2 .faixa-etapas.fixa .le-it.atual .le-pt { background: linear-gradient(135deg, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, .4) 45%, rgba(255, 214, 196, .55) 55%, rgba(255, 255, 255, .65) 100%); border-color: rgba(255, 255, 255, .95); box-shadow: inset 0 0 0 1.5px rgba(242, 107, 55, .85), inset 1px 1px 0 rgba(255, 255, 255, 1), 0 0 0 3px rgba(242, 107, 55, .16), 0 2px 6px rgba(242, 107, 55, .25); }
+body.lay2 .faixa-etapas .le-it.atual .le-pt::after { width: 8px; height: 8px; border-radius: var(--radius-max); background: linear-gradient(135deg, rgba(255, 170, 135, .95), #f26b37 55%, rgba(220, 90, 45, .95)); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .6), 0 1px 2px rgba(194, 86, 44, .35); }
+
+/* Janela do Assistente: aro de vidro com pontos de luz mais fortes; o arco laranja intensifica ao passar por eles */
+body.lay2 .asst-janela::after { padding: 1px; background: radial-gradient(ellipse 110px 14px at 36% 0, rgba(255,255,255,.95), transparent 75%), radial-gradient(ellipse 120px 14px at 64% 100%, rgba(255,255,255,.95), transparent 75%), radial-gradient(ellipse 14px 90px at 0 62%, rgba(255,255,255,.7), transparent 75%), radial-gradient(ellipse 14px 80px at 100% 22%, rgba(255,255,255,.7), transparent 75%), radial-gradient(circle 4px at 44% 0, #fff, transparent), radial-gradient(circle 4px at 72% 100%, #fff, transparent), conic-gradient(from var(--asst-ang), transparent 0 34%, var(--surface-primary) 85%, transparent 100%), linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.55)); }
+body.lay2 .asst-janela::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; padding: 2.5px; background: radial-gradient(ellipse 110px 14px at 36% 0, rgba(255,255,255,.95), transparent 75%), radial-gradient(ellipse 120px 14px at 64% 100%, rgba(255,255,255,.95), transparent 75%), radial-gradient(ellipse 14px 90px at 0 62%, rgba(255,255,255,.7), transparent 75%), radial-gradient(ellipse 14px 80px at 100% 22%, rgba(255,255,255,.7), transparent 75%), radial-gradient(circle 4px at 44% 0, #fff, transparent), radial-gradient(circle 4px at 72% 100%, #fff, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; filter: blur(5px); opacity: .9; }
+
+/* Marcadores cavos (rebaixados no vidro); marcados são preenchidos como líquido */
+body.lay2 .faixa-etapas .le-it .le-pt, body.lay2 .faixa-etapas.fixa .le-it .le-pt { border-radius: var(--radius-max); border: 1px solid rgba(120, 130, 170, .35); backdrop-filter: none; -webkit-backdrop-filter: none; overflow: hidden;
+  background: linear-gradient(135deg, rgba(120, 130, 170, .22), rgba(255, 255, 255, .55) 70%);
+  box-shadow: inset 2px 2px 3px rgba(60, 70, 110, .38), inset -1px -1px 2px rgba(255, 255, 255, .95), 0 1px 0 rgba(255, 255, 255, .95); }
+body.lay2 .faixa-etapas .le-it.feito .le-pt, body.lay2 .faixa-etapas.fixa .le-it.feito .le-pt { border-color: rgba(10, 120, 70, .55);
+  background: radial-gradient(ellipse 120% 40% at 50% 8%, rgba(255, 255, 255, .55), transparent 70%), linear-gradient(180deg, #58d9a2, #1aac68 75%, #138a52);
+  box-shadow: inset 2px 2px 3px rgba(5, 70, 40, .45), inset -1px -1px 2px rgba(255, 255, 255, .6), 0 1px 0 rgba(255, 255, 255, .95); }
+body.lay2 .faixa-etapas .le-it.atual .le-pt, body.lay2 .faixa-etapas.fixa .le-it.atual .le-pt { border-color: rgba(242, 107, 55, .8);
+  background: radial-gradient(ellipse 90% 28% at 50% 46%, rgba(255, 210, 190, .9), transparent 75%), linear-gradient(to top, #e85d28 0 52%, rgba(255, 255, 255, .0) 52%), linear-gradient(135deg, rgba(120, 130, 170, .22), rgba(255, 255, 255, .55) 70%);
+  box-shadow: inset 2px 2px 3px rgba(60, 70, 110, .38), inset -1px -1px 2px rgba(255, 255, 255, .95), 0 1px 0 rgba(255, 255, 255, .95), 0 0 0 3px rgba(242, 107, 55, .14); }
+body.lay2 .faixa-etapas .le-it.atual .le-pt::after { display: none; }
+
+/* Fundo neutro do topo até as tabs: degradê suave com movimento lento */
+@keyframes fundo-topo { 0% { background-position: 0% 0, 100% 0, 50% 0; } 100% { background-position: 60% 0, 40% 0, 30% 0; } }
+body.lay2 [data-screen="01-inicio"] { isolation: isolate; }
+body.lay2 [data-screen="01-inicio"]::before { content: ""; position: absolute; z-index: -1; top: 0; left: 0; right: 0; height: var(--topo-fim, 124px); pointer-events: none; background-repeat: no-repeat; background-size: 160% 100%, 160% 100%, 160% 100%;
+  background-image: radial-gradient(ellipse 45% 130% at 22% 0, color-mix(in srgb, var(--surface-blank) 85%, transparent), transparent 75%), radial-gradient(ellipse 40% 120% at 78% 10%, color-mix(in srgb, var(--surface-blank) 70%, transparent), transparent 75%), linear-gradient(180deg, color-mix(in srgb, var(--surface-blank) 55%, transparent), transparent);
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent);
+  animation: fundo-topo 22s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { body.lay2 [data-screen="01-inicio"]::before { animation: none; } }
+
+/* Marcador atual: preenchido por inteiro com líquido laranja */
+body.lay2 .faixa-etapas .le-it.atual .le-pt, body.lay2 .faixa-etapas.fixa .le-it.atual .le-pt { border-color: rgba(176, 62, 16, .6);
+  background: radial-gradient(ellipse 120% 40% at 50% 8%, rgba(255, 255, 255, .5), transparent 70%), linear-gradient(180deg, #ff8a5c, #f26b37 75%, #d9531f);
+  box-shadow: inset 2px 2px 3px rgba(120, 40, 10, .45), inset -1px -1px 2px rgba(255, 255, 255, .6), 0 1px 0 rgba(255, 255, 255, .95), 0 0 0 3px rgba(242, 107, 55, .16); }
+
+/* Borda do Assistente: giro lento e translúcido */
+
+/* Faixa de luz borrada que percorre a borda (janela e botão do Assistente), no centro do arco laranja */
+body.lay2 .asst-janela::before { background: conic-gradient(from calc(var(--asst-ang) + 230deg), transparent 0deg, rgba(242,107,55,.22) 30deg, rgba(244,115,65,.6) 60deg, rgba(255,140,90,1) 76deg, rgba(244,115,65,.6) 90deg, rgba(242,107,55,.22) 105deg, transparent 125deg); filter: blur(2.5px); }
+body.lay2 .asst-fab::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; padding: 4px; background: conic-gradient(from calc(var(--asst-ang) + 230deg), transparent 0deg, rgba(242,107,55,.35) 30deg, rgba(247,125,75,.8) 60deg, rgba(255,140,90,1) 76deg, rgba(247,125,75,.8) 90deg, rgba(242,107,55,.35) 105deg, transparent 125deg); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; filter: blur(3px); }
+
+/* Giro rápido seguido de pausa (janela: varre em ~1,6 s e espera ~3,4 s; botão: ~1,2 s e ~3 s) */
+@keyframes asst-varre { 0% { --asst-ang: 0deg; opacity: 0; } 4% { opacity: var(--op, 1); } 30% { --asst-ang: 360deg; opacity: var(--op, 1); } 34% { --asst-ang: 360deg; opacity: 0; } 100% { --asst-ang: 360deg; opacity: 0; } }
+body.lay2 .asst-janela::after, body.lay2 .asst-janela::before { animation: asst-varre 5s linear infinite; }
+body.lay2 .asst-janela::after { --op: .7; }
+body.lay2 .asst-fab::after, body.lay2 .asst-fab::before, body.lay2 .asst-fab:hover::after, body.lay2 .asst-fab:hover::before { animation: asst-varre 4.2s linear infinite; }
+@media (prefers-reduced-motion: reduce) { body.lay2 .asst-janela::after, body.lay2 .asst-janela::before, body.lay2 .asst-fab::after, body.lay2 .asst-fab::before { animation: none; opacity: .6; } }
+
+/* Botão do Assistente: arco mais extenso (espessura mantida) */
+body.lay2 .asst-fab::after { background: conic-gradient(from var(--asst-ang), transparent 0 34%, var(--surface-primary) 85%, transparent 100%); }
+
+/* Marcadores vazios: fundo branco opaco sob o relevo, para a linha de ligação não aparecer por baixo */
+body.lay2 .faixa-etapas .le-it:not(.feito):not(.atual) .le-pt, body.lay2 .faixa-etapas.fixa .le-it:not(.feito):not(.atual) .le-pt { background-color: var(--surface-default); }
+
+/* Etapas concluídas: texto verde */
+body.lay2 .faixa-etapas .le-it.feito .le-n, body.lay2 .faixa-etapas.fixa .le-it.feito .le-n { color: var(--typography-success-dark); }
+
+/* Botão do Assistente sem a bolinha verde de status */
+body.lay2 .asst-fab .ponto { display: none; }
+
+/* Menu flutuante (empresas da etapa): vidro com aro de luz */
+body.lay2 .menu-flut { background: linear-gradient(135deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .55) 50%, rgba(255, 255, 255, .72)); -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.05); backdrop-filter: blur(14px) saturate(1.9) brightness(1.05); border: 1px solid rgba(255, 255, 255, .8);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 1), inset -1px -1px 0 rgba(255, 255, 255, .55), inset 0 0 0 1px rgba(150, 160, 195, .28), inset 0 0 22px rgba(255, 255, 255, .45), 0 16px 40px rgba(72, 71, 74, .2); }
+body.lay2 .menu-flut { background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .7) 39.5%, rgba(255, 255, 255, .15) 52%, transparent 53%), linear-gradient(135deg, rgba(222, 228, 245, .7), rgba(246, 248, 254, .6) 50%, rgba(226, 232, 247, .68)); }

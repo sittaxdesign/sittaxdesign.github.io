@@ -46,7 +46,8 @@
   const modos = el('div', 'proto-modos');
   const bSpec = el('button', 'proto-btn', 'Especificação'); bSpec.type = 'button'; bSpec.title = 'Anotações da tela e do fluxo (E)';
   const bInsp = el('button', 'proto-btn', 'Inspecionar'); bInsp.type = 'button'; bInsp.title = 'Componente, medidas e tokens do elemento (I)';
-  const bTema = el('button', 'proto-btn', 'Tema'); bTema.type = 'button'; bTema.setAttribute('data-tema-btn', ''); bTema.addEventListener('click', () => { if (window.__alternarTema) window.__alternarTema(); }); modos.append(bSpec, bInsp, bTema); if (window.__aplicarTema) window.__aplicarTema();
+  const bOcultar = el('button', 'proto-btn', 'Ocultar controles'); bOcultar.type = 'button'; bOcultar.title = 'Esconde a barra, o painel e o mapa do fluxo para apresentar (H)';
+  const bTema = el('button', 'proto-btn', 'Tema'); bTema.type = 'button'; bTema.setAttribute('data-tema-btn', ''); bTema.addEventListener('click', () => { if (window.__alternarTema) window.__alternarTema(); }); modos.append(bSpec, bInsp, bOcultar, bTema); if (window.__aplicarTema) window.__aplicarTema();
   barra.append(voltar, titulo, status, telas, modos);
   document.body.prepend(barra);
 
@@ -95,7 +96,7 @@
     if (go) { e.preventDefault(); location.hash = go.dataset.goto; return; }
     if (open) { e.preventDefault(); document.getElementById(open.dataset.open)?.classList.add('is-open'); return; }
     if (close) { e.preventDefault(); close.closest('.proto-overlay')?.classList.remove('is-open'); return; }
-    if (e.target.closest('.proto-barra, .proto-painel, a, button, input, select, textarea, label')) return;
+    if (e.target.closest('.proto-barra, .proto-painel, a, button, input, select, textarea, label, [role="tab"], .tabs')) return;
     document.body.classList.add('proto-hint'); setTimeout(() => document.body.classList.remove('proto-hint'), 600);
   });
 
@@ -105,6 +106,7 @@
     if (e.key === 'ArrowLeft') ir(-1);
     if (e.key === 'e' || e.key === 'E') alternar('especificacao');
     if (e.key === 'i' || e.key === 'I') alternar('inspecionar');
+    if (e.key === 'h' || e.key === 'H') controles(!document.body.classList.contains('proto-sem-controles'));
     if (e.key === 'd' || e.key === 'D') document.body.classList.toggle('proto-dev');
     if (e.key === 'Escape') { if (modo) alternar(modo); document.querySelectorAll('.proto-overlay.is-open').forEach((o) => o.classList.remove('is-open')); }
   });
@@ -157,6 +159,18 @@
     esconderInspecao(); fixado = null;
     fit(); render();
   };
+  // Ocultar controles: apresenta só a tela (sem barra, painel nem mapa); o botão flutuante no canto ou a tecla H trazem tudo de volta
+  const bMostrar = el('button', 'proto-mostrar', 'Mostrar controles'); bMostrar.type = 'button'; bMostrar.title = 'Mostrar os controles do protótipo (H)'; document.body.append(bMostrar);
+  const controles = (ocultar) => {
+    if (ocultar && modo) alternar(modo);
+    document.body.classList.toggle('proto-sem-controles', ocultar);
+    try { localStorage.setItem('proto-sem-controles', ocultar ? '1' : ''); } catch (e) {}
+    fit(); ajustarOverlays();
+  };
+  // lembra a escolha ao atualizar a página
+  try { if (localStorage.getItem('proto-sem-controles')) document.body.classList.add('proto-sem-controles'); } catch (e) {}
+  bOcultar.onclick = () => controles(true);
+  bMostrar.onclick = () => controles(false);
   bSpec.onclick = () => alternar('especificacao');
   bInsp.onclick = () => alternar('inspecionar');
   abaTela.onclick = () => { aba = 'tela'; if (modo !== 'especificacao') alternar('especificacao'); else render(); };
@@ -863,7 +877,8 @@
       if (db) db.doc('revisoes/' + ids.produto + '--' + ids.fluxo).onSnapshot((d) => { if (d.exists) mostrarStatus(d.data().status); }, () => {});
     }).catch(() => {});
     // a Especificação já abre com o protótipo (em telas estreitas fica fechada, para não cobrir a tela); o botão ou a tecla E fecham
-    if (modo !== 'especificacao' && !modo && document.documentElement.clientWidth >= 900) alternar('especificacao');
+    // TEMPORÁRIO (apresentação): Plataforma/discovery abre com a Especificação fechada; remover a condição do /plataforma/discovery/ para voltar ao padrão
+    if (modo !== 'especificacao' && !modo && document.documentElement.clientWidth >= 900 && !/\/plataforma\/discovery\//.test(location.pathname) && !document.body.classList.contains('proto-sem-controles')) alternar('especificacao');
     else render();
     atualizarMapa();
   });

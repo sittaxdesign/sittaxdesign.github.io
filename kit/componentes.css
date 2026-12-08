@@ -380,3 +380,13 @@
 .messagebox-horizontal.type-success .titulo { color: var(--typography-success-dark); }
 
 .icone-trash { -webkit-mask-image: url(icones/trash.svg); mask-image: url(icones/trash.svg); }   /* Trash (Phosphor); conferir a chave no UI Kit */
+
+/* Tooltip (UI Kit, Figma 2026-12-07, key 046b832e29c01ac56f132b5ab1d657936d666d5a): caixa surface/darker, padding 4x8, raio 8, texto 12 contrast; seta 16x8 */
+.tooltip { position: absolute; z-index: 60; display: flex; flex-direction: column; align-items: center; pointer-events: none; opacity: 0; visibility: hidden; width: max-content; max-width: 280px; }
+.tooltip .box { background: var(--surface-darker); color: var(--typography-contrast); border-radius: var(--radius-tiny); padding: var(--spacing-min) var(--spacing-tiny); font: 400 12px/12px var(--font-base); text-align: center; }
+.tooltip .seta { width: 16px; height: 8px; background: var(--surface-darker); }
+.tooltip.arrow-up .seta { clip-path: polygon(50% 0, 0 100%, 100% 100%); margin-bottom: -4px; }
+.tooltip.arrow-down { flex-direction: column-reverse; }
+.tooltip.arrow-down .seta { clip-path: polygon(0 0, 100% 0, 50% 100%); margin-top: -4px; }
+.tooltip-ancora { position: relative; }
+.tooltip-ancora:hover > .tooltip, .tooltip-ancora:focus-within > .tooltip, .tooltip-ancora:focus > .tooltip { opacity: 1; visibility: visible; }

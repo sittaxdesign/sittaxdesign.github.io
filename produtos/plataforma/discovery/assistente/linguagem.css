@@ -1,0 +1,528 @@
+/* [PROPOSTA] Nova linguagem visual da Plataforma Sittax, aplicada às propostas A, B e C e ao assistente.
+   Carregada por último: só sobrepõe cor, peso, forma e elevação. Só tokens do kit; nada de hex ou px de cor.
+   Regras da linguagem:
+   - Fundo branco (surface/default), tela funcional, sem aparência de site.
+   - Laranja só na ação principal da tela; demais botões e controles em cinza-escuro (surface/darker) ou contorno; links em azul.
+   - Verde só para item pronto e não selecionado. Selecionado e ativo usam o cinza-escuro. Vermelho só para excluir e apagar (e erro).
+   - Fundo escuro leva texto e ícone claros (typography/contrast); fundo claro leva texto escuro. Texto de apoio nunca abaixo de typography/neutral.
+   - Peso da fonte: quanto maior o texto, mais leve o traço; quanto menor, mais peso.
+   - Elevação como efeito: em repouso só traço; sombra ao interagir e em barras flutuantes.
+   - Ícones de linha suave, tamanho médio (24); sem elementos pequenos (mínimo 24 em ícones e 40 em controles). */
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600;700&family=Ubuntu:wght@300;400;500&display=swap');
+
+:root { --lg-azul: var(--typography-info-dark); --lg-escuro: var(--surface-darker); --lg-apoio: var(--typography-neutral); }
+
+/* ---------- Fundo e estrutura ---------- */
+[data-screen] { background: var(--surface-default); }
+.rodape-pagina { color: var(--lg-apoio); font-weight: 500; font-size: 14px; }
+.pagina { row-gap: var(--spacing-extra); padding-top: var(--spacing-extra); }
+.corpo, .lay, .assistente-cfg, .passo-corpo { row-gap: var(--spacing-extra); }
+
+/* ---------- Tipografia: maior = mais leve, menor = mais peso ---------- */
+h1, .title-bar-hub h1, .saudacao h1 { font-family: var(--font-display); font-weight: 300; font-size: 36px; line-height: 1.2; letter-spacing: 0; }
+.passo-card h2, .proxima h2, .fase-cab h2, .agora-card h2, .vazio-c h2 { font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1.25; }
+.vazio-c h2, .final h2 { color: var(--typography-primary); }
+.cab-card h2, .grupo-emp h2, .bem-vindo h2, .tour h2 { font-size: 20px; font-weight: 500; line-height: 1.3; }
+.rot, .passo-card .qual, .rotulo-etapa { font-size: 16px; font-weight: 600; color: var(--lg-apoio); }
+.rotulo-etapa { color: var(--typography-primary); }
+.passo-card .qual { color: var(--lg-azul); }
+.fila .nome, .itens .nome, .cfg-linha .nome, .lp-cab .nome, .cfg-l .nome, .linha-t .nome, .card-emp .nome, .dec h3, .modelo b, .nivel b { font-size: 16px; font-weight: 600; line-height: 1.3; }
+.fila .desc, .itens .desc, .cfg-linha .desc, .lp-cab .desc, .cfg-l .desc, .linha-t .desc, .card-emp .reg, .dec .pq, .feed .f .h, .cfg-p .desc, .dica-mv, .rodape-passo .dica, .rodape-cfg .dica, .fase-cab .sub, .fase-cab .prog, .sub { font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--lg-apoio); }
+.bloco-txt h3, .lp-corpo h3, .achado .nome, .cfg-fase h3 { font-size: 16px; font-weight: 700; }
+.bloco-txt p, .bloco-txt ol, .lp-corpo p, .lp-corpo li, .proxima p, .agora-card p, .card-emp .prox, .dec p, .nivel span, .modelo span, .res .t, .resultado-cfg { font-size: 16px; font-weight: 400; line-height: 1.5; color: var(--typography-primary); }
+.res .n { font-family: var(--font-display); font-weight: 300; font-size: 48px; }
+.res.ok .n { color: var(--typography-primary); }
+.previa .fase-t { font-size: 14px; font-weight: 700; color: var(--lg-apoio); }
+.tags { height: 28px; padding: 0 var(--spacing-small); font-size: 14px; font-weight: 600; border-radius: var(--radius-tiny); }
+
+/* ---------- Links em azul ---------- */
+.link, a.link, .bloco-txt a, .lp-corpo a, .achado a:not([class*="button"]) { color: var(--lg-azul); font-size: 16px; font-weight: 600; }
+.link:hover { color: var(--typography-info); }
+.button-tertiary { color: var(--lg-azul); font-size: 16px; font-weight: 600; }
+
+/* ---------- Botões: laranja só na ação principal; outros em cinza-escuro ---------- */
+.button-primary, .button-secondary, .button-tertiary, .select-button-primary { font-size: 16px; font-weight: 600; border-radius: var(--radius-small); }
+.button-primary.size-m, .button-secondary.size-m { height: 44px; min-height: 44px; padding: 0 var(--spacing-medium); }
+.button-primary.size-l, .button-secondary.size-l { height: 52px; min-height: 52px; padding: 0 var(--spacing-extra); }
+.button-primary.size-s, .button-secondary.size-s { height: 40px; min-height: 40px; padding: 0 var(--spacing-small); }
+.button-primary.style-fill { background: var(--surface-primary); border-color: var(--surface-primary); color: var(--typography-contrast); }
+.button-primary.style-fill:hover { background: var(--surface-tertiary); border-color: var(--surface-tertiary); color: var(--typography-contrast); box-shadow: var(--shadow-elevation-3); }
+/* Botão primário que não é a ação principal da tela passa a ser cinza-escuro, com texto e ícone claros */
+.button-primary.style-outline, .button-secondary.style-fill, .button-secondary.style-outline { background: var(--surface-default); border: var(--border-min) solid var(--lg-escuro); color: var(--lg-escuro); }
+.button-primary.style-outline:hover, .button-secondary.style-fill:hover, .button-secondary.style-outline:hover { background: var(--lg-escuro); border-color: var(--lg-escuro); color: var(--typography-contrast); box-shadow: var(--shadow-elevation-3); }
+.button-primary.style-outline:active, .button-secondary.style-fill:active, .button-secondary.style-outline:active { background: var(--typography-black); color: var(--typography-contrast); }
+.button-secondary.style-fill.escuro, .escuro { background: var(--lg-escuro); border-color: var(--lg-escuro); color: var(--typography-contrast); }
+.button-tertiary:hover { background: var(--surface-soft); }
+.button-primary[aria-disabled="true"], .button-secondary[aria-disabled="true"] { background: var(--surface-soft); border-color: var(--surface-soft); color: var(--lg-apoio); box-shadow: none; }
+.button-pill-secondary.icon-only { color: var(--lg-escuro); border-color: var(--lg-escuro); width: 44px; height: 44px; }
+.button-pill-secondary.icon-only:hover { background: var(--lg-escuro); color: var(--typography-contrast); }
+.icone { width: 24px; height: 24px; }
+.select-button-primary .icone { width: 16px; height: 16px; }
+.select-button-primary { min-height: 44px; border-color: var(--lg-escuro); color: var(--lg-escuro); background: var(--surface-default); }
+.select-button-primary:hover { box-shadow: var(--shadow-elevation-2); }
+.menu-ord button { font-size: 16px; min-height: 44px; }
+.menu-ord button[aria-checked="true"] { color: var(--typography-primary); font-weight: 600; }
+.menu-ord button[aria-checked="true"]::after { content: "✓"; color: var(--typography-primary); }
+
+/* ---------- Barra de navegação: ativo em escuro, avatar com texto claro ---------- */
+.navbar { height: 64px; box-shadow: none; border-bottom: var(--border-min) solid var(--border-darker); }
+.navbar nav a { font-size: 16px; font-weight: 400; color: var(--typography-primary); }
+.navbar nav a:hover { color: var(--typography-black); background: var(--surface-soft); }
+.navbar nav a[aria-current="page"] { color: var(--typography-black); font-weight: 600; border-bottom-color: var(--lg-escuro); }
+.navbar .dir { font-size: 16px; }
+.navbar .avatar { width: 44px; height: 44px; background: var(--lg-escuro); color: var(--typography-contrast); font-size: 16px; }
+/* Barra de título acompanha a rolagem e mantém as ações essenciais sempre à vista */
+.title-bar-hub { background: var(--surface-default); padding: var(--spacing-small) 0; }
+
+/* ---------- Cartões: em repouso só traço; elevação na interação ---------- */
+.card-pagina, .proxima, .card-emp, .fase, .res, .dec, .passo-card { box-shadow: none; border: var(--border-min) solid var(--border-darker); border-radius: var(--radius-default); }
+.proxima { padding: var(--spacing-extra); background: var(--surface-default); }
+.card-pagina { padding: var(--spacing-extra); }
+.card-emp:hover, .dec:hover, .fila .item:hover { box-shadow: var(--shadow-elevation-3); }
+.fila .item:hover, .cfg-linha:hover { background: var(--surface-default); }
+.fila .item { padding: var(--spacing-medium) var(--spacing-tiny); }
+.fila .item, .itens .it { border-bottom-color: var(--border-darker); }
+.itens .it { padding: var(--spacing-medium) 0; }
+.dec { box-shadow: none; }
+.linha-passo.agora { box-shadow: none; border-left: var(--border-medium) solid var(--lg-escuro); }
+
+/* ---------- Posição, numeração e passo atual: escuro com texto claro; feito em verde ---------- */
+.fila .pos, .cfg-linha .pos, .cfg-l .pos { width: 32px; height: 32px; font-size: 14px; font-weight: 700; background: var(--surface-soft); color: var(--typography-primary); }
+.trilha .t { min-height: 48px; font-size: 16px; color: var(--typography-primary); }
+.trilha .t:hover { color: var(--typography-black); background: var(--surface-soft); }
+.trilha .t .n, .fase-cab .num, .lp-cab .ic { width: 32px; height: 32px; font-size: 14px; font-weight: 700; background: var(--surface-soft); color: var(--typography-primary); }
+.trilha .t.ok .n, .fase.completa .num, .linha-passo.feito .ic, .feed .f .ic, .linha-t .ic { background: var(--surface-successbox); color: var(--typography-success-dark); box-shadow: inset 0 0 0 var(--border-min) var(--border-successbox); }
+.trilha .t.atual { background: var(--surface-soft); color: var(--typography-black); font-weight: 600; }
+.trilha .t.atual .n, .linha-passo.agora .ic, .rotulo-etapa .n { background: var(--lg-escuro); color: var(--typography-contrast); }
+.agora-card .rot { color: var(--lg-azul); }
+
+/* ---------- Seleção: contorno escuro (nunca verde nem laranja) ---------- */
+.modelo[aria-pressed="true"], .nivel[aria-pressed="true"] { box-shadow: inset 0 0 0 var(--border-min) var(--lg-escuro); border-color: var(--lg-escuro); background: var(--surface-default); color: var(--typography-primary); }
+.chip { font-size: 16px; min-height: 44px; color: var(--typography-primary); }
+.chip:hover { box-shadow: var(--shadow-elevation-2); }
+.chip[aria-pressed="true"] { background: var(--lg-escuro); border-color: var(--lg-escuro); color: var(--typography-contrast); font-weight: 600; }
+.toggle-button { height: 44px; font-size: 16px; }
+.toggle-button[aria-selected="true"] { background: var(--lg-escuro); border-color: var(--lg-escuro); color: var(--typography-contrast); font-weight: 600; }
+.toggle-button:hover { color: var(--typography-black); }
+.toggle-button[aria-selected="true"]:hover { color: var(--typography-contrast); }
+.switch { width: 52px; height: 30px; background: var(--border-dark); }
+.switch::after { width: 22px; height: 22px; }
+.switch[aria-checked="true"] { background: var(--lg-escuro); }
+.checkbox-label { font-size: 16px; gap: var(--spacing-small); }
+.checkbox-label .checkbox { width: 24px; height: 24px; background: var(--surface-default); border-color: var(--lg-escuro); }
+.checkbox-label .checkbox img { left: 3px; top: 3px; filter: brightness(0) invert(1); }
+.checkbox-label input:checked + .checkbox { background: var(--lg-escuro); border-color: var(--lg-escuro); }
+.radio, .radio .area { width: 24px; height: 24px; }
+.radio .area { border-color: var(--lg-escuro); }
+.radio input:checked + .area::after { background: var(--lg-escuro); width: 12px; height: 12px; }
+.campo-de-texto .caixa, .select .caixa { height: 52px; border-radius: var(--radius-small); }
+.campo-de-texto .label, .select .label { font-size: 16px; font-weight: 600; color: var(--typography-primary); }
+.campo-de-texto .caixa input, .select .caixa .valor { font-size: 16px; }
+.campo-de-texto .caixa:focus-within { border-color: var(--lg-escuro); box-shadow: var(--shadow-elevation-2); }
+
+/* ---------- Progresso: cinza-escuro; verde só quando 100% ---------- */
+.chart-progressbar { background: var(--surface-soft); box-shadow: inset 0 0 0 var(--border-min) var(--border-darker); }
+.chart-progressbar .preenchimento { background: var(--lg-escuro); }
+
+/* ---------- Avisos: texto escuro em fundo claro; bordas de apoio ---------- */
+.messagebox-horizontal { padding: var(--spacing-medium) var(--spacing-extra); border-radius: var(--radius-default); }
+.messagebox-horizontal .titulo { font-size: 18px; font-weight: 600; line-height: 1.3; }
+.messagebox-horizontal .descricao { font-size: 16px; line-height: 1.4; }
+.achado, .bem-vindo, .tour { border-radius: var(--radius-default); }
+.achado .descricao, .bem-vindo li, .tour p { font-size: 16px; }
+.final h2 { color: var(--typography-primary); }
+.achado.is-feito { background: var(--surface-successbox); }
+.achado.is-feito .nome { color: var(--typography-success-dark); }
+
+/* ---------- Excluir e apagar: vermelho ---------- */
+.excluir, .apagar, [data-acao="excluir"], [data-acao="apagar"] { color: var(--typography-error-dark); border-color: var(--typography-error-dark); }
+.excluir:hover, .apagar:hover, [data-acao="excluir"]:hover, [data-acao="apagar"]:hover { background: var(--typography-error-dark); color: var(--typography-contrast); }
+
+/* ---------- Assistente ---------- */
+.asst-fab { background: var(--lg-escuro); color: var(--typography-contrast); height: 56px; font-size: 16px; box-shadow: var(--shadow-elevation-3); }
+.asst-fab .ponto { background: var(--surface-successbox); box-shadow: inset 0 0 0 var(--border-min) var(--border-successbox); }
+.asst-cab { background: var(--lg-escuro); color: var(--typography-contrast); padding: var(--spacing-medium); }
+.asst-cab img { background: var(--surface-default); width: 36px; height: 36px; }
+.asst-cab .tit b { font-size: 18px; font-weight: 600; }
+.asst-cab .tit span { font-size: 14px; opacity: 1; font-weight: 400; }
+.asst-x { width: 40px; height: 40px; color: var(--typography-contrast); }
+.asst-x:hover { background: var(--typography-neutral-dark); }
+.asst-janela { box-shadow: var(--shadow-elevation-3), inset 0 0 0 var(--border-min) var(--border-darker); }
+.asst-msgs { background: var(--surface-default); gap: var(--spacing-medium); }
+.asst-m { font-size: 16px; line-height: 1.5; font-weight: 400; box-shadow: inset 0 0 0 var(--border-min) var(--border-darker); }
+.asst-m.eu { background: var(--lg-escuro); color: var(--typography-contrast); }
+.asst-m.eu b { color: var(--typography-contrast); }
+.asst-dica { background: var(--surface-soft); box-shadow: inset 0 0 0 var(--border-min) var(--border-darker); }
+.asst-dica .rot { font-size: 14px; font-weight: 700; color: var(--lg-azul); }
+.asst-ok { background: var(--surface-successbox); box-shadow: inset 0 0 0 var(--border-min) var(--border-successbox); }
+.asst-trab i { background: var(--lg-escuro); width: 8px; height: 8px; }
+.asst-acoes button { height: 44px; padding: 0 var(--spacing-medium); font-size: 16px; border: var(--border-min) solid var(--lg-escuro); background: var(--surface-default); color: var(--lg-escuro); border-radius: var(--radius-small); }
+.asst-acoes button:hover { box-shadow: var(--shadow-elevation-2); }
+.asst-acoes button.prim { background: var(--surface-primary); border-color: var(--surface-primary); color: var(--typography-contrast); }
+.asst-arq { font-size: 16px; }
+.asst-arq span { color: var(--lg-apoio); font-size: 14px; }
+.asst-chips { padding-top: var(--spacing-medium); }
+.asst-chip { height: 40px; padding: 0 var(--spacing-medium); font-size: 14px; font-weight: 600; color: var(--typography-primary); border-color: var(--lg-escuro); }
+.asst-chip:hover { background: var(--lg-escuro); color: var(--typography-contrast); }
+.asst-form input { height: 48px; font-size: 16px; border-radius: var(--radius-small); }
+.asst-form input:focus { outline-color: var(--lg-escuro); }
+.asst-enviar { width: 48px; height: 48px; background: var(--lg-escuro); color: var(--typography-contrast); }
+.asst-aviso-rodape { font-size: 14px; color: var(--lg-apoio); }
+
+/* ---------- Uma só ação em laranja por tela ---------- */
+.achado .button-primary.style-fill, .dec .button-primary.style-fill, .card-emp .button-primary.style-fill, .fila .button-primary.style-fill, .lp-corpo .button-primary.style-fill, .cfg-linha .button-primary.style-fill { background: var(--lg-escuro); border-color: var(--lg-escuro); color: var(--typography-contrast); }
+.achado .button-primary.style-fill:hover, .dec .button-primary.style-fill:hover, .lp-corpo .button-primary.style-fill:hover { background: var(--typography-black); border-color: var(--typography-black); color: var(--typography-contrast); }
+.dec:first-of-type .button-primary.style-fill { background: var(--surface-primary); border-color: var(--surface-primary); color: var(--typography-contrast); }
+.dec:first-of-type .button-primary.style-fill:hover { background: var(--surface-tertiary); border-color: var(--surface-tertiary); }
+
+/* ---------- Ícones em botão redondo e terciário: sem laranja ---------- */
+.button-pill-secondary.icon-only.size-m, .button-pill-secondary.icon-only { color: var(--lg-escuro); border-color: var(--lg-escuro); }
+.button-pill-secondary.icon-only.size-m:hover { background: var(--lg-escuro); color: var(--typography-contrast); }
+.button-tertiary.icon-only { color: var(--lg-escuro); }
+
+/* ---------- Vermelho fica para excluir e apagar: urgência e erro viram cinza-escuro com texto claro ---------- */
+.tags.type-error { background: var(--lg-escuro); color: var(--typography-contrast); }
+.messagebox-horizontal.type-error { background: var(--surface-soft); box-shadow: inset 0 0 0 var(--border-min) var(--lg-escuro); }
+.messagebox-horizontal.type-error .titulo { color: var(--typography-primary); }
+.messagebox-horizontal.type-alert .titulo { color: var(--typography-primary); }
+.res .n, .res.alerta .n, .res.ok .n, .res.urgente .n { color: var(--typography-primary); }
+.final h2 { color: var(--typography-primary); }
+
+/* ---------- Ajustes pós-revisão ---------- */
+.title-bar-hub .button-pill-secondary.icon-only, .title-bar-hub .button-pill-secondary.icon-only.size-m { color: var(--lg-escuro); border-color: var(--lg-escuro); }
+.title-bar-hub .button-pill-secondary.icon-only .icone, .button-tertiary.icon-only .icone, .button-pill-secondary .icone { color: inherit; }
+.button-pill-secondary.size-s-icon { min-width: 40px; height: 40px; color: var(--lg-escuro); border-color: var(--lg-escuro); }
+.button-pill-secondary.size-s-icon .icone { width: 16px; height: 16px; }
+.button-pill-secondary.size-s-icon[disabled] { border-color: var(--border-dark); color: var(--border-dark); }
+.res.atencao .n, .res.ok .n, .res .n { color: var(--typography-primary); }
+.cfg-linha .toggle-button { height: 40px; font-size: 14px; font-weight: 600; }
+.cfg-linha .toggle-button:not([aria-selected="true"]) { color: var(--typography-primary); background: var(--surface-default); }
+.checkbox-label .checkbox::after { content: ""; position: absolute; left: 8px; top: 3px; width: 6px; height: 12px; border: solid var(--typography-contrast); border-width: 0 3px 3px 0; transform: rotate(45deg); opacity: 0; }
+.checkbox-label input:checked + .checkbox::after { opacity: 1; }
+.checkbox-label input:disabled + .checkbox { opacity: .6; }
+
+/* ---------- Menu lateral flutuante contextual (como nas imagens da proposta) ---------- */
+.com-menu .pagina, .com-menu .rodape-pagina { padding-left: calc(var(--grid-xl-margin) + 296px + var(--spacing-extra)); }
+.menu-trilho { position: absolute; left: var(--grid-xl-margin); top: 64px; bottom: 0; width: 296px; pointer-events: none; z-index: 25; }
+.menu-flut { position: sticky; top: calc(var(--proto-barra, 56px) + var(--spacing-extra)); margin-top: var(--spacing-extra); pointer-events: auto; width: 296px; box-sizing: border-box; background: var(--surface-default); border: var(--border-min) solid var(--border-darker); border-radius: var(--radius-medium); box-shadow: var(--shadow-elevation-3); padding: var(--spacing-small); display: flex; flex-direction: column; max-height: calc(100vh / var(--proto-zoom, 1) - var(--proto-barra, 56px) - 120px); overflow-y: auto; }
+.mf-tit { padding: var(--spacing-min) var(--spacing-medium) var(--spacing-tiny); font: 600 16px/1.3 var(--font-base); color: var(--lg-apoio); }
+.mf-sep { width: auto; border: 0; border-top: var(--border-min) solid var(--border-darker); margin: var(--spacing-small) var(--spacing-tiny); }
+.mf-t { flex: 1; min-width: 0; }
+.mf-it { display: flex; align-items: center; gap: var(--spacing-medium); min-height: 56px; padding: 0 var(--spacing-medium); border-radius: var(--radius-small); font: 400 18px/1.3 var(--font-base); color: var(--typography-primary); text-decoration: none; position: relative; cursor: pointer; }
+.mf-it svg { flex: none; }
+.mf-it:hover, .mf-et:hover, .mf-pa:hover { background: var(--surface-soft); color: var(--typography-black); }
+.mf-it:focus-visible, .mf-et:focus-visible, .mf-pa:focus-visible { outline: 2px solid var(--border-info); outline-offset: -2px; }
+.mf-it.on { background: var(--surface-soft); color: var(--typography-black); font-weight: 600; }
+.mf-it.on::before { content: ""; position: absolute; left: 0; top: var(--spacing-medium); bottom: var(--spacing-medium); width: 4px; border-radius: var(--radius-min); background: var(--lg-escuro); }
+.mf-et { display: flex; align-items: center; gap: var(--spacing-medium); min-height: 56px; padding: 0 var(--spacing-medium); border-radius: var(--radius-small); font: 400 18px/1.3 var(--font-base); color: var(--lg-apoio); text-decoration: none; cursor: pointer; }
+.mf-n { flex: none; width: 32px; height: 32px; border-radius: var(--radius-max); display: grid; place-items: center; border: var(--border-min) solid var(--border-dark); background: var(--surface-default); font: 600 16px/1 var(--font-base); color: var(--lg-apoio); }
+.mf-et.ok { color: var(--typography-primary); }
+.mf-et.ok .mf-n { background: var(--surface-successbox); border-color: var(--border-successbox); color: var(--typography-success-dark); }
+.mf-et.atual { color: var(--typography-black); font-weight: 600; }
+.mf-et.atual .mf-n { background: var(--lg-escuro); border-color: var(--lg-escuro); color: var(--typography-contrast); }
+.mf-sub { margin: var(--spacing-min) 0 var(--spacing-small) calc(var(--spacing-medium) + 15px); padding-left: var(--spacing-medium); border-left: var(--border-min) solid var(--border-darker); display: flex; flex-direction: column; gap: var(--spacing-min); }
+.mf-pa { display: flex; align-items: center; gap: var(--spacing-small); min-height: 52px; padding: 0 var(--spacing-small); border-radius: var(--radius-small); font: 400 16px/1.3 var(--font-base); color: var(--typography-primary); text-decoration: none; cursor: pointer; }
+.mf-pi { flex: none; display: inline-flex; color: var(--lg-apoio); }
+.mf-pa .mf-pi svg { opacity: .45; }
+.mf-pa.ok .mf-pi { color: var(--typography-success-dark); }
+.mf-pa.ok .mf-pi svg, .mf-pa.atual .mf-pi svg { opacity: 1; }
+.mf-pa.atual { background: var(--surface-soft); color: var(--typography-black); font-weight: 600; }
+.mf-pa.atual .mf-pi { color: var(--lg-escuro); }
+.title-bar-hub .opcoes > a[href] { display: none; }
+.com-menu .passo-corpo > :first-child:has(.trilha) { display: none; }
+.com-menu .passo-corpo > :first-child:has(.trilha) + * { grid-column: 1 / -1; }
+.com-menu .passo-corpo > :first-child { grid-column: span 4; }
+.com-menu .passo-corpo > :last-child { grid-column: span 8; }
+.com-menu .corpo > :first-child, .com-menu .lay > :first-child { grid-column: span 8; }
+.com-menu .corpo > :last-child, .com-menu .lay > :last-child { grid-column: span 4; }
+@media (max-width: 1279px) { .menu-trilho { display: none; } .com-menu .pagina, .com-menu .rodape-pagina { padding-left: var(--grid-xl-margin); } }
+
+/* ---------- Assistente flutuante: fica fixo no canto da janela ---------- */
+.asst { position: fixed; right: var(--grid-xl-margin); bottom: var(--spacing-default); left: auto; width: auto; height: auto; z-index: 90; }
+.asst-ancora { position: static; }
+body.proto-com-painel .asst { right: calc(var(--proto-painel) + var(--grid-xl-margin)); }
+.mf-it[data-rola] { scroll-margin-top: 0; }
+[data-screen] h2 { scroll-margin-top: calc(var(--proto-barra, 56px) + 88px); }
+.asst { bottom: calc(var(--proto-barra, 56px) + var(--spacing-default)); }
+/* O protótipo escala a tela (zoom): compensa o deslocamento do assistente fixo */
+.asst { right: calc(var(--grid-xl-margin) / var(--proto-zoom, 1)); bottom: calc((var(--proto-barra, 56px) + var(--spacing-default)) / var(--proto-zoom, 1)); }
+body.proto-com-painel .asst { right: calc((var(--proto-painel) + var(--grid-xl-margin)) / var(--proto-zoom, 1)); }
+
+
+/* ---------- Ajustes: barra superior, menu contextual sem ícones e sem rolagem ---------- */
+.navbar nav a[aria-current="page"] { color: var(--typography-highlighted); font-weight: 600; border-bottom-color: transparent; }
+.navbar nav a[aria-current="page"]:hover { color: var(--typography-highlighted); }
+.menu-flut { max-height: none; overflow: visible; }
+.mf-it { min-height: 52px; }
+.mf-pi { width: 20px; }
+.menu-flut.denso .mf-et { min-height: 40px; font-size: 16px; }
+.menu-flut.denso .mf-n { width: 28px; height: 28px; font-size: 14px; }
+.menu-flut.denso .mf-tit { padding-top: 0; }
+
+/* ---------- Menu contextual em cinza suave: itens ativos e em foco ficam brancos para manter o contraste ---------- */
+.menu-flut { background: var(--surface-soft); border-color: var(--border-default); }
+.mf-it:hover, .mf-et:hover, .mf-pa:hover { background: var(--surface-default); }
+.mf-it.on, .mf-pa.atual { background: var(--surface-default); box-shadow: var(--shadow-elevation-2); }
+.mf-sep { border-top-color: var(--border-default); }
+.mf-sub { border-left-color: var(--border-default); }
+.mf-n { background: var(--surface-default); }
+.mf-it.on::before { display: none; }
+
+/* ---------- Mensagem de topo: a cor é a do que ela informa (padrão do kit) ---------- */
+.messagebox-horizontal.type-error { background: var(--surface-errorbox); box-shadow: inset 0 0 0 var(--border-min) var(--border-errorbox); }
+.messagebox-horizontal.type-error .titulo { color: var(--typography-error-dark); }
+.messagebox-horizontal.type-alert { background: var(--surface-warningtbox); box-shadow: inset 0 0 0 var(--border-min) var(--border-warningbox); }
+.messagebox-horizontal.type-alert .titulo { color: var(--typography-warning-dark); }
+.messagebox-horizontal.type-info { background: var(--surface-infobox); box-shadow: inset 0 0 0 var(--border-min) var(--border-infobox); }
+.messagebox-horizontal.type-info .titulo { color: var(--typography-info-dark); }
+.messagebox-horizontal.type-success { background: var(--surface-successbox); box-shadow: inset 0 0 0 var(--border-min) var(--border-successbox); }
+.messagebox-horizontal.type-success .titulo { color: var(--typography-success-dark); }
+.messagebox-horizontal .descricao { color: var(--typography-primary); }
+
+/* ---------- Menu contextual: fundo mais discreto (surface/alternate); foco em cinza suave, selecionado em branco ---------- */
+.menu-flut { background: var(--surface-alternate); border-color: var(--border-darker); }
+.mf-it:hover, .mf-et:hover, .mf-pa:hover { background: var(--surface-soft); }
+.mf-sep, .mf-sub { border-color: var(--border-darker); }
+
+/* ---------- Contraste nos estados: ícone sempre herda a cor do texto do botão ---------- */
+.button-pill-secondary.icon-only .icone, .button-pill-secondary.size-s-icon .icone, .button-tertiary .icone, .button-tertiary.icon-only .icone, .button-primary .icone, .button-secondary .icone, .select-button-primary .icone { color: inherit; }
+.button-primary[aria-disabled="true"]:hover, .button-secondary[aria-disabled="true"]:hover, .achado .button-primary.style-fill[aria-disabled="true"]:hover, .lp-corpo .button-primary.style-fill[aria-disabled="true"]:hover { background: var(--surface-soft); border-color: var(--surface-soft); color: var(--lg-apoio); box-shadow: none; }
+.button-pill-secondary.size-s-icon:hover { background: var(--lg-escuro); border-color: var(--lg-escuro); color: var(--typography-contrast); }
+.button-pill-secondary.size-s-icon[disabled]:hover { background: transparent; border-color: var(--border-dark); color: var(--border-dark); }
+.tabs .tab:hover > span { background: var(--surface-soft); color: var(--typography-black); }
+.tabs .tab[aria-selected="true"] > span { background: var(--lg-escuro); color: var(--typography-contrast); }
+
+/* ---------- Contraste (WCAG AA, 4,5:1 em texto): ajustes a partir da auditoria ---------- */
+.navbar nav a[aria-current="page"], .navbar nav a[aria-current="page"]:hover { color: var(--surface-tertiary); }
+.button-primary.style-fill, .dec:first-of-type .button-primary.style-fill { color: var(--typography-black); }
+.button-primary.style-fill:hover, .dec:first-of-type .button-primary.style-fill:hover { background: var(--surface-tertiary); border-color: var(--surface-tertiary); color: var(--typography-contrast); }
+.asst-acoes button.prim { color: var(--typography-black); }
+.tags, .tags.type-alert, .tags.type-success, .tags.type-info, .tags.type-neutral { color: var(--typography-black); font-weight: 600; }
+.tags.type-error { background: var(--lg-escuro); color: var(--typography-contrast); }
+.button-primary.style-fill[aria-disabled="true"], .button-primary.style-fill[aria-disabled="true"]:hover { background: var(--surface-soft); border-color: var(--surface-soft); color: var(--lg-apoio); }
+.cfg-cab { color: var(--lg-apoio); font-size: 14px; font-weight: 600; }
+/* Marca de concluído: verde escuro sobre branco (4,6:1) */
+.trilha .t.ok .n, .fase.completa .num, .linha-passo.feito .ic, .feed .f .ic, .linha-t .ic, .mf-et.ok .mf-n { background: var(--surface-default); color: var(--typography-success-dark); box-shadow: inset 0 0 0 var(--border-min) var(--border-successbox); }
+.icone { color: var(--lg-apoio); }
+.seta .icone, .select .icone, .caixa .icone { color: var(--lg-apoio); opacity: 1; }
+/* Proposta C: marcas de estado com texto escuro sobre o tom claro de cada tipo */
+.dec .emp, .linha-t.depois .nome { color: var(--lg-apoio); }
+.linha-t .ic.espera, .feed .f .ic[style*="warning"] { color: var(--typography-black) !important; }
+.linha-t .ic.voce, .feed .f .ic[style*="info"] { color: var(--typography-black) !important; }
+.linha-t .ic.depois, .feed .f .ic[style*="neutral"] { color: var(--typography-neutral-dark) !important; }
+.linha-t .ic.espera { background: var(--surface-warning-contrast); box-shadow: none; }
+.linha-t .ic.voce { background: var(--surface-info-contrast); box-shadow: none; }
+.linha-t .ic.depois { background: var(--surface-neutral-contrast); box-shadow: none; }
+.rot.voce, .rot[class*="voce"] { color: var(--typography-black); }
+.rot[style*="error"] { color: var(--typography-error-dark) !important; }
+
+/* ---------- Progresso do mês fixo na barra superior ---------- */
+.navbar .progresso-mes { display: flex; align-items: center; gap: var(--spacing-medium); margin-left: auto; margin-right: var(--spacing-extra); min-width: 0; }
+.navbar .progresso-mes .pm-t { font: 600 16px/1.3 var(--font-base); color: var(--typography-primary); white-space: nowrap; }
+.navbar .progresso-mes .chart-progressbar { width: 200px; flex: none; }
+.progresso-dia:has(.rot) .rot { white-space: nowrap; }
+@media (max-width: 1279px) { .navbar .progresso-mes .chart-progressbar { width: 120px; } }
+.navbar nav a { padding: 0 var(--spacing-small); }
+.navbar .progresso-mes { margin-left: auto; margin-right: var(--spacing-extra); padding-left: var(--spacing-extra); gap: var(--spacing-small); }
+.navbar .progresso-mes .chart-progressbar { width: 140px; }
+.navbar .dir, .navbar .dir > span:first-child { white-space: nowrap; flex: none; }
+.navbar .esq { flex: none; }
+
+/* ---------- Botão laranja (ação principal): texto branco como no UI Kit; hover vira contorno laranja ---------- */
+.button-primary.style-fill, .dec:first-of-type .button-primary.style-fill { background: var(--surface-primary); border-color: var(--surface-primary); color: var(--typography-contrast); }
+.button-primary.style-fill:hover, .dec:first-of-type .button-primary.style-fill:hover { background: var(--surface-default); border-color: var(--border-primary); color: var(--typography-highlighted); box-shadow: none; }
+.button-primary.style-fill:hover .icone { color: var(--typography-highlighted); }
+.button-primary.style-fill:active, .dec:first-of-type .button-primary.style-fill:active { background: var(--surface-highlighted); border-color: var(--border-primary); color: var(--typography-highlighted); }
+.asst-acoes button.prim { background: var(--surface-primary); border-color: var(--surface-primary); color: var(--typography-contrast); }
+.asst-acoes button.prim:hover { background: var(--surface-default); border-color: var(--border-primary); color: var(--typography-highlighted); box-shadow: none; }
+
+/* ---------- Ajustes: menu sem elevação e menor, espaços de 32, progresso compacto e colorido, mensagem de erro compacta ---------- */
+.menu-flut { box-shadow: none; padding: var(--spacing-tiny); }
+.mf-it.on, .mf-pa.atual { box-shadow: none; }
+.mf-tit { font-size: 14px; padding: var(--spacing-min) var(--spacing-small) var(--spacing-min); }
+.mf-it { min-height: 44px; font-size: 16px; padding: 0 var(--spacing-small); }
+.mf-et { min-height: 44px; font-size: 16px; padding: 0 var(--spacing-small); gap: var(--spacing-small); }
+.mf-n { width: 28px; height: 28px; font-size: 14px; }
+.mf-pa { min-height: 40px; font-size: 14px; }
+.mf-sub { margin-left: calc(var(--spacing-small) + 13px); padding-left: var(--spacing-small); }
+.menu-flut.denso .mf-et { min-height: 36px; font-size: 15px; }
+.menu-flut.denso .mf-n { width: 24px; height: 24px; font-size: 12px; }
+.menu-flut.denso .mf-n svg { width: 14px; height: 14px; }
+.menu-trilho, .menu-flut { width: 264px; }
+.com-menu .pagina, .com-menu .rodape-pagina { padding-left: calc(var(--grid-xl-margin) + 264px + var(--spacing-large)); }
+.menu-flut { margin-top: var(--spacing-large); top: calc(var(--proto-barra, 56px) + var(--spacing-large)); }
+
+.pagina { row-gap: var(--spacing-large); padding-top: var(--spacing-large); }
+.corpo, .lay, .assistente-cfg, .passo-corpo { row-gap: var(--spacing-large); }
+
+.navbar .progresso-mes .chart-progressbar { width: 70px; }
+.navbar .progresso-mes .pm-t { font-size: 16px; }
+.chart-progressbar.pm-baixo .preenchimento { background: var(--surface-error-darker); }
+.chart-progressbar.pm-medio .preenchimento { background: var(--surface-warning); }
+.chart-progressbar.pm-ok .preenchimento { background: var(--surface-success-darker); }
+
+.messagebox-horizontal.type-error { padding: var(--spacing-tiny) var(--spacing-medium); box-shadow: none; border-radius: var(--radius-small); }
+.messagebox-horizontal.type-error .container { gap: 0; }
+.messagebox-horizontal.type-error .titulo { font-size: 16px; line-height: 1.3; }
+.messagebox-horizontal.type-error .descricao { font-size: 14px; line-height: 1.3; }
+
+/* Cartões: padding menor */
+.proxima, .card-pagina { padding: var(--spacing-default); }
+.card-emp { padding: var(--spacing-small); }
+.messagebox-horizontal.type-error { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-default); }
+.messagebox-horizontal.type-error .link { flex: none; text-decoration: underline; }
+.navbar .progresso-mes .tooltip { top: 100%; left: 50%; transform: translateX(-50%); margin-top: var(--spacing-tiny); }
+
+/* Item selecionado do menu: borda suave */
+.mf-it.on, .mf-pa.atual, .mf-et.atual { box-shadow: inset 0 0 0 var(--border-min) var(--border-darker); }
+
+/* Botão voltar (pílula só com ícone): hover com fundo escuro e ícone claro (vence as regras da barra de título) */
+.title-bar-hub .button-pill-secondary.icon-only:hover, .title-bar-hub .button-pill-secondary.icon-only.size-m:hover, .button-pill-secondary.icon-only.size-m:hover { background: var(--lg-escuro); border-color: var(--lg-escuro); color: var(--typography-contrast); }
+.title-bar-hub .button-pill-secondary.icon-only:hover .icone { color: var(--typography-contrast); }
+
+/* Assistente mais perto do rodapé da tela */
+.asst { bottom: calc((var(--proto-mapa-barra, 40px) + var(--spacing-medium)) / var(--proto-zoom, 1)); }
+
+/* Menu contextual: raio igual ao dos cards e fundo com mais contraste sobre o branco */
+.menu-flut { border-radius: var(--radius-default); background: var(--surface-soft); border-color: var(--border-dark); }
+.mf-it:hover, .mf-et:hover, .mf-pa:hover { background: var(--surface-default); }
+.mf-it.on, .mf-pa.atual, .mf-et.atual { box-shadow: inset 0 0 0 var(--border-min) var(--border-dark); }
+.mf-it.on, .mf-pa.atual { background: var(--surface-default); }
+
+/* Assistente: elevação mais evidente e borda animada (micro interação) */
+@property --asst-ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes asst-gira { to { --asst-ang: 360deg; } }
+.asst-janela, .asst-fab { position: relative; box-shadow: var(--shadow-elevation-4); }
+.asst-janela { box-shadow: var(--shadow-elevation-4), inset 0 0 0 var(--border-min) var(--border-darker); }
+.asst-janela::after, .asst-fab::after { content: ""; position: absolute; inset: 0; padding: var(--border-medium); border-radius: inherit; pointer-events: none;
+  background: conic-gradient(from var(--asst-ang), transparent 0 60%, var(--surface-primary) 85%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: asst-gira 3.5s linear infinite; }
+.asst-fab:hover::after, .asst-janela:focus-within::after { animation-duration: 1.6s; }
+@media (prefers-reduced-motion: reduce) { .asst-janela::after, .asst-fab::after { animation: none; background: var(--surface-primary); opacity: .6; } }
+
+/* Menu contextual: cinza neutro (surface-blank) em vez do azulado */
+.menu-flut { background: var(--surface-blank); }
+
+/* Botão Enviar com texto */
+.asst-enviar { width: auto; padding: 0 var(--spacing-medium); border-radius: var(--radius-small); font: 600 16px/1 var(--font-base); }
+
+/* Mensagem de erro/alerta no topo: largura total, acima do menu contextual (que começa abaixo dela) */
+
+/* Menu contextual: mesmo tom do surface-blank, mais suave (metade do caminho até o branco) */
+.menu-flut { background: color-mix(in srgb, var(--surface-blank) 50%, var(--surface-default)); }
+
+/* Menu contextual: fundo mais claro (25% do surface-blank sobre o branco) */
+.menu-flut { background: color-mix(in srgb, var(--surface-blank) 25%, var(--surface-default)); }
+
+/* Bordas dos cartões mais visíveis */
+.card-pagina, .proxima, .card-emp, .fase, .res, .dec, .passo-card, .mt-stat { border-color: var(--border-dark); }
+
+/* Menu contextual + texto explicativo abaixo dele, flutuando juntos */
+.menu-col { position: sticky; top: calc(var(--proto-barra, 56px) + var(--spacing-large)); margin-top: var(--spacing-large); display: flex; flex-direction: column; gap: var(--spacing-small); width: 264px; pointer-events: auto; }
+.menu-col .menu-flut { position: relative; top: auto; margin-top: 0; }
+.menu-nota { box-sizing: border-box; padding: var(--spacing-tiny) var(--spacing-medium); background: var(--surface-soft); border: 0; border-radius: var(--radius-small); box-shadow: none; display: flex; flex-direction: column; gap: 0; font-family: var(--font-base); }
+.menu-nota p { margin: 0; }
+.menu-nota .titulo { font: 600 14px/1.3 var(--font-base); color: var(--typography-primary); }
+.menu-nota .descricao { font: 400 13px/1.4 var(--font-base); color: var(--typography-primary); }
+.menu-nota a { color: var(--lg-azul); font-weight: 600; }
+.menu-nota .container { display: flex; flex-direction: column; }
+@media (min-width: 1280px) { .com-menu .msg-nota { display: none; } }
+
+/* O body não pode ser contêiner de rolagem: senão o menu contextual (sticky) e o título não flutuam */
+html body { overflow-x: clip; overflow-y: visible; }
+
+/* Ícone na nota explicativa do menu */
+.menu-nota { flex-direction: row; align-items: flex-start; gap: var(--spacing-small); padding: var(--spacing-small) var(--spacing-medium); }
+.menu-nota > .icone { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--typography-primary); }
+.menu-nota .mn-txt { flex: 1; min-width: 0; }
+
+/* Mensagem de erro/alerta no modelo wall: colada na barra superior, de ponta a ponta, sem cantos arredondados */
+.msg-topo.messagebox-horizontal, .msg-topo.messagebox-horizontal.type-error, .msg-topo.messagebox-horizontal.type-alert { box-shadow: none; width: 100%; box-sizing: border-box; margin: 0; border-radius: 0; padding: var(--spacing-tiny) var(--grid-xl-margin); }
+
+/* Progresso do passo a passo: no canto direito da barra de título, antes do botão de ajuda */
+.title-bar-hub .opcoes { display: flex; align-items: center; gap: var(--spacing-medium); }
+.title-bar-hub .opcoes .progresso-dia { gap: var(--spacing-small); }
+.title-bar-hub .opcoes .progresso-dia .rot { font: 600 16px/1.3 var(--font-base); color: var(--typography-secondary); white-space: nowrap; }
+.title-bar-hub .opcoes .progresso-dia .chart-progressbar { flex: none; width: 96px; }
+
+/* Ordenar: seletor discreto (sem destaque), para não competir com as ações da lista */
+.ordena .select-button-primary { min-height: 36px; padding: var(--spacing-tiny) var(--spacing-small); border-color: var(--border-darker); border-radius: var(--radius-tiny); background: transparent; color: var(--typography-secondary); font-size: 14px; font-weight: 400; }
+.ordena .select-button-primary .icone { width: 12px; height: 12px; }
+.ordena .select-button-primary:hover, .ordena .select-button-primary[aria-expanded="true"] { box-shadow: none; border-color: var(--border-dark); background: var(--surface-soft); color: var(--typography-primary); }
+
+/* Ação urgente do menu (refazer apuração): primeiro item, com ícone de alerta vermelho. [PROPOSTA] ícone Aviso: lacuna do kit (tipo A) */
+.icone-aviso { -webkit-mask-image: url(aviso.svg); mask-image: url(aviso.svg); }
+.mf-it.mf-alerta .icone-aviso { width: 20px; height: 20px; color: var(--typography-error-dark, var(--surface-error-darker)); }
+
+/* Botão Começar do card da próxima tarefa: mais estreito */
+.proxima .button-primary.size-l { padding: 0 var(--spacing-default); }
+
+/* Ícone de alerta do item urgente: menor e alinhado ao topo do texto */
+.mf-it.mf-alerta { align-items: flex-start; padding-top: var(--spacing-small); padding-bottom: var(--spacing-small); }
+.mf-it.mf-alerta .icone-aviso { width: 16px; height: 16px; margin-top: 2px; }
+
+/* Item urgente: ícone junto do texto (em linha), a 2ª linha volta para a margem, sem recuo */
+.mf-it.mf-alerta { display: block; min-height: 0; line-height: 1.3; }
+.mf-it.mf-alerta .icone-aviso { display: inline-block; vertical-align: -3px; margin: 0 var(--spacing-tiny) 0 0; }
+.mf-it.mf-alerta .mf-t { display: inline; }
+
+/* Ícone X do item urgente: encostado no texto */
+.mf-it.mf-alerta .icone-aviso { margin-right: 0; vertical-align: -4px; }
+
+/* X do item urgente: sem folga à esquerda (rente à margem) e com respiro à direita */
+.mf-it.mf-alerta .icone-aviso { width: 12px; height: 12px; margin: 0 var(--spacing-tiny) 0 0; vertical-align: -1px; }
+
+/* X do item urgente: menor */
+.mf-it.mf-alerta .icone-aviso { width: 9px; height: 9px; vertical-align: 0; }
+
+/* Item urgente: tag pequena "Urgente" no fim do texto (sem ícone) */
+.mf-it.mf-alerta .mf-tag { height: 18px; padding: 0 var(--spacing-tiny); font-size: 11px; line-height: 1; margin-left: var(--spacing-min); vertical-align: 1px; }
+
+/* Tag "Urgente" do menu: vermelha (tokens de erro do kit) */
+.mf-it.mf-alerta .mf-tag.tags.type-error { background: var(--surface-error-contrast); color: var(--typography-error-dark); }
+
+/* Menu contextual: hover mais evidente */
+.menu-flut .mf-it:hover:not(.on), .menu-flut .mf-et:hover:not(.atual), .menu-flut .mf-pa:hover:not(.atual) { background: var(--surface-blank); color: var(--typography-black); }
+.menu-flut .mf-it:hover:not(.on), .menu-flut .mf-et:hover:not(.atual), .menu-flut .mf-pa:hover:not(.atual) { background: color-mix(in srgb, var(--surface-blank) 65%, var(--border-dark)); }
+
+/* Esteira: linha recém-movida com destaque suave durante a troca de posição */
+.cfg-linha.trocou, .cfg-p.trocou, .cfg-l.ord.trocou { background: var(--surface-default); outline: var(--border-medium) solid var(--border-dark); outline-offset: -2px; border-radius: var(--radius-small); }
+
+/* Menu contextual: passos da esteira (lista compacta) */
+.mf-ps { display: flex; align-items: center; gap: var(--spacing-small); min-height: 36px; padding: 0 var(--spacing-medium); border-radius: var(--radius-small); font: 400 14px/1.3 var(--font-base); color: var(--typography-primary); text-decoration: none; cursor: pointer; }
+.mf-ps.off { color: var(--typography-secondary); text-decoration: line-through; }
+.mf-pn { flex: none; width: 20px; color: var(--typography-secondary); font-variant-numeric: tabular-nums; }
+.menu-flut .mf-ps:hover { background: color-mix(in srgb, var(--surface-blank) 65%, var(--border-dark)); color: var(--typography-black); }
+.destaque-passo { outline: var(--border-medium) solid var(--lg-escuro); outline-offset: -2px; border-radius: var(--radius-small); transition: outline-color .3s; }
+
+/* Etapas (recolhível) e contagem de empresas pendentes por passo */
+.mf-et-tog { display: flex; align-items: center; gap: var(--spacing-small); min-height: 44px; padding: 0 var(--spacing-medium); border-radius: var(--radius-small); font: 600 16px/1.3 var(--font-base); color: var(--typography-primary); text-decoration: none; cursor: pointer; }
+.menu-flut .mf-et-tog:hover { background: color-mix(in srgb, var(--surface-blank) 65%, var(--border-dark)); }
+.mf-et-tog .mf-t { flex: 1; }
+.mf-seta { width: 12px; height: 12px; transition: transform .25s ease; }
+.mf-et-tog[aria-expanded="true"] .mf-seta { transform: rotate(180deg); }
+.mf-cont { min-width: 24px; height: 20px; padding: 0 var(--spacing-tiny); box-sizing: border-box; border-radius: var(--radius-tiny); background: var(--surface-warning-contrast); color: var(--typography-black); font: 600 12px/20px var(--font-base); text-align: center; }
+.mf-lista-et { display: flex; flex-direction: column; margin-bottom: var(--spacing-tiny); }
+.mf-grp { padding: var(--spacing-small) var(--spacing-medium) var(--spacing-min); font: 600 12px/1.3 var(--font-base); color: var(--typography-secondary); }
+.mf-ps .mf-pn { width: 24px; text-align: center; color: var(--typography-secondary); }
+.mf-ps .mf-pn.tem { height: 18px; border-radius: var(--radius-tiny); background: var(--surface-warning-contrast); color: var(--typography-black); font: 600 12px/18px var(--font-base); }
+
+/* Etapa atual marcada no menu de etapas */
+.mf-ps.atual { background: var(--surface-default); box-shadow: inset 0 0 0 var(--border-min) var(--border-dark); color: var(--typography-black); font-weight: 600; }
+.menu-flut .mf-ps.atual:hover { background: var(--surface-default); }
+.mf-ps.atual .mf-pn.tem { background: var(--lg-escuro); color: var(--typography-contrast); }
+
+/* Tag de quantidade (Etapas): cinza neutro */
+.mf-cont, .mf-ps .mf-pn.tem, .mf-ps.atual .mf-pn.tem { background: var(--surface-neutral-contrast); color: var(--typography-neutral-dark); }
+
+/* Menu contextual flutuante: nunca passa da altura da janela; se for maior (Etapas aberto), rola por dentro */
+.menu-col { max-height: calc(100vh / var(--proto-zoom, 1) - var(--proto-barra, 56px) - var(--spacing-large) * 2); }
+.menu-col .menu-flut { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.menu-col .menu-nota { flex: none; }
+body.proto-sem-controles .menu-col { max-height: calc(100vh / var(--proto-zoom, 1) - var(--spacing-large) * 2); }
+
+/* Etapas expandido: a rolagem fica na lista de etapas; o restante do menu não se mexe */
+.menu-col .menu-flut { overflow: hidden; }
+.menu-col .mf-lista-et { flex: 1 1 auto; min-height: 96px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.menu-col .menu-flut > :not(.mf-lista-et) { flex-shrink: 0; }

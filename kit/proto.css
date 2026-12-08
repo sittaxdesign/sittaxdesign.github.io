@@ -196,3 +196,10 @@ a.proto-mapa-saida:hover { background: var(--surface-infobox); }
 .proto-mapa-modal .proto-mapa-cab { border-bottom: var(--border-min) solid var(--border-default); height: 48px; }
 .proto-mapa-corpo.grande { display: block; flex: 1; height: auto; border-top: 0; }
 @media (prefers-reduced-motion: reduce) { .proto-mapa-svg path { transition: none; } }
+
+/* Controles ocultos: só a tela; um botão discreto no canto traz os controles de volta */
+.proto-mostrar { display: none; position: fixed; top: var(--spacing-tiny); right: var(--spacing-tiny); z-index: 300; padding: var(--spacing-tiny) var(--spacing-small); border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-tiny); background: var(--surface-default); color: var(--typography-primary); font: 600 12px/1 var(--font-base); cursor: pointer; opacity: 0; transition: opacity .2s; }
+.proto-mostrar:hover, .proto-mostrar:focus-visible { opacity: 1; }
+body.proto-sem-controles { --proto-barra: 0px; --proto-mapa-barra: 0px; --proto-mapa-aberto: 0px; padding-top: 0; padding-bottom: 0; }
+body.proto-sem-controles .proto-barra, body.proto-sem-controles .proto-painel, body.proto-sem-controles .proto-mapa { display: none; }
+body.proto-sem-controles .proto-mostrar { display: block; }
