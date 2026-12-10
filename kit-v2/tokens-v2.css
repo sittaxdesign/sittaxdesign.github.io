@@ -1,0 +1,35 @@
+/* Kit v2 · tokens (linha de produtos Plataforma Sittax)
+   Camada semântica sobre ../kit/tokens.css (que vem do Mandala DS e não é editado aqui).
+   Todo valor aponta para um token existente; as poucas medidas novas ficam neste arquivo e são
+   candidatas a virar token no Mandala DS (ver README.md, "Lacunas"). */
+:root {
+  /* tags: um formato só para todas (tabelas, títulos, chips) */
+  --v2-tag-altura: 20px;
+  --v2-tag-fonte: 12px;
+  --v2-tag-padding-x: var(--spacing-tiny);
+
+  /* títulos e navegação */
+  --v2-titulo-fonte: 28px;
+  --v2-breadcrumb-fonte: 14px;
+  --v2-breadcrumb-cor: var(--typography-secondary);
+  --v2-breadcrumb-atual: var(--typography-primary);
+
+  /* etapas: linha limpa, sem caixa */
+  --v2-etapa-ponto: 14px;
+  --v2-etapa-ponto-atual: 6px;
+  --v2-etapa-fonte: 12px;
+  --v2-etapa-linha: var(--border-medium);
+  --v2-etapa-pendente: var(--border-dark);
+  --v2-etapa-feita: var(--surface-success-darker);
+  --v2-etapa-atual: var(--surface-primary);
+
+  /* menu contextual */
+  --v2-menu-item-altura: 40px;
+  --v2-menu-item-fonte: 16px;
+  --v2-menu-tit-fonte: 12px;
+  --v2-chip-max: 140px;
+
+  /* movimento */
+  --v2-expande-duracao: .3s;
+  --v2-expande-curva: ease;
+}

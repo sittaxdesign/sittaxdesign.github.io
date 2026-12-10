@@ -19,9 +19,9 @@
     ['Transportadora Rota Sul', '34.567.890/0001-12', 'Lucro Real', ['alert', 'Precisa de você'], 'Certificado digital', 'pre'],
     ['Auto Peças Santos', '45.678.901/0001-23', 'Lucro Presumido', ['alert', 'Precisa de você'], 'Refazer a apuração', 'pre'],
     ['Supermercado Dois Irmãos', '56.789.012/0001-34', 'Lucro Presumido', ['alert', 'Precisa de você'], 'Notas de entrada', 'pre'],
-    ['Clínica Vida Plena', '67.890.123/0001-45', 'Simples Nacional', ['neutral', 'Rodando sozinha'], 'Nenhum, em dia', 'aut'],
-    ['Farmácia Central Saúde', '78.901.234/0001-56', 'Lucro Presumido', ['neutral', 'Rodando sozinha'], 'Nenhum, em dia', 'aut'],
-    ['Escola Aprender Mais', '89.012.345/0001-67', 'Simples Nacional', ['neutral', 'Rodando sozinha'], 'Nenhum, em dia', 'aut']
+    ['Clínica Vida Plena', '67.890.123/0001-45', 'Simples Nacional', ['neutral', 'Automatizada'], 'Nenhum, em dia', 'aut'],
+    ['Farmácia Central Saúde', '78.901.234/0001-56', 'Lucro Presumido', ['neutral', 'Automatizada'], 'Nenhum, em dia', 'aut'],
+    ['Escola Aprender Mais', '89.012.345/0001-67', 'Simples Nacional', ['neutral', 'Automatizada'], 'Nenhum, em dia', 'aut']
   ];
   var VENC = [
     ['EFD ICMS/IPI e guias de ICMS', 'A data é a de cada estado', 38, ['info', 'Por estado']],
@@ -79,7 +79,7 @@
       '<div class="card-pagina mt-stat"><span class="mt-n">120</span><span class="rot">Empresas no escritório</span></div>' +
       '<div class="card-pagina mt-stat"><span class="mt-n">14</span><span class="rot">Precisam de você</span></div>' +
       '<div class="card-pagina mt-stat"><span class="mt-n">9</span><span class="rot">Prontas para revisar</span></div>' +
-      '<div class="card-pagina mt-stat"><span class="mt-n">97</span><span class="rot">Rodando sozinhas</span></div></div>' +
+      '<div class="card-pagina mt-stat"><span class="mt-n">97</span><span class="rot">Automatizadas</span></div></div>' +
       '<div class="card-pagina" data-component="Card-pagina"><div class="cab-card"><h2>Todas as empresas</h2><span class="sub ts-label">8 de 120</span></div>' +
       '<div class="mt-filtros"><div class="campo-de-texto size-s" data-component="Campo-de-texto / Size=S"><div class="caixa"><span class="icone icone-magnifying-glass"></span><input type="text" id="mt-busca" placeholder="Buscar por nome ou CNPJ" aria-label="Buscar empresa"></div></div>' +
       '<div class="tabs size-s" role="tablist" id="mt-abas"><span class="tab" role="tab" aria-selected="true" data-f=""><span>Todas</span></span><span class="tab" role="tab" aria-selected="false" data-f="pre"><span>Precisam de você</span></span><span class="tab" role="tab" aria-selected="false" data-f="rev"><span>Para revisar</span></span><span class="tab" role="tab" aria-selected="false" data-f="aut"><span>Sozinhas</span></span></div></div>' +
@@ -140,8 +140,8 @@
   }
   if (document.querySelector('[data-screen="01-inicio"] .proxima')) {
     var se = tela('12-etapa-certificado', 'Início', 'Certificado digital', etapaCertificado());
-    se.setAttribute('data-title', '12 - Etapa: Certificado digital'); se.setAttribute('data-grupo', 'Etapas'); se.setAttribute('data-etapa', 'Certificado digital');
-    se.querySelector('.title-bar-hub').innerHTML = '<div class="titulo-grupo"><a class="button-pill-secondary icon-only" data-goto="01-inicio" href="#01-inicio" aria-label="Voltar ao início"><span class="icone icone-caret-left"></span></a><h1>Certificado digital</h1><span class="tags type-neutral">Etapa 1 de 14</span></div><div class="opcoes"><span class="button-tertiary icon-only" aria-label="Ajuda"><span class="icone icone-question-mark"></span></span></div>';
+    se.setAttribute('data-title', '12 - Certificado digital'); se.setAttribute('data-grupo', 'Escritório'); se.setAttribute('data-etapa', 'Certificado digital');
+    se.querySelector('.title-bar-hub').innerHTML = '<div class="titulo-grupo"><a class="button-pill-secondary icon-only" data-goto="01-inicio" href="#01-inicio" aria-label="Voltar ao início"><span class="icone icone-caret-left"></span></a><h1>Certificado digital</h1><span class="tags type-neutral">Etapa 1 de 10</span></div><div class="opcoes"><span class="button-tertiary icon-only" aria-label="Ajuda"><span class="icone icone-question-mark"></span></span></div>';
   }
 
   /* ---------- Etapas como navegação: cada etapa da linha do tempo abre a lista de empresas pendentes nela ---------- */
@@ -149,7 +149,7 @@
     'Certificado digital': ['Renovar o certificado', 'Avisar o cliente'], 'Notas de entrada': ['Conferir notas de entrada', 'Há notas para conferir'],
     'Notas de saída': ['Conferir notas de saída', 'Há avisos nas notas'], 'Serviço e retenções': ['Conferir retenções', 'Retenções para conferir'],
     'ICMS': ['Aprovar o ICMS', 'Apuração pronta para aprovar'], 'DIFAL, ST e Protege': ['Conferir guias extras', 'Guias extras para aprovar'],
-    'PIS e Cofins': ['Aprovar PIS e Cofins', 'EFD Contribuições pronta'], 'EFD-Reinf': ['Confirmar a EFD-Reinf', 'Pronta para enviar'],
+    'EFD-Reinf': ['Confirmar a EFD-Reinf', 'Pronta para enviar'],
     'DCTFWeb e MIT': ['Confirmar a DCTFWeb', 'Pronta para enviar'], 'CBS e IBS': ['Conferir CBS e IBS', 'Destaques para conferir'],
     'Parcelamento': ['Conferir parcela', 'Parcela do mês'], 'Certidões e caixa postal': ['Ler as mensagens', 'Mensagem nova'],
     'Guia e envio ao cliente': ['Enviar ao cliente', 'Guia pronta para enviar'], 'Armazenamento': ['Conferir arquivos', 'Arquivos para guardar']

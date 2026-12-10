@@ -686,3 +686,1347 @@ body.lay2 .asst-fab .ponto { display: none; }
 body.lay2 .menu-flut { background: linear-gradient(135deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .55) 50%, rgba(255, 255, 255, .72)); -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.05); backdrop-filter: blur(14px) saturate(1.9) brightness(1.05); border: 1px solid rgba(255, 255, 255, .8);
   box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 1), inset -1px -1px 0 rgba(255, 255, 255, .55), inset 0 0 0 1px rgba(150, 160, 195, .28), inset 0 0 22px rgba(255, 255, 255, .45), 0 16px 40px rgba(72, 71, 74, .2); }
 body.lay2 .menu-flut { background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .7) 39.5%, rgba(255, 255, 255, .15) 52%, transparent 53%), linear-gradient(135deg, rgba(222, 228, 245, .7), rgba(246, 248, 254, .6) 50%, rgba(226, 232, 247, .68)); }
+
+/* ===== Assistente na barra inferior =====
+   O campo de mensagem fica sempre aberto na barra, com a faixa de luz laranja; a janela de conversa abre acima dele.
+   O agente conduz a jornada: o botão dentro do campo é a próxima ação que ele propõe e a janela lista tudo que ele sugere. */
+body.lay2 .barra-topo { grid-template-columns: minmax(0, 1fr) minmax(320px, 520px) minmax(0, 1fr); }
+body.lay2 .barra-topo .bt-asst { display: flex; justify-content: center; min-width: 0; }
+body.lay2 .asst-barra .asst-fab { display: none; }
+
+body.lay2 .bt-asst .asst-form { position: relative; width: 100%; max-width: 560px; height: 40px; padding: 0 var(--spacing-min) 0 var(--spacing-small); gap: var(--spacing-tiny); align-items: center; border-radius: var(--radius-small); background: var(--surface-default); box-shadow: inset 0 0 0 var(--border-min) var(--border-dark); }
+body.lay2 .bt-asst .asst-form:focus-within { box-shadow: inset 0 0 0 2px var(--border-info); }
+body.lay2 .bt-asst .asst-form input { flex: 1; min-width: 0; height: 100%; border: 0; border-radius: 0; background: transparent; padding: 0 var(--spacing-tiny); font: 400 15px/1 var(--font-base); }
+body.lay2 .bt-asst .asst-form input:focus { outline: none; }
+body.lay2 .bt-asst .asst-enviar { display: inline-flex; align-items: center; gap: var(--spacing-tiny); width: auto; height: 30px; flex: none; padding: 0 var(--spacing-small); border-radius: var(--radius-tiny); font: 600 14px/1 var(--font-base); }
+body.lay2 .bt-asst .asst-enviar .faisca { font-size: 16px; line-height: 1; }
+
+/* Faixa de luz laranja que percorre a borda do campo */
+body.lay2 .bt-asst .asst-enviar::after { content: ""; position: absolute; inset: 0; padding: 2px; border-radius: inherit; pointer-events: none; z-index: 2; background: conic-gradient(from var(--asst-ang), transparent 0 34%, var(--surface-primary) 85%, transparent 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: asst-varre 4.2s linear infinite; }
+body.lay2 .bt-asst .asst-enviar::before { content: ""; position: absolute; inset: 0; padding: 5px; border-radius: inherit; pointer-events: none; z-index: 2; background: conic-gradient(from calc(var(--asst-ang) + 230deg), transparent 0deg, rgba(242, 107, 55, .35) 30deg, rgba(247, 125, 75, .8) 60deg, rgba(255, 140, 90, 1) 76deg, rgba(247, 125, 75, .8) 90deg, rgba(242, 107, 55, .35) 105deg, transparent 125deg); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; filter: blur(3px); animation: asst-varre 4.2s linear infinite; }
+@media (prefers-reduced-motion: reduce) { body.lay2 .bt-asst .asst-enviar::after, body.lay2 .bt-asst .asst-enviar::before { animation: none; opacity: .6; } }
+
+
+/* Linhas das tabelas sem cantos arredondados */
+body.lay2 .mt-tab, body.lay2 .mt-tab .mt-lin, body.lay2 .mt-tab .mt-lin.zb, body.lay2 .mt-tab .mt-cab, body.lay2 .visao .mt-lin { border-radius: 0; }
+
+/* Janela de conversa: a barra se expande para cima (no máximo 1/4 da tela); o texto aparece nessa área, alinhado ao campo */
+body.lay2 .asst-barra .asst-ancora { left: 0; right: 0; bottom: 0; align-items: stretch; }
+body.lay2 .asst-barra .asst-janela { width: auto; height: auto; max-height: 25vh; border-radius: 0; background: var(--surface-default); box-shadow: 0 -6px 16px rgba(72, 71, 74, .08), inset 0 var(--border-min) 0 var(--border-dark); padding: 0 max(var(--spacing-default), calc((100% - 960px) / 2)); animation: asst-sobe .3s cubic-bezier(.22, 1, .36, 1) backwards; }
+@keyframes asst-sobe { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { body.lay2 .asst-barra .asst-janela { animation: none; } }
+body.lay2 .asst-barra .asst-janela::before, body.lay2 .asst-barra .asst-janela::after { display: none; }
+body.lay2 .asst-barra .asst-cab { padding: var(--spacing-tiny) 0; background: transparent; color: var(--typography-primary); gap: var(--spacing-tiny); }
+body.lay2 .asst-barra .asst-cab img { width: 20px; height: 20px; padding: 0; background: transparent; }
+body.lay2 .asst-barra .asst-cab .tit b { font: 700 13px/1.2 var(--font-base); }
+body.lay2 .asst-barra .asst-cab .tit span:not(.sx) { display: none; }
+body.lay2 .asst-barra .asst-x { width: 24px; height: 24px; font-size: 18px; }
+body.lay2 .asst-barra .asst-msgs { background: transparent; padding: var(--spacing-tiny) 0; }
+body.lay2 .asst-barra .asst-m { max-width: 100%; }
+body.lay2 .asst-barra .asst-dica .rot { display: block; }
+body.lay2 .asst-barra .asst-aviso-rodape { display: none; }
+/* O que o agente propõe: fila em uma linha, com rolagem */
+body.lay2 .asst-barra .asst-chips { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: var(--spacing-tiny); padding: var(--spacing-tiny) 0 var(--spacing-small); border-top: 0; max-height: none; overflow-x: auto; overflow-y: hidden; background: transparent; }
+body.lay2 .asst-fila-tit { display: none; }
+body.lay2 .asst-chip.tarefa { display: inline-flex; align-items: center; gap: var(--spacing-tiny); flex: none; width: auto; max-width: 340px; height: 32px; min-height: 0; padding: 0 var(--spacing-small) 0 var(--spacing-min); border-radius: var(--radius-max); font: 400 13px/1 var(--font-base); color: var(--typography-primary); white-space: nowrap; }
+body.lay2 .asst-chip.tarefa .tx { overflow: hidden; text-overflow: ellipsis; }
+body.lay2 .asst-chip.tarefa.prim { border-color: var(--surface-primary); box-shadow: 0 0 0 1px var(--surface-primary); }
+body.lay2 .asst-chip.tarefa .tp { flex: none; min-width: 0; padding: 2px 8px; border-radius: var(--radius-max); font: 700 11px/1.4 var(--font-base); text-transform: uppercase; letter-spacing: .04em; background: var(--surface-infobox); color: var(--typography-info-dark, var(--typography-highlighted)); }
+body.lay2 .asst-chip.tarefa .tp-resolver { background: var(--surface-warningtbox); color: var(--typography-primary); }
+body.lay2 .asst-chip.tarefa .tp-seguir { background: var(--surface-successbox); color: var(--typography-success-dark); }
+body.lay2 .asst-barra .asst-chips { scrollbar-width: none; } body.lay2 .asst-barra .asst-chips::-webkit-scrollbar { display: none; }
+body.lay2 .barra-topo .bt-dir { justify-content: flex-end; min-width: 0; } body.lay2 .barra-topo .nav-etapas .ne-atual { min-width: 120px; }
+
+/* Painel do Assistente na barra: vidro e botão de fechar visível */
+body.lay2 .asst-barra .asst-janela { background: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(244, 246, 252, .74)); -webkit-backdrop-filter: blur(16px) saturate(1.9) brightness(1.04); backdrop-filter: blur(16px) saturate(1.9) brightness(1.04);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(150, 160, 195, .22), inset 0 18px 24px -18px rgba(255, 255, 255, .9), 0 -10px 30px rgba(72, 71, 74, .14); }
+body.lay2 .asst-barra .asst-m { background: rgba(255, 255, 255, .72); }
+body.lay2 .asst-barra .asst-m.eu { background: var(--surface-primary); }
+body.lay2 .asst-barra .asst-dica { background: rgba(232, 241, 255, .7); }
+body.lay2 .asst-barra .asst-ok { background: rgba(226, 247, 237, .75); }
+body.lay2 .asst-barra .asst-aviso { background: rgba(255, 246, 214, .78); }
+body.lay2 .asst-barra .asst-chip.tarefa { background: rgba(255, 255, 255, .7); }
+body.lay2 .asst-barra .asst-x { display: grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-max); background: rgba(255, 255, 255, .8); color: var(--typography-primary); font: 400 20px/1 var(--font-base); cursor: pointer; }
+body.lay2 .asst-barra .asst-x:hover { background: var(--surface-default-hover); }
+
+/* O que o agente propõe: cartões com ícone, tipo e texto em até duas linhas */
+body.lay2 .asst-barra .asst-chips { align-items: stretch; gap: var(--spacing-small); }
+body.lay2 .asst-chip.tarefa { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--spacing-small); flex: 0 0 280px; width: 280px; max-width: none; height: auto; min-height: 60px; padding: var(--spacing-tiny) var(--spacing-small) var(--spacing-tiny) var(--spacing-tiny); border: 0; border-radius: var(--radius-default); white-space: normal; text-align: left;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .85), rgba(255, 255, 255, .55)); box-shadow: inset 0 0 0 1px rgba(150, 160, 195, .3), inset 0 1px 0 rgba(255, 255, 255, 1), 0 2px 8px rgba(72, 71, 74, .08); transition: transform .2s ease, box-shadow .2s ease; }
+body.lay2 .asst-chip.tarefa:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px rgba(150, 160, 195, .5), inset 0 1px 0 rgba(255, 255, 255, 1), 0 8px 18px rgba(72, 71, 74, .14); }
+body.lay2 .asst-chip.tarefa.prim { background: linear-gradient(135deg, rgba(255, 244, 238, .95), rgba(255, 255, 255, .6)); box-shadow: inset 0 0 0 1px rgba(242, 107, 55, .55), inset 0 1px 0 rgba(255, 255, 255, 1), 0 4px 14px rgba(242, 107, 55, .18); }
+body.lay2 .asst-chip.tarefa .ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-small); font: 700 18px/1 var(--font-base); background: var(--surface-infobox); color: var(--typography-info-dark, var(--typography-highlighted)); }
+body.lay2 .asst-chip.tarefa .ic-resolver { background: var(--surface-warningtbox); color: var(--typography-primary); }
+body.lay2 .asst-chip.tarefa .ic-seguir { background: var(--surface-successbox); color: var(--typography-success-dark); }
+body.lay2 .asst-chip.tarefa.prim .ic { background: var(--surface-primary); color: var(--typography-contrast); }
+body.lay2 .asst-chip.tarefa .cx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+body.lay2 .asst-chip.tarefa .tp { padding: 0; background: transparent; border-radius: 0; font: 700 11px/1.2 var(--font-base); text-transform: uppercase; letter-spacing: .06em; color: var(--typography-secondary); }
+body.lay2 .asst-chip.tarefa .tp-resolver { background: transparent; color: var(--typography-warning-dark, var(--typography-primary)); }
+body.lay2 .asst-chip.tarefa .tp-seguir { background: transparent; color: var(--typography-success-dark); }
+body.lay2 .asst-chip.tarefa .tx { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; font: 400 13px/1.3 var(--font-base); color: var(--typography-primary); }
+body.lay2 .asst-chip.tarefa .go { opacity: 0; transform: translateX(-4px); transition: opacity .2s ease, transform .2s ease; font: 700 16px/1 var(--font-base); color: var(--surface-primary); }
+body.lay2 .asst-chip.tarefa:hover .go, body.lay2 .asst-chip.tarefa:focus-visible .go { opacity: 1; transform: none; }
+
+/* Vidro do painel do Assistente: idêntico ao da barra inferior */
+body.lay2 .asst-barra .asst-janela { background: linear-gradient(135deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .14) 50%, rgba(255, 255, 255, .4)); -webkit-backdrop-filter: blur(10px) saturate(2.1) brightness(1.05); backdrop-filter: blur(10px) saturate(2.1) brightness(1.05); border-top: 1px solid rgba(255, 255, 255, .9); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 0 26px 2px rgba(255, 255, 255, .55), 0 -12px 32px rgba(72, 71, 74, .14); }
+
+/* Campo do Assistente: texto quebra linha, anexo à esquerda; ao clicar, os efeitos cessam */
+body.lay2 .bt-asst .asst-form { height: auto; min-height: 40px; flex-wrap: wrap; align-items: flex-end; padding: 5px 5px 5px 5px; row-gap: var(--spacing-min); }
+body.lay2 .bt-asst .asst-form .asst-arquivo { display: none; }
+body.lay2 .bt-asst .asst-form textarea { flex: 1 1 0; min-width: 0; height: 30px; max-height: 120px; padding: 5px var(--spacing-tiny); border: 0; border-radius: 0; background: transparent; resize: none; overflow-y: auto; font: 400 15px/20px var(--font-base); color: var(--typography-primary); white-space: pre-wrap; overflow-wrap: anywhere; }
+body.lay2 .bt-asst .asst-form textarea:focus { outline: none; }
+body.lay2 .bt-asst .asst-clipe { display: grid; place-items: center; flex: none; width: 30px; height: 30px; padding: 0; border: 0; border-radius: var(--radius-tiny); background: transparent; color: var(--typography-secondary); cursor: pointer; }
+body.lay2 .bt-asst .asst-clipe:hover, body.lay2 .bt-asst .asst-clipe[aria-expanded="true"] { background: var(--surface-default-hover); color: var(--typography-primary); }
+body.lay2 .bt-asst .asst-enviar { align-self: flex-end; }
+
+/* Arquivos escolhidos, acima do texto */
+body.lay2 .bt-asst .asst-anexos { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: var(--spacing-tiny); padding: var(--spacing-min) var(--spacing-tiny) 0; }
+body.lay2 .bt-asst .asst-anexos[hidden] { display: none; }
+body.lay2 .asst-anx { display: inline-flex; align-items: center; gap: var(--spacing-min); max-width: 240px; height: 26px; padding: 0 var(--spacing-tiny) 0 var(--spacing-small); border-radius: var(--radius-max); background: var(--surface-soft); box-shadow: inset 0 0 0 var(--border-min) var(--border-darker); font: 400 12px/1 var(--font-base); color: var(--typography-primary); }
+body.lay2 .asst-anx .an { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.lay2 .asst-anx button { width: 18px; height: 18px; padding: 0; border: 0; border-radius: var(--radius-max); background: transparent; color: inherit; font: 400 14px/1 var(--font-base); cursor: pointer; }
+body.lay2 .asst-anx button:hover { background: var(--surface-default-hover); }
+body.lay2 .asst-m .asst-anx.eu { margin-top: var(--spacing-min); background: rgba(255, 255, 255, .24); color: var(--typography-contrast); box-shadow: none; padding: 0 var(--spacing-small); align-self: flex-start; }
+
+/* Menu de anexos: vidro, abre acima do campo */
+body.lay2 .asst-menu-anx { position: absolute; z-index: 6; left: var(--anx-esq, 0); bottom: var(--spacing-tiny); width: 320px; padding: var(--spacing-tiny); border-radius: var(--radius-default); background: linear-gradient(135deg, rgba(255, 255, 255, .86), rgba(250, 251, 255, .74)); -webkit-backdrop-filter: blur(14px) saturate(1.9); backdrop-filter: blur(14px) saturate(1.9); box-shadow: inset 0 0 0 1px rgba(150, 160, 195, .3), inset 0 1px 0 rgba(255, 255, 255, 1), 0 12px 32px rgba(72, 71, 74, .22); }
+body.lay2 .asst-menu-anx[hidden] { display: none; }
+body.lay2 .asst-menu-anx .mn-tit { padding: var(--spacing-tiny) var(--spacing-small); font: 700 11px/1.2 var(--font-base); text-transform: uppercase; letter-spacing: .06em; color: var(--typography-secondary); }
+body.lay2 .asst-menu-anx button { display: flex; align-items: center; gap: var(--spacing-small); width: 100%; padding: var(--spacing-tiny) var(--spacing-small); border: 0; border-radius: var(--radius-small); background: transparent; text-align: left; cursor: pointer; font-family: var(--font-base); color: var(--typography-primary); }
+body.lay2 .asst-menu-anx button:hover, body.lay2 .asst-menu-anx button:focus-visible { background: var(--surface-default-hover); outline: none; }
+body.lay2 .asst-menu-anx .mn-ic { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: var(--radius-tiny); background: var(--surface-infobox); color: var(--typography-info-dark, var(--typography-highlighted)); font: 700 14px/1 var(--font-base); }
+body.lay2 .asst-menu-anx .mn-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+body.lay2 .asst-menu-anx .mn-tx b { font: 600 14px/1.2 var(--font-base); }
+body.lay2 .asst-menu-anx .mn-tx small { font: 400 12px/1.3 var(--font-base); color: var(--typography-secondary); }
+
+/* Depois de enviar, a janela passa a ocupar 1/3 da tela */
+body.lay2 .asst-barra.is-grande .asst-janela { height: 33.333vh; max-height: 33.333vh; }
+body.lay2 .bt-asst .asst-enviar { position: relative; }
+
+/* Conversa: sugestões recolhidas depois do envio; mensagens menores; só a do usuário tem cor */
+body.lay2 .asst-barra.is-conversa .asst-fila { display: none; }
+body.lay2 .asst-barra .asst-msgs { gap: var(--spacing-tiny); padding: var(--spacing-tiny) 0; }
+body.lay2 .asst-barra .asst-m { padding: var(--spacing-min) var(--spacing-small); border-radius: var(--radius-small); font: 400 13px/1.35 var(--font-base); gap: var(--spacing-min); }
+body.lay2 .asst-barra .asst-m:not(.eu), body.lay2 .asst-barra .asst-dica, body.lay2 .asst-barra .asst-ok, body.lay2 .asst-barra .asst-aviso { background: transparent; box-shadow: none; padding-left: 0; padding-right: 0; }
+body.lay2 .asst-barra .asst-m.eu { padding: var(--spacing-min) var(--spacing-small); }
+body.lay2 .asst-barra .asst-m .t > * + * { margin-top: 2px; }
+body.lay2 .asst-barra .asst-dica .rot { font-size: 11px; }
+body.lay2 .asst-barra .asst-acoes { gap: var(--spacing-min); margin-top: 2px; }
+body.lay2 .asst-barra .asst-acoes button { height: 24px; padding: 0 var(--spacing-tiny); border-radius: var(--radius-tiny); font: 600 12px/1 var(--font-base); }
+body.lay2 .asst-barra .asst-arq { padding: var(--spacing-min) var(--spacing-tiny); font-size: 12px; }
+
+/* Mensagens do agente: sem fundo, com a borda cinza */
+body.lay2 .asst-barra .asst-m:not(.eu), body.lay2 .asst-barra .asst-dica, body.lay2 .asst-barra .asst-ok, body.lay2 .asst-barra .asst-aviso { background: transparent; box-shadow: inset 0 0 0 var(--border-min) var(--border-darker); padding: var(--spacing-min) var(--spacing-small); }
+
+/* Texto das mensagens do mesmo tamanho do texto do campo */
+body.lay2 .asst-barra .asst-m { font: 400 15px/1.4 var(--font-base); }
+body.lay2 .asst-barra .asst-acoes button { font-size: 13px; }
+body.lay2 .asst-barra .asst-arq { font-size: 13px; }
+
+/* Botão Enviar: cor de destaque no hover */
+body.lay2 .bt-asst .asst-enviar { transition: background .2s ease, color .2s ease; }
+body.lay2 .bt-asst .asst-enviar:hover, body.lay2 .bt-asst .asst-enviar:focus-visible { background: var(--surface-primary); color: var(--typography-contrast); }
+
+/* Botão de fechar padrão dos painéis sobrepostos: ícone X; com texto "Fechar" quando há espaço, só o ícone quando não há */
+body.lay2 .btn-fechar, body.lay2 .btn-editar, body.lay2 .asst-sug { display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-tiny); flex: none; width: auto; min-width: 28px; height: 28px; padding: 0; border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-max); background: rgba(255, 255, 255, .8); color: var(--typography-primary); font: 600 12px/1 var(--font-base); text-decoration: none; cursor: pointer; margin: 0; }
+body.lay2 .btn-fechar.com-texto, body.lay2 .btn-editar, body.lay2 .asst-sug { padding: 0 var(--spacing-small) 0 var(--spacing-small); }
+body.lay2 .btn-fechar:hover, body.lay2 .btn-editar:hover, body.lay2 .asst-sug:hover { background: var(--surface-default-hover); }
+body.lay2 .btn-fechar:focus-visible, body.lay2 .btn-editar:focus-visible, body.lay2 .asst-sug:focus-visible, body.lay2 .fl-nav:focus-visible { outline: 2px solid var(--border-info); outline-offset: 2px; }
+body.lay2 .btn-fechar .icone-fechar { width: 12px; height: 12px; background: currentColor; -webkit-mask: url(fechar.svg) center / contain no-repeat; mask: url(fechar.svg) center / contain no-repeat; }
+body.lay2 .msg-topo .fechar-msg.btn-fechar { width: 28px; height: 28px; margin-left: var(--spacing-small); }
+body.lay2 .asst-barra .asst-x.btn-fechar { display: inline-flex; flex-direction: row; width: auto; height: 28px; padding: 0 var(--spacing-small); font: 600 12px/1 var(--font-base); }
+body.lay2 .asst-sug .icone-sug { color: var(--surface-primary); font-size: 13px; line-height: 1; }
+body.lay2 .asst-barra .asst-cab { gap: var(--spacing-small); }
+body.lay2 .asst-barra .asst-cab .tit { flex: 1; }
+
+/* Fila de sugestões com setas de navegação */
+body.lay2 .asst-fila { position: relative; display: block; }
+body.lay2 .fl-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-max); background: rgba(255, 255, 255, .92); color: var(--typography-primary); box-shadow: 0 4px 12px rgba(72, 71, 74, .18); cursor: pointer; }
+body.lay2 .fl-nav[hidden] { display: none; }
+body.lay2 .fl-nav:hover { background: var(--surface-default-hover); }
+body.lay2 .fl-ant { left: var(--spacing-min); }
+body.lay2 .fl-prox { right: var(--spacing-min); }
+body.lay2 .fl-nav .icone { width: 20px; height: 20px; }
+body.lay2 .asst-fila .asst-chips { scroll-snap-type: x proximity; }
+body.lay2 .asst-fila .asst-chip.tarefa { scroll-snap-align: start; }
+
+/* Contexto do Assistente: empresa (ou visão) em que ele está trabalhando */
+body.lay2 .asst-ctx { display: inline-flex; align-items: center; gap: var(--spacing-tiny); flex: 0 1 auto; min-width: 0; max-width: 46%; height: 28px; padding: 0 var(--spacing-small); border-radius: var(--radius-max); background: var(--surface-soft); box-shadow: inset 0 0 0 var(--border-min) var(--border-darker); color: var(--typography-primary); font: 400 12px/1 var(--font-base); }
+body.lay2 .asst-ctx.ct-emp { background: rgba(255, 244, 238, .95); box-shadow: inset 0 0 0 1px rgba(242, 107, 55, .5); }
+body.lay2 .asst-ctx svg { flex: none; color: var(--surface-primary); }
+body.lay2 .asst-ctx .ct-r { flex: none; color: var(--typography-secondary); }
+body.lay2 .asst-ctx .ct-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 13px/1 var(--font-base); }
+body.lay2 .asst-barra .asst-m.asst-ctx-msg { align-self: center; max-width: 100%; padding: 0; background: transparent; box-shadow: none; font: 400 12px/1.3 var(--font-base); color: var(--typography-secondary); }
+body.lay2 .asst-barra .asst-m.asst-ctx-msg::before, body.lay2 .asst-barra .asst-m.asst-ctx-msg::after { content: none; }
+
+/* Contexto da empresa: etapa atual e pendência, logo abaixo do cabeçalho */
+body.lay2 .asst-ctx-det { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-tiny) var(--spacing-small); padding: 0 0 var(--spacing-tiny); font: 400 12px/1.3 var(--font-base); color: var(--typography-primary); }
+body.lay2 .asst-ctx-det[hidden] { display: none; }
+body.lay2 .asst-ctx-det .cd-r { color: var(--typography-secondary); }
+body.lay2 .asst-ctx-det b { font-weight: 700; }
+body.lay2 .asst-ctx-det .cd-n { color: var(--typography-secondary); }
+body.lay2 .asst-ctx-det .cd-sep { width: 1px; height: 12px; background: var(--border-dark); }
+body.lay2 .asst-ctx-det .cd-pend { color: var(--typography-warning-dark, var(--typography-primary)); }
+body.lay2 .asst-ctx-det .cd-ok { color: var(--typography-success-dark); }
+
+/* Indicação de contexto: mesmo formato em todas as telas ("Visão: ...", "Empresa: ..."), sem ícone, e linha de etapa legível */
+body.lay2 .asst-ctx, body.lay2 .asst-ctx.ct-emp { background: var(--surface-soft); box-shadow: inset 0 0 0 var(--border-min) var(--border-darker); }
+body.lay2 .asst-ctx .ct-r::after { content: ":"; }
+body.lay2 .asst-ctx { gap: var(--spacing-min); }
+body.lay2 .asst-ctx-det { align-self: flex-start; gap: var(--spacing-tiny) var(--spacing-default); margin: 0 0 var(--spacing-tiny); padding: var(--spacing-tiny) var(--spacing-small); border-radius: var(--radius-small); background: rgba(255, 255, 255, .9); box-shadow: inset 0 0 0 var(--border-min) var(--border-darker); font: 400 13px/1.3 var(--font-base); color: var(--typography-primary); }
+body.lay2 .asst-ctx-det .cd-r { color: var(--typography-secondary); }
+body.lay2 .asst-ctx-det .cd-r::after { content: ":"; }
+body.lay2 .asst-ctx-det .cd-n { color: var(--typography-secondary); }
+body.lay2 .asst-ctx-det .cd-pend { color: var(--typography-primary); }
+body.lay2 .asst-ctx-det .cd-pend::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: var(--radius-max); background: #e6a100; vertical-align: 0; }
+body.lay2 .asst-ctx-det .cd-ok::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: var(--radius-max); background: var(--typography-success-dark); }
+body.lay2 .asst-ctx .ct-r { display: none; }
+
+/* menu do logotipo na barra inferior */
+body.lay2 .barra-topo .bt-esq { position: relative; }
+body.lay2 .barra-topo button.bt-logo { padding: 0; border: 0; background: transparent; border-radius: var(--radius-small); cursor: pointer; }
+body.lay2 .barra-topo button.bt-logo:hover { background: var(--surface-default-hover); }
+body.lay2 .barra-topo button.bt-logo:focus-visible { outline: 2px solid var(--border-info); outline-offset: 2px; }
+body.lay2 .barra-topo .bt-menu { position: absolute; left: 0; bottom: calc(100% + var(--spacing-small)); z-index: 60; display: flex; flex-direction: column; min-width: 200px; padding: var(--spacing-tiny); border-radius: var(--radius-default); background: var(--surface-default); box-shadow: inset 0 0 0 var(--border-min) var(--border-dark), 0 8px 24px rgba(72, 71, 74, .18); }
+body.lay2 .barra-topo .bt-menu[hidden] { display: none; }
+body.lay2 .barra-topo .bt-menu a { display: block; padding: var(--spacing-small) var(--spacing-default); border-radius: var(--radius-small); color: var(--typography-primary); text-decoration: none; font: 400 16px/1.3 var(--font-base); }
+body.lay2 .barra-topo .bt-menu a:hover, body.lay2 .barra-topo .bt-menu a:focus-visible { background: var(--surface-default-hover); }
+
+/* tela Escritório: blocos com título e botão Editar, sem linhas divisórias */
+body.lay2 .esc-bloco { display: flex; flex-direction: column; gap: var(--spacing-default); padding: var(--spacing-medium) 0; }
+body.lay2 .esc-cab { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-default); }
+body.lay2 .esc-cab h2 { margin: 0; color: var(--typography-primary); font: 700 18px/1.3 var(--font-base); }
+body.lay2 .esc-dados { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-default) var(--spacing-medium); margin: 0; padding: 0; }
+body.lay2 .esc-dados > div { display: flex; flex-direction: column; gap: var(--spacing-min); }
+body.lay2 .esc-dados dt { margin: 0; color: var(--typography-secondary); font: 400 13px/1.3 var(--font-base); }
+body.lay2 .esc-dados dd { margin: 0; color: var(--typography-primary); font: 400 16px/1.4 var(--font-base); }
+body.lay2 .painel-ctx:not(.is-sel) { display: none; }
+body.bt-menu-aberto.lay2 .barra-topo { z-index: 61; }
+body.lay2 .btn-editar .icone { width: 12px; height: 12px; background: currentColor; }
+
+/* alerta do topo com efeito vidro (mesma receita da barra inferior), com tom do tipo */
+body.lay2 .msg-topo.messagebox-horizontal.type-error, body.lay2 .msg-topo.messagebox-horizontal.type-alert { background: linear-gradient(135deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .14) 50%, rgba(255, 255, 255, .4)), rgba(255, 226, 226, .42); -webkit-backdrop-filter: blur(10px) saturate(2.1) brightness(1.05); backdrop-filter: blur(10px) saturate(2.1) brightness(1.05); border: 1px solid rgba(255, 255, 255, .9); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 0 26px 2px rgba(255, 255, 255, .55), 0 12px 32px rgba(72, 71, 74, .14); }
+body.lay2 .msg-topo.messagebox-horizontal.type-error, body.lay2 .msg-topo.messagebox-horizontal.type-alert { position: sticky; top: var(--spacing-small); z-index: 40; }
+
+/* alerta do topo: vidro vermelho (surface-error translúcido sobre o brilho do vidro) */
+body.lay2 .msg-topo.messagebox-horizontal.type-error, body.lay2 .msg-topo.messagebox-horizontal.type-alert { background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .45) 39.5%, rgba(255, 255, 255, .08) 52%, transparent 53%), linear-gradient(135deg, rgba(251, 78, 99, .5), rgba(251, 78, 99, .3) 50%, rgba(226, 53, 74, .46)); -webkit-backdrop-filter: blur(12px) saturate(2.2) brightness(1.04); backdrop-filter: blur(12px) saturate(2.2) brightness(1.04); border: 1px solid rgba(255, 255, 255, .6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 0 22px 2px rgba(255, 255, 255, .25), 0 10px 28px rgba(226, 53, 74, .22); }
+/* menu de contexto: vidro cinza (surface-blank) no lugar do azulado */
+body.lay2 .menu-flut { background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .7) 39.5%, rgba(255, 255, 255, .15) 52%, transparent 53%), linear-gradient(135deg, rgba(238, 237, 237, .78), rgba(246, 245, 245, .6) 50%, rgba(238, 237, 237, .74)); }
+
+/* alerta do topo: vidro vermelho simulado (rola com a tela): corpo translúcido com reflexo, borda biselada clara e sombras internas */
+body.lay2 .msg-topo.messagebox-horizontal.type-error, body.lay2 .msg-topo.messagebox-horizontal.type-alert {
+  position: relative; top: auto; z-index: auto; border: 1px solid rgba(255, 255, 255, .85); overflow: hidden;
+  background:
+    linear-gradient(105deg, transparent 22%, rgba(255, 255, 255, .55) 23.5%, rgba(255, 255, 255, .08) 34%, transparent 35%),
+    linear-gradient(105deg, transparent 62%, rgba(255, 255, 255, .35) 63.2%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, .12) 100%),
+    linear-gradient(135deg, rgba(251, 78, 99, .5), rgba(251, 78, 99, .3) 50%, rgba(226, 53, 74, .46));
+  -webkit-backdrop-filter: blur(12px) saturate(2.2) brightness(1.04); backdrop-filter: blur(12px) saturate(2.2) brightness(1.04);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 1),
+    inset 0 -2px 3px rgba(72, 71, 74, .5),
+    inset 3px 0 5px -2px rgba(255, 255, 255, .95),
+    inset -3px 0 5px -2px rgba(255, 255, 255, .7),
+    inset 0 0 28px 4px rgba(255, 255, 255, .4),
+    inset 0 -16px 22px -10px rgba(72, 71, 74, .42),
+    inset 0 0 14px rgba(72, 71, 74, .22),
+    0 1px 0 rgba(255, 255, 255, .8),
+    0 10px 26px rgba(226, 53, 74, .28);
+}
+
+/* alerta do topo: liquid glass simulado (refração nas bordas): centro mais claro, borda espessa e luminosa com franja cromática, arco de reflexo curvo e sombra interna do cinza escuro para a cor */
+body.lay2 .msg-topo.messagebox-horizontal.type-error, body.lay2 .msg-topo.messagebox-horizontal.type-alert {
+  border: 0; border-radius: var(--radius-default);
+  background:
+    radial-gradient(ellipse 60% 260% at 12% -95%, transparent 62%, rgba(255, 255, 255, .85) 63.5%, rgba(255, 255, 255, .12) 70%, transparent 71%),
+    radial-gradient(ellipse 45% 240% at 88% 195%, transparent 64%, rgba(255, 255, 255, .5) 65.5%, rgba(255, 255, 255, 0) 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 38%),
+    radial-gradient(ellipse 70% 130% at 50% 50%, rgba(251, 78, 99, .2), rgba(251, 78, 99, .46) 75%, rgba(226, 53, 74, .6));
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, .95),
+    inset 3px 4px 6px -2px rgba(255, 255, 255, 1),
+    inset 5px 0 7px -4px rgba(0, 215, 255, .6),
+    inset -5px 0 7px -4px rgba(255, 70, 210, .55),
+    inset 0 -3px 4px -1px rgba(72, 71, 74, .6),
+    inset 0 -18px 22px -12px rgba(72, 71, 74, .45),
+    inset 0 0 16px rgba(255, 255, 255, .35),
+    0 1px 0 rgba(255, 255, 255, .9),
+    0 12px 26px -6px rgba(226, 53, 74, .35);
+}
+
+/* alerta do topo: vidro vermelho a partir das referências (vidro vermelho escuro com reflexos brancos e rosados, brilho quente, franja cromática do liquid glass); sem cinza */
+body.lay2 .msg-topo.messagebox-horizontal.type-error, body.lay2 .msg-topo.messagebox-horizontal.type-alert {
+  background:
+    radial-gradient(ellipse 60% 260% at 12% -95%, transparent 62%, rgba(255, 255, 255, .9) 63.5%, rgba(255, 205, 215, .25) 70%, transparent 71%),
+    radial-gradient(ellipse 40% 200% at 58% -40%, transparent 60%, rgba(255, 190, 150, .55) 62%, rgba(255, 120, 90, 0) 70%),
+    radial-gradient(ellipse 45% 240% at 88% 195%, transparent 64%, rgba(255, 160, 175, .6) 65.5%, rgba(255, 120, 140, 0) 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, .4), rgba(255, 255, 255, 0) 38%),
+    radial-gradient(ellipse 70% 140% at 50% 45%, rgba(255, 120, 135, .3), rgba(251, 78, 99, .55) 70%, rgba(150, 15, 40, .72));
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 235, 238, .95),
+    inset 3px 4px 6px -2px rgba(255, 255, 255, 1),
+    inset 5px 0 7px -4px rgba(0, 215, 255, .55),
+    inset -5px 0 7px -4px rgba(255, 70, 210, .5),
+    inset 0 -3px 4px -1px rgba(120, 10, 35, .75),
+    inset 0 -18px 22px -12px rgba(120, 10, 35, .6),
+    inset 0 0 18px rgba(255, 140, 120, .35),
+    0 1px 0 rgba(255, 255, 255, .9),
+    0 12px 26px -6px rgba(226, 53, 74, .4);
+}
+
+/* alerta do topo: versão suave do vidro (liquid glass leve) */
+body.lay2 .msg-topo.messagebox-horizontal.type-error, body.lay2 .msg-topo.messagebox-horizontal.type-alert {
+  background:
+    radial-gradient(ellipse 60% 260% at 12% -95%, transparent 62%, rgba(255, 255, 255, .55) 63.5%, rgba(255, 255, 255, .08) 70%, transparent 71%),
+    linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, 0) 45%),
+    radial-gradient(ellipse 80% 160% at 50% 40%, rgba(255, 200, 208, .3), rgba(251, 78, 99, .26) 80%, rgba(226, 53, 74, .34));
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .8),
+    inset 2px 3px 5px -2px rgba(255, 255, 255, .9),
+    inset 4px 0 6px -4px rgba(0, 215, 255, .25),
+    inset -4px 0 6px -4px rgba(255, 70, 210, .22),
+    inset 0 -10px 16px -10px rgba(190, 40, 60, .35),
+    0 6px 16px -6px rgba(226, 53, 74, .22);
+}
+
+/* alerta do topo: colado no topo da tela, uma linha, cor sólida e sem efeitos */
+body.lay2 .msg-topo.messagebox-horizontal, body.lay2 .msg-topo.messagebox-horizontal.type-error, body.lay2 .msg-topo.messagebox-horizontal.type-alert {
+  position: relative; top: auto; margin: 0; width: auto; border: 0; border-radius: 0; overflow: visible;
+  padding: var(--spacing-min) var(--spacing-default); min-height: 0;
+  background: var(--surface-errorbox); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+}
+body.lay2 .msg-topo .container { align-items: center; }
+body.lay2 .msg-topo .container .titulo, body.lay2 .msg-topo .container .descricao { line-height: 1.2; }
+
+/* severidades do alerta do topo: cor sólida de cada tipo */
+body.lay2 .msg-topo.messagebox-horizontal.type-alert { background: var(--surface-warningtbox); }
+body.lay2 .msg-topo.messagebox-horizontal.type-info { background: var(--surface-infobox); }
+body.lay2 .msg-topo.messagebox-horizontal.type-success { background: var(--surface-successbox); }
+body.lay2 .msg-topo.messagebox-horizontal.type-error .titulo { color: var(--typography-error-dark); }
+body.lay2 .msg-topo.messagebox-horizontal.type-alert .titulo { color: var(--typography-warning-dark); }
+body.lay2 .msg-topo.messagebox-horizontal.type-info .titulo { color: var(--typography-info-dark); }
+body.lay2 .msg-topo.messagebox-horizontal.type-success .titulo { color: var(--typography-success-dark); }
+
+/* texto do alerta do topo menor */
+body.lay2 .msg-topo .container .titulo, body.lay2 .msg-topo .container .descricao, body.lay2 .msg-topo a.link, body.lay2 .msg-topo .ver-mais, body.lay2 .msg-topo .pag-alerta { font-size: 12px; line-height: 1.2; }
+body.lay2 .msg-topo.messagebox-horizontal, body.lay2 .msg-topo.messagebox-horizontal.type-error, body.lay2 .msg-topo.messagebox-horizontal.type-alert { padding-top: 2px; padding-bottom: 2px; }
+body.lay2 .msg-topo.messagebox-horizontal a.link:not(.fechar-msg) { font-size: 12px; line-height: 1.2; }
+
+/* abas da tela principal: liquid glass (cápsula de vidro com a aba ativa como uma lente elevada) */
+body.lay2 #visao-abas.tabs {
+  gap: 2px; padding: 4px; overflow: visible; border: 0; border-radius: var(--radius-max);
+  background:
+    radial-gradient(ellipse 50% 300% at 10% -110%, transparent 62%, rgba(255, 255, 255, .95) 63.5%, rgba(255, 255, 255, .1) 70%, transparent 71%),
+    linear-gradient(180deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, .05) 55%),
+    radial-gradient(ellipse 80% 160% at 50% 40%, rgba(214, 232, 255, .22), rgba(186, 204, 240, .4));
+  -webkit-backdrop-filter: blur(12px) saturate(1.8); backdrop-filter: blur(12px) saturate(1.8);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, .95),
+    inset 3px 4px 6px -2px rgba(255, 255, 255, 1),
+    inset 6px 0 8px -5px rgba(0, 200, 255, .35),
+    inset -6px 0 8px -5px rgba(255, 90, 200, .3),
+    inset 0 -6px 10px -6px rgba(70, 90, 160, .4),
+    0 8px 20px -8px rgba(60, 80, 150, .35),
+    0 0 0 var(--border-min) rgba(72, 71, 74, .12);
+}
+body.lay2 #visao-abas .tab { border: 0; background: none; border-radius: var(--radius-max); }
+body.lay2 #visao-abas .tab > span { border-radius: var(--radius-max); padding: var(--spacing-tiny) 16px; }
+body.lay2 #visao-abas .tab:hover > span { background: rgba(255, 255, 255, .55); }
+body.lay2 #visao-abas .tab[aria-selected="true"] > span {
+  color: var(--typography-primary);
+  background:
+    radial-gradient(ellipse 60% 260% at 15% -100%, transparent 60%, rgba(255, 255, 255, .95) 62%, rgba(255, 255, 255, .1) 70%, transparent 71%),
+    linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .6));
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 1),
+    inset 2px 3px 5px -2px rgba(255, 255, 255, 1),
+    inset 4px 0 6px -4px rgba(0, 200, 255, .4),
+    inset -4px 0 6px -4px rgba(255, 90, 200, .35),
+    inset 0 -5px 8px -5px rgba(70, 90, 160, .35),
+    0 4px 10px -3px rgba(60, 80, 150, .4);
+}
+body.lay2 #visao-abas .tab-busca.aberta > span, body.lay2 #visao-abas .tab-busca > span { border-radius: var(--radius-max); }
+
+/* abas: mantém as cores originais (cápsula branca, aba ativa escura) com acabamento de vidro */
+body.lay2 #visao-abas.tabs {
+  background:
+    radial-gradient(ellipse 50% 300% at 10% -110%, transparent 62%, rgba(255, 255, 255, .9) 63.5%, rgba(255, 255, 255, .1) 70%, transparent 71%),
+    linear-gradient(180deg, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 55%),
+    var(--surface-default);
+  box-shadow:
+    inset 0 0 0 1px var(--border-dark),
+    inset 2px 3px 5px -2px rgba(255, 255, 255, 1),
+    inset 5px 0 7px -5px rgba(0, 200, 255, .22),
+    inset -5px 0 7px -5px rgba(255, 90, 200, .2),
+    inset 0 -6px 10px -6px rgba(72, 71, 74, .22),
+    0 6px 16px -8px rgba(72, 71, 74, .3);
+}
+body.lay2 #visao-abas .tab:hover > span { background: var(--surface-default-hover); }
+body.lay2 #visao-abas .tab[aria-selected="true"] > span {
+  color: var(--typography-white);
+  background:
+    radial-gradient(ellipse 60% 260% at 15% -100%, transparent 60%, rgba(255, 255, 255, .55) 62%, rgba(255, 255, 255, .06) 70%, transparent 71%),
+    linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 50%),
+    var(--typography-primary);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .35),
+    inset 2px 3px 4px -2px rgba(255, 255, 255, .6),
+    inset 4px 0 6px -4px rgba(0, 200, 255, .3),
+    inset -4px 0 6px -4px rgba(255, 90, 200, .25),
+    inset 0 -5px 8px -5px rgba(0, 0, 0, .5),
+    0 4px 10px -3px rgba(72, 71, 74, .45);
+}
+
+/* abas: liquid nav (referência do vídeo): pílula de vidro fosco, borda de 1px, sombras em camadas e indicador deslizante; cores originais */
+body.lay2 #visao-abas.tabs {
+  position: relative; isolation: isolate;
+  background: rgba(255, 255, 255, .62);
+  -webkit-backdrop-filter: blur(10px) saturate(180%); backdrop-filter: blur(10px) saturate(180%);
+  box-shadow: 0 10px 30px -14px rgba(72, 71, 74, .35), 0 6px 18px -8px rgba(72, 71, 74, .25), inset 0 0 0 1px rgba(72, 71, 74, .22), inset 0 1px 0 rgba(255, 255, 255, .9);
+  transition: box-shadow .5s ease, background .5s ease;
+}
+body.lay2 #visao-abas.tabs:hover { box-shadow: 0 14px 34px -14px rgba(72, 71, 74, .4), 0 8px 20px -8px rgba(72, 71, 74, .3), inset 0 0 0 1px rgba(72, 71, 74, .3), inset 0 1px 0 rgba(255, 255, 255, .95); }
+body.lay2 #visao-abas.tabs::before {
+  content: ""; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: var(--ind-x, 4px); width: var(--ind-w, 0); border-radius: var(--radius-max);
+  background: rgba(72, 71, 74, .92);
+  box-shadow: 0 6px 14px -6px rgba(72, 71, 74, .55), inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .35);
+  transition: left .5s cubic-bezier(.4, 0, .2, 1), width .5s cubic-bezier(.4, 0, .2, 1);
+}
+body.lay2 #visao-abas .tab > span { position: relative; transition: color .3s ease, background .3s ease; }
+body.lay2 #visao-abas .tab:hover:not([aria-selected="true"]) > span { background: rgba(255, 255, 255, .7); box-shadow: inset 0 0 0 1px rgba(72, 71, 74, .12); }
+body.lay2 #visao-abas .tab[aria-selected="true"] > span { background: none; box-shadow: none; color: var(--typography-white); }
+/* correção: o relative e o fundo valem só para o rótulo da aba (não para o tooltip nem a bolinha) */
+body.lay2 #visao-abas .tab > .tooltip { position: absolute; transition: none; }
+body.lay2 #visao-abas .tab > .tab-sev { position: static; }
+body.lay2 #visao-abas .tab:first-child > span:not(.tooltip), body.lay2 #visao-abas .tab:last-child > span:not(.tooltip), body.lay2 #visao-abas .tab:nth-last-child(2) > span:not(.tooltip) { border-radius: var(--radius-max); }
+
+/* abas: a cor da criticidade fica na barra, sob a aba ativa (ponto difuso); a aba ativa é um vidro transparente por cima */
+body.lay2 #visao-abas { --ind-cor: var(--typography-secondary); }
+body.lay2 #visao-abas[data-sev="erro"] { --ind-cor: var(--surface-error); }
+body.lay2 #visao-abas[data-sev="alerta"] { --ind-cor: var(--surface-warning); }
+body.lay2 #visao-abas[data-sev="ok"] { --ind-cor: var(--surface-success); }
+body.lay2 #visao-abas.tabs::before {
+  z-index: -2; top: 0; bottom: 0; left: calc(var(--ind-x, 4px) - 14px); width: calc(var(--ind-w, 0px) + 28px); border-radius: var(--radius-max);
+  background: radial-gradient(ellipse 50% 70% at 50% 50%, color-mix(in srgb, var(--ind-cor) 95%, transparent) 0%, color-mix(in srgb, var(--ind-cor) 55%, transparent) 42%, transparent 100%);
+  box-shadow: none; filter: blur(5px);
+  transition: left .5s cubic-bezier(.4, 0, .2, 1), width .5s cubic-bezier(.4, 0, .2, 1), background .4s ease;
+}
+body.lay2 #visao-abas.tabs::after {
+  content: ""; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: var(--ind-x, 4px); width: var(--ind-w, 0); border-radius: var(--radius-max); pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .08) 60%);
+  -webkit-backdrop-filter: blur(4px) saturate(170%); backdrop-filter: blur(4px) saturate(170%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .75), inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -8px 12px -8px color-mix(in srgb, var(--ind-cor) 45%, transparent), 0 6px 14px -6px rgba(72, 71, 74, .3);
+  transition: left .5s cubic-bezier(.4, 0, .2, 1), width .5s cubic-bezier(.4, 0, .2, 1);
+}
+body.lay2 #visao-abas .tab[aria-selected="true"] > span:not(.tooltip) { color: var(--typography-primary); font-weight: 600; }
+
+/* abas: mancha de cor menos desfocada e aba ativa com vidro mais marcado (elemento por cima) */
+body.lay2 #visao-abas.tabs::before {
+  filter: blur(1.5px);
+  background: radial-gradient(ellipse 52% 78% at 50% 50%, color-mix(in srgb, var(--ind-cor) 100%, transparent) 0%, color-mix(in srgb, var(--ind-cor) 70%, transparent) 50%, transparent 100%);
+}
+body.lay2 #visao-abas.tabs::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .6), rgba(255, 255, 255, .12) 55%, rgba(255, 255, 255, .3));
+  -webkit-backdrop-filter: blur(2px) saturate(190%); backdrop-filter: blur(2px) saturate(190%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .95), inset 0 2px 2px rgba(255, 255, 255, 1), inset 3px 0 5px -3px rgba(255, 255, 255, .9), inset -3px 0 5px -3px rgba(255, 255, 255, .9), inset 0 -8px 12px -8px color-mix(in srgb, var(--ind-cor) 55%, transparent), 0 0 0 1px rgba(72, 71, 74, .18), 0 8px 16px -6px rgba(72, 71, 74, .4);
+}
+
+/* abas: a mancha de cor fica contida no espaço do item (não vaza para a barra nem para fora dela) */
+body.lay2 #visao-abas.tabs::before { left: var(--ind-x, 4px); width: var(--ind-w, 0px); top: 4px; bottom: 4px; filter: none; clip-path: inset(0 round var(--radius-max)); }
+body.lay2 #visao-abas.tabs::after { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .95), inset 0 2px 2px rgba(255, 255, 255, 1), inset 3px 0 5px -3px rgba(255, 255, 255, .9), inset -3px 0 5px -3px rgba(255, 255, 255, .9), inset 0 -8px 12px -8px color-mix(in srgb, var(--ind-cor) 55%, transparent), 0 0 0 1px rgba(72, 71, 74, .18); }
+
+/* abas: sem negrito na aba ativa (a largura mudava e o menu pulava) e borda do vidro como antes */
+body.lay2 #visao-abas .tab[aria-selected="true"] > span:not(.tooltip) { font-weight: inherit; }
+body.lay2 #visao-abas.tabs::after { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .75), inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -8px 12px -8px color-mix(in srgb, var(--ind-cor) 45%, transparent); }
+
+/* abas: volta à primeira forma (mancha difusa de cor sob a aba ativa e vidro por cima); sem negrito para o menu não pular */
+body.lay2 #visao-abas.tabs::before {
+  z-index: -2; top: 0; bottom: 0; left: calc(var(--ind-x, 4px) - 14px); width: calc(var(--ind-w, 0px) + 28px); border-radius: var(--radius-max); clip-path: none;
+  background: radial-gradient(ellipse 50% 70% at 50% 50%, color-mix(in srgb, var(--ind-cor) 95%, transparent) 0%, color-mix(in srgb, var(--ind-cor) 55%, transparent) 42%, transparent 100%);
+  box-shadow: none; filter: blur(5px);
+}
+body.lay2 #visao-abas.tabs::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .08) 60%);
+  -webkit-backdrop-filter: blur(4px) saturate(170%); backdrop-filter: blur(4px) saturate(170%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .75), inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -8px 12px -8px color-mix(in srgb, var(--ind-cor) 45%, transparent), 0 6px 14px -6px rgba(72, 71, 74, .3);
+}
+
+/* abas: a aba ativa também recebe a cor da criticidade, de forma sutil e translúcida; texto escuro para manter o contraste */
+body.lay2 #visao-abas.tabs::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, .05) 60%), linear-gradient(180deg, color-mix(in srgb, var(--ind-cor) 30%, transparent), color-mix(in srgb, var(--ind-cor) 16%, transparent));
+}
+body.lay2 #visao-abas .tab[aria-selected="true"] > span:not(.tooltip) { color: var(--typography-black, var(--typography-primary)); }
+
+/* logotipo leva ao Início; o menu abre pelo botão Ajustes */
+body.lay2 .barra-topo a.bt-logo { padding: 0; border-radius: var(--radius-small); }
+body.lay2 .barra-topo a.bt-logo:hover { background: var(--surface-default-hover); }
+body.lay2 .barra-topo a.bt-logo:focus-visible { outline: 2px solid var(--border-info); outline-offset: 2px; }
+body.lay2 .barra-topo .bt-aj-wrap { position: relative; display: flex; }
+body.lay2 .barra-topo button.bt-aj { border: 0; background: transparent; cursor: pointer; font-family: var(--font-base); }
+body.lay2 .barra-topo .bt-aj-wrap .bt-menu { left: auto; right: 0; }
+
+/* abas: a aba ativa é só vidro transparente (sem tinta); o ponto difuso de cor fica sob o contador, que mantém as próprias cores */
+body.lay2 #visao-abas.tabs::before {
+  left: calc(var(--bd-x, 0px) - 12px); width: calc(var(--bd-w, 0px) + 24px); top: 4px; bottom: 4px; clip-path: none; filter: blur(5px);
+  background: radial-gradient(ellipse 50% 70% at 50% 50%, color-mix(in srgb, var(--ind-cor) 95%, transparent) 0%, color-mix(in srgb, var(--ind-cor) 55%, transparent) 45%, transparent 100%);
+  transition: left .5s cubic-bezier(.4, 0, .2, 1), width .5s cubic-bezier(.4, 0, .2, 1), background .4s ease;
+}
+body.lay2 #visao-abas.tabs::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .08) 60%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .75), inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -8px 12px -8px rgba(72, 71, 74, .2);
+}
+body.lay2 #visao-abas .tab[aria-selected="true"] > span:not(.tooltip) { color: var(--typography-primary); }
+body.lay2 #visao-abas .tab[aria-selected="true"] .tab-n[data-n=""] { background: var(--typography-secondary); color: var(--typography-white); }
+
+/* abas: vidro fosco branco com sombra suave na aba selecionada */
+body.lay2 #visao-abas.tabs::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .82), rgba(255, 255, 255, .55));
+  -webkit-backdrop-filter: blur(6px) saturate(160%); backdrop-filter: blur(6px) saturate(160%);
+  box-shadow: 0 4px 10px -3px rgba(72, 71, 74, .22), 0 1px 3px rgba(72, 71, 74, .12), inset 0 0 0 1px rgba(255, 255, 255, .9), inset 0 1px 0 #fff;
+}
+
+/* abas: sombra da cápsula sobre o fundo mais leve */
+body.lay2 #visao-abas.tabs { box-shadow: 0 6px 14px -10px rgba(72, 71, 74, .22), inset 0 0 0 1px rgba(72, 71, 74, .2), inset 0 1px 0 rgba(255, 255, 255, .9); }
+body.lay2 #visao-abas.tabs:hover { box-shadow: 0 8px 16px -10px rgba(72, 71, 74, .26), inset 0 0 0 1px rgba(72, 71, 74, .26), inset 0 1px 0 rgba(255, 255, 255, .95); }
+
+/* degradê do topo toma, bem suave, a cor da criticidade da aba selecionada */
+@property --topo-cor { syntax: "<color>"; inherits: true; initial-value: rgba(0, 0, 0, 0); }
+body.lay2 [data-screen="01-inicio"] { --topo-cor: color-mix(in srgb, var(--typography-secondary) 0%, transparent); transition: --topo-cor .6s ease; }
+body.lay2 [data-screen="01-inicio"]:has(#visao-abas[data-sev="erro"]) { --topo-cor: color-mix(in srgb, var(--surface-error) 40%, transparent); }
+body.lay2 [data-screen="01-inicio"]:has(#visao-abas[data-sev="alerta"]) { --topo-cor: color-mix(in srgb, var(--surface-warning) 44%, transparent); }
+body.lay2 [data-screen="01-inicio"]:has(#visao-abas[data-sev="ok"]) { --topo-cor: color-mix(in srgb, var(--surface-success) 40%, transparent); }
+body.lay2 [data-screen="01-inicio"]::before {
+  background-image: radial-gradient(ellipse 45% 130% at 22% 0, var(--topo-cor), transparent 75%), radial-gradient(ellipse 40% 120% at 78% 10%, var(--topo-cor), transparent 75%), radial-gradient(ellipse 45% 130% at 22% 0, color-mix(in srgb, var(--surface-blank) 85%, transparent), transparent 75%), radial-gradient(ellipse 40% 120% at 78% 10%, color-mix(in srgb, var(--surface-blank) 70%, transparent), transparent 75%), linear-gradient(180deg, color-mix(in srgb, var(--surface-blank) 55%, transparent), transparent);
+  background-size: 160% 100%, 160% 100%, 160% 100%, 160% 100%, 160% 100%;
+  animation-name: fundo-topo2;
+}
+@keyframes fundo-topo2 { 0% { background-position: 0% 0, 100% 0, 0% 0, 100% 0, 50% 0; } 100% { background-position: 60% 0, 40% 0, 60% 0, 40% 0, 30% 0; } }
+
+/* o degradê passa por trás das abas: máscara só esmaece depois delas */
+body.lay2 [data-screen="01-inicio"]::before { -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent); mask-image: linear-gradient(180deg, #000 78%, transparent); }
+
+/* degradê do topo: mais suave e difuso, com três tons da cor da criticidade */
+@property --topo-cor2 { syntax: "<color>"; inherits: true; initial-value: rgba(0, 0, 0, 0); }
+@property --topo-cor3 { syntax: "<color>"; inherits: true; initial-value: rgba(0, 0, 0, 0); }
+body.lay2 [data-screen="01-inicio"] { --topo-cor2: transparent; --topo-cor3: transparent; transition: --topo-cor .6s ease, --topo-cor2 .6s ease, --topo-cor3 .6s ease; }
+body.lay2 [data-screen="01-inicio"]:has(#visao-abas[data-sev="erro"]) { --topo-cor: color-mix(in srgb, var(--surface-error) 15%, transparent); --topo-cor2: color-mix(in srgb, var(--surface-error) 8%, transparent); --topo-cor3: color-mix(in srgb, var(--surface-warning) 12%, transparent); }
+body.lay2 [data-screen="01-inicio"]:has(#visao-abas[data-sev="alerta"]) { --topo-cor: color-mix(in srgb, var(--surface-warning) 20%, transparent); --topo-cor2: color-mix(in srgb, var(--surface-warning) 10%, transparent); --topo-cor3: color-mix(in srgb, var(--surface-error) 8%, transparent); }
+body.lay2 [data-screen="01-inicio"]:has(#visao-abas[data-sev="ok"]) { --topo-cor: color-mix(in srgb, var(--surface-success) 15%, transparent); --topo-cor2: color-mix(in srgb, var(--surface-success) 8%, transparent); --topo-cor3: color-mix(in srgb, var(--surface-info, var(--surface-success)) 11%, transparent); }
+body.lay2 [data-screen="01-inicio"]::before {
+  background-image: radial-gradient(ellipse 50% 140% at 18% 40%, var(--topo-cor), transparent 80%), radial-gradient(ellipse 45% 130% at 82% 30%, var(--topo-cor3), transparent 80%), radial-gradient(ellipse 60% 150% at 50% 70%, var(--topo-cor2), transparent 85%), radial-gradient(ellipse 45% 130% at 22% 0, color-mix(in srgb, var(--surface-blank) 85%, transparent), transparent 75%), linear-gradient(180deg, color-mix(in srgb, var(--surface-blank) 55%, transparent), transparent);
+  background-size: 160% 100%, 160% 100%, 160% 100%, 160% 100%, 160% 100%;
+  animation-name: fundo-topo3;
+}
+@keyframes fundo-topo3 { 0% { background-position: 0% 0, 100% 0, 50% 0, 0% 0, 50% 0; } 100% { background-position: 60% 0, 40% 0, 20% 0, 60% 0, 30% 0; } }
+
+/* degradê do topo: vertical, só tons da mesma cor da criticidade */
+body.lay2 [data-screen="01-inicio"]:has(#visao-abas[data-sev="erro"]) { --topo-cor: color-mix(in srgb, var(--surface-error) 20%, transparent); --topo-cor2: color-mix(in srgb, var(--surface-error) 11%, transparent); --topo-cor3: color-mix(in srgb, var(--surface-error) 4%, transparent); }
+body.lay2 [data-screen="01-inicio"]:has(#visao-abas[data-sev="alerta"]) { --topo-cor: color-mix(in srgb, var(--surface-warning) 26%, transparent); --topo-cor2: color-mix(in srgb, var(--surface-warning) 14%, transparent); --topo-cor3: color-mix(in srgb, var(--surface-warning) 5%, transparent); }
+body.lay2 [data-screen="01-inicio"]:has(#visao-abas[data-sev="ok"]) { --topo-cor: color-mix(in srgb, var(--surface-success) 20%, transparent); --topo-cor2: color-mix(in srgb, var(--surface-success) 11%, transparent); --topo-cor3: color-mix(in srgb, var(--surface-success) 4%, transparent); }
+body.lay2 [data-screen="01-inicio"]::before {
+  background-image: linear-gradient(180deg, var(--topo-cor) 0%, var(--topo-cor2) 45%, var(--topo-cor3) 80%, transparent 100%);
+  background-size: 100% 100%; background-position: 0 0; animation: none;
+}
+
+/* cabeçalho da tabela fixo colado no topo da tela, sem vão */
+body.lay2 [data-screen="01-inicio"] .mt-tab .mt-cab { top: 0; }
+
+/* degradê do topo: neutro (sem cor por criticidade), vertical de cima para baixo */
+body.lay2 [data-screen="01-inicio"]::before {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--surface-blank) 85%, transparent) 0%, color-mix(in srgb, var(--surface-blank) 50%, transparent) 50%, transparent 100%);
+  background-size: 100% 100%; background-position: 0 0; animation: none;
+}
+
+/* ponto difuso: a tag "explode" e a cor vira o fundo da aba (mais escuro e intenso no centro) */
+body.lay2 #visao-abas.tabs::before {
+  left: calc(var(--bd-x, 0px) - 16px); width: calc(var(--bd-w, 0px) + 32px); top: 3px; bottom: 3px; filter: blur(5px);
+  background: radial-gradient(ellipse 50% 62% at 50% 50%, color-mix(in srgb, var(--ind-cor) 78%, #000) 0%, var(--ind-cor) 32%, color-mix(in srgb, var(--ind-cor) 62%, transparent) 62%, transparent 100%);
+}
+
+/* ponto difuso: transição longa e gradual a partir da cor da tag, sem anel marcado */
+body.lay2 #visao-abas.tabs::before {
+  left: calc(var(--bd-x, 0px) - 24px); width: calc(var(--bd-w, 0px) + 48px); filter: blur(7px);
+  background: radial-gradient(ellipse 50% 60% at 50% 50%, var(--ind-cor) 0%, var(--ind-cor) 30%, color-mix(in srgb, var(--ind-cor) 62%, transparent) 46%, color-mix(in srgb, var(--ind-cor) 32%, transparent) 64%, color-mix(in srgb, var(--ind-cor) 11%, transparent) 82%, transparent 100%);
+}
+body.lay2 #visao-abas.tabs[data-sev="erro"]::before { opacity: .8; }
+
+/* aba selecionada: vidro escuro translúcido, a cor do ponto difuso aparece por baixo */
+body.lay2 #visao-abas.tabs::after {
+  background: linear-gradient(180deg, rgba(72, 71, 74, .58), rgba(72, 71, 74, .4));
+  -webkit-backdrop-filter: blur(4px) saturate(170%); backdrop-filter: blur(4px) saturate(170%);
+  box-shadow: 0 4px 10px -4px rgba(72, 71, 74, .3), inset 0 0 0 1px rgba(255, 255, 255, .28), inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+body.lay2 #visao-abas .tab[aria-selected="true"] > span:not(.tooltip) { color: var(--typography-white, #fff); }
+
+/* aba selecionada: vidro transparente (liquid glass): quase sem fundo, sem fosco, luz e sombra só nas bordas */
+body.lay2 #visao-abas.tabs::after {
+  background: linear-gradient(115deg, rgba(255, 255, 255, .28) 0%, rgba(255, 255, 255, 0) 32%, rgba(255, 255, 255, 0) 68%, rgba(255, 255, 255, .22) 100%);
+  -webkit-backdrop-filter: blur(.6px) saturate(190%) brightness(1.06); backdrop-filter: blur(.6px) saturate(190%) brightness(1.06);
+  box-shadow:
+    inset 2px 2px 3px -1px rgba(255, 255, 255, .95),
+    inset -2px -2px 3px -1px rgba(255, 255, 255, .7),
+    inset 0 0 0 1px rgba(255, 255, 255, .55),
+    inset 0 -7px 10px -7px rgba(72, 71, 74, .28),
+    inset 0 7px 10px -7px rgba(255, 255, 255, .8),
+    0 6px 12px -6px rgba(72, 71, 74, .3);
+}
+body.lay2 #visao-abas .tab[aria-selected="true"] > span:not(.tooltip) { color: var(--typography-primary); }
+
+/* aba selecionada: vidro transparente com tom escuro (fumê), ainda se vê a cor do ponto por baixo */
+body.lay2 #visao-abas.tabs::after {
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, .16) 100%),
+    linear-gradient(180deg, rgba(72, 71, 74, .12), rgba(72, 71, 74, .3));
+  -webkit-backdrop-filter: blur(.6px) saturate(170%); backdrop-filter: blur(.6px) saturate(170%);
+  box-shadow:
+    inset 2px 2px 3px -1px rgba(255, 255, 255, .85),
+    inset -2px -2px 3px -1px rgba(255, 255, 255, .45),
+    inset 0 0 0 1px rgba(255, 255, 255, .4),
+    inset 0 -8px 12px -8px rgba(0, 0, 0, .3),
+    0 6px 12px -6px rgba(72, 71, 74, .35);
+}
+
+/* aba selecionada: vidro como na referência (borda fina de 1px com luz e sombra em pontos diferentes, corpo translúcido que vai do claro ao escuro) */
+body.lay2 #visao-abas.tabs::after {
+  box-sizing: border-box; border: 1px solid transparent;
+  background:
+    linear-gradient(100deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, .12) 45%, rgba(72, 71, 74, .2) 100%) padding-box,
+    linear-gradient(120deg, rgba(255, 255, 255, .95) 0%, rgba(255, 255, 255, .25) 30%, rgba(72, 71, 74, .35) 58%, rgba(255, 255, 255, .25) 80%, rgba(255, 255, 255, .8) 100%) border-box;
+  -webkit-backdrop-filter: blur(2px) saturate(150%); backdrop-filter: blur(2px) saturate(150%);
+  box-shadow: inset 0 0 14px rgba(255, 255, 255, .22), 0 4px 10px -6px rgba(72, 71, 74, .18);
+}
+
+/* aba selecionada como na referência do menu (Profile): peça levemente mais clara que o fundo, borda fina clara em cima, borda suave mais escura embaixo e sombra difusa */
+body.lay2 #visao-abas.tabs::after {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .16)) padding-box,
+    linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .35) 45%, rgba(72, 71, 74, .16) 100%) border-box;
+  -webkit-backdrop-filter: blur(1px) saturate(130%); backdrop-filter: blur(1px) saturate(130%);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, .9), inset 0 -2px 4px -1px rgba(72, 71, 74, .1), 0 8px 14px -8px rgba(72, 71, 74, .22), 0 1px 1px rgba(72, 71, 74, .06);
+}
+
+/* borda como na referência: fio fino cinza no limite, faixa clara e macia logo dentro, corpo liso e sombra difusa curta */
+body.lay2 #visao-abas.tabs,
+body.lay2 #visao-abas.tabs:hover {
+  box-shadow:
+    inset 0 0 0 1px rgba(72, 71, 74, .09),
+    inset 0 0 0 3px rgba(255, 255, 255, .85),
+    inset 0 0 7px 3px rgba(255, 255, 255, .55),
+    0 8px 14px -9px rgba(72, 71, 74, .2),
+    0 1px 2px rgba(72, 71, 74, .06);
+}
+body.lay2 #visao-abas.tabs::after {
+  border: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .12));
+  -webkit-backdrop-filter: blur(1px) saturate(130%); backdrop-filter: blur(1px) saturate(130%);
+  box-shadow:
+    inset 0 0 0 1px rgba(72, 71, 74, .1),
+    inset 0 0 0 3px rgba(255, 255, 255, .9),
+    inset 0 0 6px 3px rgba(255, 255, 255, .6),
+    0 7px 12px -8px rgba(72, 71, 74, .25),
+    0 1px 2px rgba(72, 71, 74, .07);
+}
+
+/* sem o ponto difuso sob a aba selecionada */
+body.lay2 #visao-abas.tabs::before { display: none; }
+
+/* profundidade: corpo em cinza claro (não branco), com degradê suave da borda branca para o centro */
+body.lay2 #visao-abas.tabs,
+body.lay2 #visao-abas.tabs:hover {
+  background: rgba(236, 236, 237, .78);
+  box-shadow:
+    inset 0 0 0 1px rgba(72, 71, 74, .09),
+    inset 0 0 0 2px rgba(255, 255, 255, .95),
+    inset 0 0 18px 4px rgba(255, 255, 255, .9),
+    0 8px 14px -9px rgba(72, 71, 74, .2),
+    0 1px 2px rgba(72, 71, 74, .06);
+}
+body.lay2 #visao-abas.tabs::after {
+  background: rgba(244, 244, 245, .5);
+  box-shadow:
+    inset 0 0 0 1px rgba(72, 71, 74, .09),
+    inset 0 0 0 2px rgba(255, 255, 255, .98),
+    inset 0 0 12px 3px rgba(255, 255, 255, .95),
+    0 7px 12px -8px rgba(72, 71, 74, .25),
+    0 1px 2px rgba(72, 71, 74, .07);
+}
+
+/* elemento branco com camada interna a 1px da borda, onde fica o degradê da borda para dentro */
+body.lay2 #visao-abas.tabs,
+body.lay2 #visao-abas.tabs:hover {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(72, 71, 74, .09), 0 8px 14px -9px rgba(72, 71, 74, .2), 0 1px 2px rgba(72, 71, 74, .06);
+}
+body.lay2 #visao-abas.tabs::before,
+body.lay2 #visao-abas.tabs[data-sev]::before {
+  display: block; content: ""; position: absolute; z-index: -2; left: 1px; right: 1px; top: 1px; bottom: 1px; width: auto; height: auto;
+  border-radius: inherit; filter: none; opacity: 1; transition: none;
+  background: rgba(236, 236, 237, .9);
+  box-shadow: inset 0 0 18px 4px #fff;
+}
+body.lay2 #visao-abas.tabs::after {
+  border: 1px solid #fff; box-sizing: border-box;
+  background: #f2f2f3;
+  box-shadow: inset 0 0 12px 3px #fff, 0 0 0 1px rgba(72, 71, 74, .09), 0 7px 12px -8px rgba(72, 71, 74, .25), 0 1px 2px rgba(72, 71, 74, .07);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+
+/* ajuste de contraste: centro da cápsula mais cinza e aba mais clara, brilho de borda mais estreito */
+body.lay2 #visao-abas.tabs::before,
+body.lay2 #visao-abas.tabs[data-sev]::before { background: #e8e8e9; box-shadow: inset 0 0 9px 2px #fff; }
+body.lay2 #visao-abas.tabs::after { background: #f6f6f7; box-shadow: inset 0 0 8px 2px #fff, 0 0 0 1px rgba(72, 71, 74, .1), 0 7px 12px -8px rgba(72, 71, 74, .25), 0 1px 2px rgba(72, 71, 74, .07); }
+
+/* [anel branco de 1px [camada com degradê do cinza nas bordas para o branco no centro]] na cápsula e na aba selecionada */
+body.lay2 #visao-abas.tabs,
+body.lay2 #visao-abas.tabs:hover {
+  background: #fff;
+  box-shadow: 0 8px 14px -9px rgba(72, 71, 74, .2), 0 1px 3px rgba(72, 71, 74, .08);
+}
+body.lay2 #visao-abas.tabs::before,
+body.lay2 #visao-abas.tabs[data-sev]::before { background: #fff; box-shadow: inset 0 0 9px 1px rgba(72, 71, 74, .16); }
+body.lay2 #visao-abas.tabs::after {
+  border: 1px solid #fff; background: #fff;
+  box-shadow: inset 0 0 8px 1px rgba(72, 71, 74, .16), 0 6px 11px -8px rgba(72, 71, 74, .25), 0 1px 2px rgba(72, 71, 74, .08);
+}
+
+/* cantos menos arredondados na cápsula, na camada interna, na aba selecionada e no hover das abas */
+body.lay2 #visao-abas.tabs { border-radius: var(--radius-small); }
+body.lay2 #visao-abas.tabs::before, body.lay2 #visao-abas.tabs[data-sev]::before { border-radius: calc(var(--radius-small) - 1px); }
+body.lay2 #visao-abas.tabs::after { border-radius: var(--radius-tiny); }
+body.lay2 #visao-abas .tab, body.lay2 #visao-abas .tab > span:not(.tooltip),
+body.lay2 #visao-abas .tab:first-child > span:not(.tooltip), body.lay2 #visao-abas .tab:last-child > span:not(.tooltip), body.lay2 #visao-abas .tab:nth-last-child(2) > span:not(.tooltip) { border-radius: var(--radius-tiny); }
+
+/* abas maiores */
+body.lay2 #visao-abas.tabs { padding: 5px; }
+body.lay2 #visao-abas .tab > span:not(.tooltip) { font-size: 17px; padding: 8px 22px; gap: 10px; }
+body.lay2 #visao-abas .tab .tab-n { font-size: 14px; padding: 2px 14px; min-height: 24px; }
+body.lay2 #visao-abas.tabs::before, body.lay2 #visao-abas.tabs[data-sev]::before { left: 1px; right: 1px; top: 1px; bottom: 1px; }
+body.lay2 #visao-abas.tabs::after { top: 5px; bottom: 5px; }
+
+/* fonte volta ao tamanho original; só as abas crescem, com o conteúdo centralizado */
+body.lay2 #visao-abas .tab > span:not(.tooltip) { font-size: 15px; padding: 12px 24px; display: inline-flex; align-items: center; justify-content: center; line-height: 1.2; }
+body.lay2 #visao-abas .tab .tab-n { font-size: 13px; padding: 0 12px; min-height: 0; line-height: 1.6; }
+body.lay2 #visao-abas .tab > .tab-sev { display: none; }
+body.lay2 #visao-abas .tab > span.tab-sev:not(.tooltip) { display: none; }
+
+/* abas no modelo do menu "Outras empresas em…": painel de vidro cinza claro com borda branca e item selecionado em cinza liso */
+body.lay2 #visao-abas.tabs,
+body.lay2 #visao-abas.tabs:hover {
+  border: 1px solid rgba(255, 255, 255, .8); border-radius: var(--radius-default); padding: 4px;
+  background: linear-gradient(135deg, rgba(238, 237, 237, .78), rgba(246, 245, 245, .6) 50%, rgba(238, 237, 237, .74));
+  -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.05); backdrop-filter: blur(14px) saturate(1.9) brightness(1.05);
+  box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 rgba(255, 255, 255, .55), inset 0 0 0 1px rgba(150, 160, 195, .22), inset 0 0 22px rgba(255, 255, 255, .45), 0 10px 24px -6px rgba(72, 71, 74, .16);
+}
+body.lay2 #visao-abas.tabs::before, body.lay2 #visao-abas.tabs[data-sev]::before { display: none; }
+body.lay2 #visao-abas.tabs::after {
+  top: 4px; bottom: 4px; border: 0; border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--surface-blank) 65%, var(--border-dark));
+  box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+body.lay2 #visao-abas .tab, body.lay2 #visao-abas .tab > span:not(.tooltip),
+body.lay2 #visao-abas .tab:first-child > span:not(.tooltip), body.lay2 #visao-abas .tab:last-child > span:not(.tooltip), body.lay2 #visao-abas .tab:nth-last-child(2) > span:not(.tooltip) { border-radius: var(--radius-small); }
+
+/* abas com a largura do conteúdo */
+body.lay2 #visao-abas .tab > span.tab-rot, body.lay2 #visao-abas .tab > span:not(.tooltip):not(.tab-sev) { padding: 12px var(--spacing-small); gap: var(--spacing-tiny); }
+body.lay2 #visao-abas.tabs { gap: 0; }
+
+/* micro interação: ao passar o mouse, um brilho percorre a borda do botão (uma volta, 0,8 s) */
+@property --brilho-ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes brilho-borda { 0% { --brilho-ang: 0deg; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { --brilho-ang: 360deg; opacity: 0; } }
+body.lay2 :is(.button-primary, .button-secondary, .button-tertiary, .button-pill, .button-pill-secondary, .btn-editar, .btn-fechar, .bt-aj, .asst-x) { position: relative; }
+body.lay2 :is(.button-primary, .button-secondary, .button-tertiary, .button-pill, .button-pill-secondary, .btn-editar, .btn-fechar, .bt-aj, .asst-x)::after {
+  content: ""; position: absolute; inset: -1px; padding: 2px; border-radius: inherit; pointer-events: none; opacity: 0;
+  --brilho-cor: var(--surface-primary);
+  background: conic-gradient(from var(--brilho-ang), transparent 0deg, transparent 200deg, color-mix(in srgb, var(--brilho-cor) 30%, transparent) 260deg, var(--brilho-cor) 335deg, #fff 352deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+body.lay2 .button-primary::after { --brilho-cor: #fff; }
+body.lay2 :is(.button-primary, .button-secondary, .button-tertiary, .button-pill, .button-pill-secondary, .btn-editar, .btn-fechar, .bt-aj, .asst-x):not(:disabled):not(.is-disabled):hover::after { animation: brilho-borda .8s ease-in-out 1; }
+@media (prefers-reduced-motion: reduce) { body.lay2 :is(.button-primary, .button-secondary, .button-tertiary, .button-pill, .button-pill-secondary, .btn-editar, .btn-fechar, .bt-aj, .asst-x):hover::after { animation: none; } }
+
+/* brilho da borda em branco (para voltar ao laranja, remover este bloco) */
+body.lay2 :is(.button-primary, .button-secondary, .button-tertiary, .button-pill, .button-pill-secondary, .btn-editar, .btn-fechar, .bt-aj, .asst-x)::after { --brilho-cor: #fff; }
+
+/* brilho da borda: nasce no meio do lado esquerdo e contorna o botão no sentido horário até o centro da base */
+@keyframes brilho-borda { 0% { --brilho-ang: 0deg; opacity: 0; } 10% { opacity: 1; } 78% { opacity: 1; } 100% { --brilho-ang: 270deg; opacity: 0; } }
+body.lay2 :is(.button-primary, .button-secondary, .button-tertiary, .button-pill, .button-pill-secondary, .btn-editar, .btn-fechar, .bt-aj, .asst-x)::after {
+  background: conic-gradient(from 270deg, transparent calc(var(--brilho-ang) - 110deg), color-mix(in srgb, var(--brilho-cor) 35%, transparent) calc(var(--brilho-ang) - 40deg), var(--brilho-cor) calc(var(--brilho-ang) - 6deg), #fff var(--brilho-ang), transparent calc(var(--brilho-ang) + .5deg));
+}
+body.lay2 :is(.button-primary, .button-secondary, .button-tertiary, .button-pill, .button-pill-secondary, .btn-editar, .btn-fechar, .bt-aj, .asst-x):not(:disabled):not(.is-disabled):hover::after { animation: brilho-borda .9s ease-in-out 1; }
+
+/* brilho da borda: animação mais curta */
+body.lay2 :is(.button-primary, .button-secondary, .button-tertiary, .button-pill, .button-pill-secondary, .btn-editar, .btn-fechar, .bt-aj, .asst-x):not(:disabled):not(.is-disabled):hover::after { animation: brilho-borda .5s ease-out 1; }
+
+/* brilho da borda: vai até o fim da base (canto inferior esquerdo) */
+@keyframes brilho-borda { 0% { --brilho-ang: 0deg; opacity: 0; } 10% { opacity: 1; } 82% { opacity: 1; } 100% { --brilho-ang: 340deg; opacity: 0; } }
+body.lay2 :is(.button-primary, .button-secondary, .button-tertiary, .button-pill, .button-pill-secondary, .btn-editar, .btn-fechar, .bt-aj, .asst-x):not(:disabled):not(.is-disabled):hover::after { animation: brilho-borda .65s ease-out 1; }
+
+/* brilho da borda: velocidade constante até o fim */
+body.lay2 :is(.button-primary, .button-secondary, .button-tertiary, .button-pill, .button-pill-secondary, .btn-editar, .btn-fechar, .bt-aj, .asst-x):not(:disabled):not(.is-disabled):hover::after { animation: brilho-borda .65s linear 1; }
+
+/* brilho da borda: só apaga depois de chegar ao fim da base (canto inferior esquerdo) */
+@keyframes brilho-borda { 0% { --brilho-ang: 0deg; opacity: 0; } 6% { opacity: 1; } 94% { opacity: 1; } 100% { --brilho-ang: 350deg; opacity: 0; } }
+
+/* brilho da borda: percorre o contorno inteiro (volta completa a partir do meio do lado esquerdo, sentido horário) */
+@keyframes brilho-borda { 0% { --brilho-ang: 0deg; opacity: 0; } 5% { opacity: 1; } 95% { opacity: 1; } 100% { --brilho-ang: 470deg; opacity: 0; } }
+body.lay2 :is(.button-primary, .button-secondary, .button-tertiary, .button-pill, .button-pill-secondary, .btn-editar, .btn-fechar, .bt-aj, .asst-x):not(:disabled):not(.is-disabled):hover::after { animation: brilho-borda .8s linear 1; }
+
+/* brilho da borda: velocidade constante ao longo do contorno (ângulos calculados pelo perímetro de um botão ~110x28; a opacidade só apaga no fim) */
+@keyframes brilho-borda { 0% { opacity: 0; } 4% { opacity: 1; } 94% { opacity: 1; } 0.00% { --brilho-ang: 0.0deg; } 1.38% { --brilho-ang: 4.5deg; } 2.75% { --brilho-ang: 8.9deg; } 4.13% { --brilho-ang: 13.2deg; } 5.50% { --brilho-ang: 15.1deg; } 6.88% { --brilho-ang: 16.4deg; } 8.25% { --brilho-ang: 18.0deg; } 9.63% { --brilho-ang: 19.8deg; } 11.00% { --brilho-ang: 22.1deg; } 12.38% { --brilho-ang: 24.9deg; } 13.75% { --brilho-ang: 28.4deg; } 15.13% { --brilho-ang: 33.0deg; } 16.50% { --brilho-ang: 39.1deg; } 17.88% { --brilho-ang: 47.3deg; } 19.25% { --brilho-ang: 58.4deg; } 20.63% { --brilho-ang: 72.9deg; } 22.00% { --brilho-ang: 90.0deg; } 23.38% { --brilho-ang: 107.1deg; } 24.75% { --brilho-ang: 121.6deg; } 26.13% { --brilho-ang: 132.7deg; } 27.50% { --brilho-ang: 140.9deg; } 28.88% { --brilho-ang: 147.0deg; } 30.25% { --brilho-ang: 151.6deg; } 31.63% { --brilho-ang: 155.1deg; } 33.00% { --brilho-ang: 157.9deg; } 34.38% { --brilho-ang: 160.2deg; } 35.75% { --brilho-ang: 162.0deg; } 37.13% { --brilho-ang: 163.6deg; } 38.50% { --brilho-ang: 164.9deg; } 39.88% { --brilho-ang: 166.8deg; } 41.25% { --brilho-ang: 171.1deg; } 42.63% { --brilho-ang: 175.5deg; } 44.00% { --brilho-ang: 180.0deg; } 45.38% { --brilho-ang: 184.5deg; } 46.75% { --brilho-ang: 188.9deg; } 48.13% { --brilho-ang: 193.2deg; } 49.50% { --brilho-ang: 195.1deg; } 50.88% { --brilho-ang: 196.4deg; } 52.25% { --brilho-ang: 198.0deg; } 53.63% { --brilho-ang: 199.8deg; } 55.00% { --brilho-ang: 202.1deg; } 56.38% { --brilho-ang: 204.9deg; } 57.75% { --brilho-ang: 208.4deg; } 59.13% { --brilho-ang: 213.0deg; } 60.50% { --brilho-ang: 219.1deg; } 61.88% { --brilho-ang: 227.3deg; } 63.25% { --brilho-ang: 238.4deg; } 64.63% { --brilho-ang: 252.9deg; } 66.00% { --brilho-ang: 270.0deg; } 67.38% { --brilho-ang: 287.1deg; } 68.75% { --brilho-ang: 301.6deg; } 70.13% { --brilho-ang: 312.7deg; } 71.50% { --brilho-ang: 320.9deg; } 72.88% { --brilho-ang: 327.0deg; } 74.25% { --brilho-ang: 331.6deg; } 75.63% { --brilho-ang: 335.1deg; } 77.00% { --brilho-ang: 337.9deg; } 78.38% { --brilho-ang: 340.2deg; } 79.75% { --brilho-ang: 342.0deg; } 81.13% { --brilho-ang: 343.6deg; } 82.50% { --brilho-ang: 344.9deg; } 83.88% { --brilho-ang: 346.8deg; } 85.25% { --brilho-ang: 351.1deg; } 86.63% { --brilho-ang: 355.5deg; } 88.00% { --brilho-ang: 360.0deg; } 100% { --brilho-ang: 470deg; opacity: 0; } }
+
+/* brilho da borda: mais rápido */
+body.lay2 :is(.button-primary, .button-secondary, .button-tertiary, .button-pill, .button-pill-secondary, .btn-editar, .btn-fechar, .bt-aj, .asst-x):not(:disabled):not(.is-disabled):hover::after { animation: brilho-borda .5s linear 1; }
+
+/* o logotipo do cabeçalho do assistente deu lugar à faísca do botão Enviar, em laranja */
+body.lay2 .asst-cab .asst-cab-faisca { flex: none; width: 20px; text-align: center; font-size: 18px; line-height: 1; color: var(--surface-primary); }
+body.lay2 .asst.is-surgindo .asst-cab .asst-cab-faisca { animation: asst-fade-in .4s .35s ease-out backwards; }
+
+/* espaço entre as abas */
+body.lay2 #visao-abas.tabs { gap: var(--spacing-tiny); }
+
+/* ícone do "Ocultar sugestões": olho (olho riscado quando as sugestões estão ocultas) */
+body.lay2 .asst-sug .icone-sug { width: 14px; height: 14px; font-size: 0; background: currentColor; color: var(--surface-primary); -webkit-mask: url(olho.svg) center / contain no-repeat; mask: url(olho.svg) center / contain no-repeat; }
+body.lay2 .asst-sug[aria-pressed="true"] .icone-sug { -webkit-mask-image: url(olho-fechado.svg); mask-image: url(olho-fechado.svg); }
+
+/* texto dos botões centralizado na vertical (a fonte deixava o texto ~1px acima do centro) */
+body.lay2 :is(.button-primary, .button-secondary, .button-tertiary, .button-pill, .btn-editar, .btn-fechar, .asst-sug) { padding-top: 2px; }
+body.lay2 .asst-enviar { padding-top: 3px; }
+body.lay2 #visao-abas .tab-n { padding-top: 1px; }
+body.lay2 :is(.button-primary, .button-secondary, .button-tertiary, .button-pill, .btn-editar, .btn-fechar, .asst-sug):not(#_) { padding-top: 2px; }
+body.lay2 .bt-asst .asst-enviar:not(#_), body.lay2 .asst-enviar:not(#_) { padding-top: 3px; }
+body.lay2 #visao-abas .tab .tab-n:not(#_) { padding-top: 1px; }
+body.lay2 #visao-abas .tab .tab-n:not(#_) { line-height: calc(1.6em - 1px); }
+
+/* o alerta fica colado no topo da tela, em todas as telas, e o que gruda abaixo dele desce a altura do alerta */
+body.lay2 .msg-topo.messagebox-horizontal:is(.type-error, .type-alert, .type-info, .type-success) { position: sticky; top: 0; z-index: 45; }
+body.lay2 .faixa-etapas { top: calc(var(--spacing-default) + var(--msg-h, 0px)); }
+body.lay2 .mt-tab .mt-cab { top: calc(var(--spacing-default) + var(--nav-h, 70px) + var(--spacing-tiny) + var(--msg-h, 0px)); }
+body.lay2 [data-screen="01-inicio"] .mt-tab .mt-cab { top: var(--msg-h, 0px); }
+
+/* Enviar: o brilho percorre o contorno em velocidade constante (ângulos pelo perímetro do botão), em vez de varrer por ângulo, o que travava e acelerava nos lados longos */
+@keyframes asst-varre-btn { 0% { opacity: 0; } 2% { opacity: 1; } 28% { opacity: 1; } 30% { opacity: 0; } 100% { opacity: 0; --asst-ang: 360deg; } 0.00% { --asst-ang: 0.0deg; } 0.63% { --asst-ang: 17.5deg; } 1.25% { --asst-ang: 32.2deg; } 1.88% { --asst-ang: 43.4deg; } 2.50% { --asst-ang: 51.6deg; } 3.13% { --asst-ang: 57.6deg; } 3.75% { --asst-ang: 62.1deg; } 4.38% { --asst-ang: 65.6deg; } 5.00% { --asst-ang: 68.4deg; } 5.63% { --asst-ang: 71.2deg; } 6.25% { --asst-ang: 77.2deg; } 6.88% { --asst-ang: 83.5deg; } 7.50% { --asst-ang: 90.0deg; } 8.13% { --asst-ang: 96.5deg; } 8.75% { --asst-ang: 102.8deg; } 9.38% { --asst-ang: 108.8deg; } 10.00% { --asst-ang: 111.6deg; } 10.63% { --asst-ang: 114.4deg; } 11.25% { --asst-ang: 117.9deg; } 11.88% { --asst-ang: 122.4deg; } 12.50% { --asst-ang: 128.4deg; } 13.13% { --asst-ang: 136.6deg; } 13.75% { --asst-ang: 147.8deg; } 14.38% { --asst-ang: 162.5deg; } 15.00% { --asst-ang: 180.0deg; } 15.63% { --asst-ang: 197.5deg; } 16.25% { --asst-ang: 212.2deg; } 16.88% { --asst-ang: 223.4deg; } 17.50% { --asst-ang: 231.6deg; } 18.13% { --asst-ang: 237.6deg; } 18.75% { --asst-ang: 242.1deg; } 19.38% { --asst-ang: 245.6deg; } 20.00% { --asst-ang: 248.4deg; } 20.63% { --asst-ang: 251.2deg; } 21.25% { --asst-ang: 257.2deg; } 21.88% { --asst-ang: 263.5deg; } 22.50% { --asst-ang: 270.0deg; } 23.13% { --asst-ang: 276.5deg; } 23.75% { --asst-ang: 282.8deg; } 24.38% { --asst-ang: 288.8deg; } 25.00% { --asst-ang: 291.6deg; } 25.63% { --asst-ang: 294.4deg; } 26.25% { --asst-ang: 297.9deg; } 26.88% { --asst-ang: 302.4deg; } 27.50% { --asst-ang: 308.4deg; } 28.13% { --asst-ang: 316.6deg; } 28.75% { --asst-ang: 327.8deg; } 29.38% { --asst-ang: 342.5deg; } 30.00% { --asst-ang: 360.0deg; } }
+body.lay2 .bt-asst .asst-enviar::after, body.lay2 .bt-asst .asst-enviar::before { animation: asst-varre-btn 4.2s linear infinite; }
+
+/* sem a bolinha de status em "Pendente" */
+body.lay2 .cd-pend::before, body.lay2 .cd-pend::after { display: none !important; content: none !important; }
+
+/* espaço entre os itens do menu contextual */
+body.lay2 .menu-flut { display: flex; flex-direction: column; gap: var(--spacing-tiny); }
+body.lay2 .menu-flut .mf-sep { margin: var(--spacing-tiny) 0; }
+
+/* itens do menu: altura pelo conteúdo, com padding */
+body.lay2 .menu-flut .mf-it:not(#_) { min-height: 0; height: auto; padding-top: var(--spacing-small); padding-bottom: var(--spacing-small); }
+
+/* tooltip das abas acima do alerta do topo: as abas (vidro) formam um contexto de empilhamento abaixo dele; sobem só enquanto há tooltip */
+body.lay2 #visao-abas:has(.tab:hover, .tab:focus-visible, .tab-busca.aberta) { z-index: 46; }
+
+/* etapa atual ao lado do título do assistente */
+body.lay2 .asst-cab > .asst-ctx-det:not(#_) { align-self: center; margin: 0 0 0 var(--spacing-small); flex: none; }
+
+/* degradê do topo: fixo no fundo da janela (não rola com a tela), até a altura das abas, um pouco mais escuro */
+body.lay2 [data-screen="01-inicio"]::before {
+  position: fixed;
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--border-dark) 55%, transparent) 0%, color-mix(in srgb, var(--border-dark) 30%, transparent) 50%, transparent 100%);
+}
+body.lay2 [data-screen="01-inicio"]::before { display: block; position: sticky; top: 0; left: auto; right: auto; width: 100%; margin-bottom: calc(-1 * var(--topo-fim, 124px)); }
+body.lay2 [data-screen="01-inicio"]::before { background-image: linear-gradient(180deg, color-mix(in srgb, var(--border-dark) 80%, transparent) 0%, color-mix(in srgb, var(--border-dark) 45%, transparent) 55%, transparent 100%); }
+/* degradê do topo: alcança mais longe */
+body.lay2 [data-screen="01-inicio"]::before { height: calc(var(--topo-fim, 124px) + 90px); margin-bottom: calc(-1 * (var(--topo-fim, 124px) + 90px)); }
+
+/* linhas da tabela sem cor de fundo ficam brancas (as zebradas mantêm o tom) */
+body.lay2 [data-screen="01-inicio"] .mt-tab .mt-lin:not(.zb):not(#_) { background-color: var(--surface-default); }
+
+/* topo da tela inicial: saudação à esquerda, abas à direita, com mais respiro */
+body.lay2 .vis-saud { min-width: 0; }
+body.lay2 .vis-saud h1 { margin: 0; font: 700 28px/1.15 var(--font-base); color: var(--typography-primary); }
+body.lay2 .vis-saud p { margin: var(--spacing-tiny) 0 0; font: 400 15px/1.3 var(--font-base); color: var(--typography-secondary); }
+body.lay2 .visao-filtros:not(#_) { display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-default); padding: var(--spacing-large) 0 var(--spacing-default); }
+
+/* linha do tempo das etapas: sem o check, círculos e bolinha menores */
+body.lay2 .faixa-etapas .le-it .le-pt svg { display: none; }
+body.lay2 .faixa-etapas .le-it .le-pt:not(#_) { width: 14px; height: 14px; }
+body.lay2 .faixa-etapas .le-it.atual .le-pt { box-shadow: 0 0 0 3px color-mix(in srgb, var(--surface-primary) 20%, transparent); }
+body.lay2 .faixa-etapas .le-it.atual .le-pt::after { width: 6px; height: 6px; }
+body.lay2 .faixa-etapas .le-it + .le-it:not(#_)::before { top: calc(7px - var(--border-medium) / 2); }
+body.lay2 .asst-cab > .asst-ctx-det:not(#_) { height: 28px; padding: 0 var(--spacing-small); font-size: 12px; border-radius: var(--radius-max); box-sizing: border-box; }
+@media (min-width: 1280px) { body.lay2 .com-menu .pagina > .faixa-etapas { margin-left: calc(-1 * (var(--ctx) + var(--spacing-medium))); } }
+body.lay2 .pagina > .faixa-etapas { margin-top: var(--spacing-small); margin-bottom: var(--spacing-default); }
+/* breadcrumb da tela da empresa: Início › Empresa › etapa ou visão atual (o título da tela é só o da etapa) */
+.le-bc ol { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-tiny); margin: 0; padding: 0; list-style: none; font: 400 14px/1.4 var(--font-base); color: var(--typography-secondary); }
+.le-bc li + li::before { content: "›"; margin-right: var(--spacing-tiny); color: var(--typography-secondary); }
+.le-bc a { color: var(--typography-secondary); text-decoration: none; }
+.le-bc a:hover { color: var(--typography-primary); text-decoration: underline; }
+.le-bc .bc-atual { color: var(--typography-primary); font-weight: 600; }
+.le-bc .cert-chip { margin-left: var(--spacing-small); }
+.le-bc li:has(.cert-chip) { display: inline-flex; align-items: center; }
+
+/* ===== Etapas da empresa: versão limpa (sem caixa, sem efeitos), ao lado do menu e rolando com a tela =====
+   O visual anterior (caixa de vidro flutuante, largura toda) continua nas regras acima: para voltar a ele,
+   adicione a classe "etapas-vidro" ao <body> (ou apague este bloco). */
+body.lay2:not(.etapas-vidro) .linha-etapas .le-bc { flex: 1 0 100%; }
+body.lay2:not(.etapas-vidro) .linha-etapas .le-emp { font: 600 28px/1.3 var(--font-base); }
+body.lay2:not(.etapas-vidro) .pagina > .faixa-etapas:not(#_) { position: static; margin: 0 0 var(--spacing-default) 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.lay2:not(.etapas-vidro) .pagina > .faixa-etapas:not(#_)::before, body.lay2:not(.etapas-vidro) .pagina > .faixa-etapas:not(#_)::after { display: none; }
+body.lay2:not(.etapas-vidro) .pagina > .faixa-etapas:not(#_) .le-it + .le-it::before { box-shadow: none; }
+body.lay2:not(.etapas-vidro) .pagina > .faixa-etapas:not(#_) .le-it .le-pt { background: var(--surface-default); border: var(--border-medium) solid var(--border-dark); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.lay2:not(.etapas-vidro) .pagina > .faixa-etapas:not(#_) .le-it.feito .le-pt { background: var(--surface-success-darker); border-color: var(--surface-success-darker); }
+body.lay2:not(.etapas-vidro) .pagina > .faixa-etapas:not(#_) .le-it.atual .le-pt { background: var(--surface-default); border-color: var(--surface-primary); box-shadow: none; }
+body.lay2:not(.etapas-vidro) .pagina > .faixa-etapas:not(#_) .le-it.atual .le-pt::after { display: block; background: var(--surface-primary); box-shadow: none; }
+@media (min-width: 1280px) { body.lay2:not(.etapas-vidro) .com-menu .pagina > .faixa-etapas:not(#_) { margin-left: 0; } }
+
+/* ===== Padrão das tags (proposta A): 20 px de altura, fonte de 12 px, line-height de 20 px, padding horizontal "tiny" =====
+   Vale para todas as tags (tabelas, títulos, chips); é o mesmo formato já usado nas tabelas. */
+body.lay2 .tags:not(#_) { height: 20px; min-height: 0; padding: 0 var(--spacing-tiny); font-size: 12px; line-height: 20px; box-sizing: border-box; }
+
+/* Teste: gradiente da tela inicial com tom de azul (token info). Para voltar ao cinza, apague este bloco. */
+body.lay2 [data-screen="01-inicio"]::before { background-image: linear-gradient(180deg, color-mix(in srgb, var(--surface-info) 62%, var(--border-dark) 38%) 0%, color-mix(in srgb, var(--surface-info) 34%, transparent) 55%, transparent 100%); }
+body.lay2 [data-screen="01-inicio"]::before { height: 50vh; margin-bottom: -50vh; }
+body.lay2 [data-screen="01-inicio"]::before { background-image: linear-gradient(180deg, color-mix(in srgb, var(--surface-info-darker) 45%, var(--border-darker) 55%) 0%, color-mix(in srgb, var(--surface-info-darker) 28%, transparent) 55%, transparent 100%); }
+/* Teste: cinza com laranja da marca (token primary) no lugar do azul */
+body.lay2 [data-screen="01-inicio"]::before { background-image: linear-gradient(180deg, color-mix(in srgb, var(--surface-primary) 35%, var(--border-darker) 65%) 0%, color-mix(in srgb, var(--surface-primary) 18%, var(--border-dark) 25%) 55%, transparent 100%); }
+/* Teste: cinza sóbrio com pouco laranja */
+body.lay2 [data-screen="01-inicio"]::before { background-image: linear-gradient(180deg, color-mix(in srgb, var(--surface-primary) 14%, var(--border-darker) 86%) 0%, color-mix(in srgb, var(--surface-primary) 7%, var(--border-dark) 38%) 55%, transparent 100%); }
+
+/* ===== Temas de cor (escolha em Ajustes): variáveis do gradiente da tela inicial e das bolinhas de seleção ===== */
+body.lay2, .bt-tema[data-tema="cinza"], body.lay2[data-tema="cinza"] { --tema-topo: color-mix(in srgb, var(--surface-primary) 14%, var(--border-darker) 86%); --tema-meio: color-mix(in srgb, var(--surface-primary) 7%, var(--border-dark) 38%); }
+body.lay2[data-tema="azul"], .bt-tema[data-tema="azul"] { --tema-topo: color-mix(in srgb, var(--surface-info-darker) 45%, var(--border-darker) 55%); --tema-meio: color-mix(in srgb, var(--surface-info-darker) 28%, transparent); }
+body.lay2[data-tema="verde"], .bt-tema[data-tema="verde"] { --tema-topo: color-mix(in srgb, var(--surface-success-darker) 40%, var(--border-darker) 60%); --tema-meio: color-mix(in srgb, var(--surface-success-darker) 24%, transparent); }
+body.lay2 [data-screen="01-inicio"]::before { background-image: linear-gradient(180deg, var(--tema-topo) 0%, var(--tema-meio) 55%, transparent 100%); }
+.bt-menu .bt-sep { margin: var(--spacing-tiny) 0; border: 0; border-top: var(--border-min) solid var(--border-dark); }
+.bt-tema-gr { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-small); padding: var(--spacing-tiny) var(--spacing-small); }
+.bt-tema-rot { font: 600 12px/1.3 var(--font-base); color: var(--typography-secondary); }
+.bt-temas { display: flex; gap: var(--spacing-small); }
+.bt-tema { width: 24px; height: 24px; padding: 0; border-radius: var(--radius-max); border: var(--border-min) solid var(--border-darker); background: linear-gradient(135deg, var(--tema-topo), var(--tema-meio)); cursor: pointer; }
+.bt-tema[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface-default), 0 0 0 4px var(--typography-primary); }
+/* Temas: todos os tons partem do cinza da borda e levam só um toque da cor */
+body.lay2[data-tema="azul"], .bt-tema[data-tema="azul"] { --tema-topo: color-mix(in srgb, var(--surface-info-darker) 22%, var(--border-darker) 78%); --tema-meio: color-mix(in srgb, var(--surface-info-darker) 11%, var(--border-dark) 38%); }
+body.lay2[data-tema="verde"], .bt-tema[data-tema="verde"] { --tema-topo: color-mix(in srgb, var(--surface-success-darker) 22%, var(--border-darker) 78%); --tema-meio: color-mix(in srgb, var(--surface-success-darker) 11%, var(--border-dark) 38%); }
+/* Temas: azul mais escuro; laranja no lugar do verde */
+body.lay2[data-tema="azul"], .bt-tema[data-tema="azul"] { --tema-topo: color-mix(in srgb, var(--surface-info-darker) 42%, var(--border-darker) 58%); --tema-meio: color-mix(in srgb, var(--surface-info-darker) 24%, var(--border-darker) 30%); }
+body.lay2[data-tema="laranja"], .bt-tema[data-tema="laranja"] { --tema-topo: color-mix(in srgb, var(--surface-primary) 24%, var(--border-darker) 76%); --tema-meio: color-mix(in srgb, var(--surface-primary) 12%, var(--border-dark) 38%); }
+/* Temas: o laranja da marca substitui o cinza como base das misturas (azul e laranja); o tema cinza fica como está */
+body.lay2[data-tema="azul"], .bt-tema[data-tema="azul"] { --tema-topo: color-mix(in srgb, var(--surface-info-darker) 55%, var(--surface-primary) 45%); --tema-meio: color-mix(in srgb, var(--surface-info-darker) 28%, var(--surface-primary) 22%, transparent); }
+body.lay2[data-tema="laranja"], .bt-tema[data-tema="laranja"] { --tema-topo: color-mix(in srgb, var(--surface-primary) 60%, transparent); --tema-meio: color-mix(in srgb, var(--surface-primary) 30%, transparent); }
+body.lay2[data-tema="azul"], .bt-tema[data-tema="azul"] { --tema-meio: color-mix(in srgb, var(--tema-topo) 50%, transparent); }
+/* Temas (regra final): a cor do tema se mistura com o laranja da marca e o gradiente vai dessa cor para o branco do fundo */
+body.lay2, body.lay2[data-tema="cinza"], .bt-tema[data-tema="cinza"] { --tema-base: var(--border-darker); --tema-pct: 20%; }
+body.lay2[data-tema="azul"], .bt-tema[data-tema="azul"] { --tema-base: var(--surface-info-darker); --tema-pct: 30%; }
+body.lay2[data-tema="laranja"], .bt-tema[data-tema="laranja"] { --tema-base: var(--surface-primary); --tema-pct: 100%; }
+body.lay2, .bt-tema { --tema-topo: color-mix(in srgb, var(--surface-primary) var(--tema-pct), var(--tema-base)); --tema-meio: color-mix(in srgb, var(--tema-topo) 50%, transparent); }
+body.lay2[data-tema="cinza"], body.lay2[data-tema="azul"], body.lay2[data-tema="laranja"], .bt-tema[data-tema] { --tema-topo: color-mix(in srgb, var(--surface-primary) var(--tema-pct), var(--tema-base)); --tema-meio: color-mix(in srgb, var(--tema-topo) 50%, transparent); }
+/* Contraste da saudação sobre o gradiente dos temas (mínimo 4,5:1 no texto pequeno) */
+body.lay2 [data-screen="01-inicio"] .vis-saud :is(h1, p):not(#_) { color: var(--typography-black); }
+/* Contraste da saudação: o topo do gradiente é clareado (força) para o texto passar de 7:1 (AAA) em todos os temas */
+body.lay2[data-tema="cinza"], .bt-tema[data-tema="cinza"] { --tema-forca: 100%; }
+body.lay2[data-tema="azul"], .bt-tema[data-tema="azul"] { --tema-forca: 66%; }
+body.lay2[data-tema="laranja"], .bt-tema[data-tema="laranja"] { --tema-forca: 82%; }
+body.lay2[data-tema="cinza"], body.lay2[data-tema="azul"], body.lay2[data-tema="laranja"], .bt-tema[data-tema] { --tema-topo: color-mix(in srgb, color-mix(in srgb, var(--surface-primary) var(--tema-pct), var(--tema-base)) var(--tema-forca), transparent); --tema-meio: color-mix(in srgb, var(--tema-topo) 50%, transparent); }
+
+/* ===== Temas (versão final): três cores e brilho nos cantos (proposta C). Para voltar ao gradiente antigo, apague este bloco ===== */
+body.lay2[data-tema="laranja"], .bt-tema[data-tema="laranja"] { --tema-cor: #cc5500; }
+body.lay2[data-tema="creme"], .bt-tema[data-tema="creme"] { --tema-cor: #f7e6ca; }
+body.lay2[data-tema="oliva"], .bt-tema[data-tema="oliva"] { --tema-cor: #d9d7b6; }
+body.lay2:not([data-tema]) { --tema-cor: #cc5500; }
+body.lay2 [data-screen="01-inicio"]::before {
+  background-image:
+    radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--tema-cor) 85%, transparent), transparent 70%),
+    radial-gradient(45% 70% at 0% 0%, color-mix(in srgb, var(--tema-cor) 35%, transparent), transparent 70%);
+}
+.bt-tema { background: var(--tema-cor); }
+/* Primeira cor do tema, conforme a amostra enviada (#EDEDC9); substitui o laranja */
+body.lay2[data-tema="palha"], .bt-tema[data-tema="palha"] { --tema-cor: #ededc9; }
+body.lay2:not([data-tema]) { --tema-cor: #ededc9; }
+/* Brilho dos cantos mais longo para baixo */
+body.lay2 [data-screen="01-inicio"]::before { height: 75vh; margin-bottom: -75vh; background-image: radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--tema-cor) 85%, transparent), transparent 75%), radial-gradient(45% 80% at 0% 0%, color-mix(in srgb, var(--tema-cor) 40%, transparent), transparent 75%); }
+/* Menu Ajustes: "Tema" como título acima das cores, bolinhas menores e quarta cor (azulada) */
+body.lay2[data-tema="azulado"], .bt-tema[data-tema="azulado"] { --tema-cor: #d3e1ee; }
+.bt-tema-gr { flex-direction: column; align-items: flex-start; gap: var(--spacing-tiny); }
+.bt-tema-rot { font: 600 12px/1.3 var(--font-base); color: var(--typography-secondary); }
+.bt-tema { width: 16px; height: 16px; }
+.bt-tema[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface-default), 0 0 0 3px var(--typography-primary); }
+
+/* ===== Tela inicial: cards de empresas agrupadas por problema, da mais crítica à menos crítica ===== */
+.grupos-prob { margin: var(--spacing-default) 0; }
+.gp-tit { margin: 0 0 var(--spacing-small); font: 600 16px/1.3 var(--font-base); color: var(--typography-black); }
+.gp-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--spacing-small); }
+.gp-card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-tiny); padding: var(--spacing-small) var(--spacing-default); text-align: left; font: inherit; color: var(--typography-black); background: var(--surface-default); border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-large, 16px); cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.gp-card:hover { border-color: var(--border-darker); }
+.gp-card[aria-pressed="true"] { border-color: var(--typography-black); box-shadow: 0 0 0 1px var(--typography-black); }
+.gp-card:focus-visible { outline: 2px solid var(--typography-black); outline-offset: 2px; }
+.gp-n { font: 600 28px/1.2 var(--font-base); }
+.gp-t { font: 600 14px/1.3 var(--font-base); }
+.gp-d { font: 400 12px/1.4 var(--font-base); color: var(--typography-primary); }
+/* Cards de problemas mais compactos: tag à direita do número e barra de criticidade acima */
+.grupos-prob { margin: var(--spacing-small) 0; }
+.gp-tit { margin-bottom: var(--spacing-tiny); font-size: 14px; }
+.gp-barra { display: flex; gap: 2px; height: 20px; margin-bottom: var(--spacing-small); border-radius: var(--radius-max); overflow: hidden; }
+.gp-seg { display: flex; align-items: center; padding: 0 var(--spacing-small); font: 600 12px/20px var(--font-base); white-space: nowrap; overflow: hidden; }
+.gp-crit { background: var(--surface-error); color: var(--typography-black); }
+.gp-aten { background: var(--surface-warning); color: var(--typography-black); }
+.gp-rot { background: var(--surface-success); color: var(--typography-black); }
+.gp-lista { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--spacing-tiny); }
+.gp-card { gap: 2px; padding: var(--spacing-tiny) var(--spacing-small); border-radius: 12px; }
+.gp-topo { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.gp-n { font: 600 20px/1.2 var(--font-base); }
+.gp-t { font: 600 12px/1.3 var(--font-base); }
+.gp-d { display: none; }
+/* Refino: barra fina, título e legenda na mesma linha, cards divididos igualmente pela largura da tela */
+.gp-cab { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-small); margin-bottom: var(--spacing-tiny); }
+.gp-cab .gp-tit { margin: 0; }
+.gp-leg { font: 400 12px/1.3 var(--font-base); color: var(--typography-primary); }
+.gp-barra { height: 6px; margin-bottom: var(--spacing-tiny); }
+.gp-lista { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .gp-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .gp-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Cards de problemas sem tag: a criticidade vai na cor da borda */
+.gp-card[data-g="cancelada"], .gp-card[data-g="certificado"] { border-color: var(--surface-error); }
+.gp-card[data-g="saida"], .gp-card[data-g="entrada"], .gp-card[data-g="prazo"] { border-color: var(--surface-warning); }
+.gp-card[data-g="ok"] { border-color: var(--surface-success); }
+.gp-card { border-width: 2px; }
+.gp-card:hover { filter: brightness(.96); }
+.gp-card[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface-default), 0 0 0 4px var(--typography-black); }
+/* Menos cor: barra em tons de cinza (mais escuro = mais crítico), cards com borda neutra e só os críticos levam um ponto vermelho */
+.gp-crit { background: var(--typography-neutral-dark); }
+.gp-aten { background: var(--typography-neutral); }
+.gp-rot { background: var(--border-dark); }
+.gp-card[data-g], .gp-card { border-width: 1px; border-color: var(--border-dark); }
+.gp-card:hover { filter: none; border-color: var(--border-darker); }
+.gp-card[aria-pressed="true"] { border-color: var(--typography-black); box-shadow: 0 0 0 1px var(--typography-black); }
+.gp-topo::after { content: none; }
+.gp-card[data-g="cancelada"] .gp-n::after, .gp-card[data-g="certificado"] .gp-n::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: var(--spacing-tiny); border-radius: var(--radius-max); background: var(--surface-error); vertical-align: middle; }
+/* Temas em tons mais fechados e sóbrios (oliva, areia, sálvia e ardósia) */
+body.lay2[data-tema="palha"], .bt-tema[data-tema="palha"] { --tema-cor: #9d9b6e; }
+body.lay2[data-tema="creme"], .bt-tema[data-tema="creme"] { --tema-cor: #b89c6e; }
+body.lay2[data-tema="oliva"], .bt-tema[data-tema="oliva"] { --tema-cor: #7f8f72; }
+body.lay2[data-tema="azulado"], .bt-tema[data-tema="azulado"] { --tema-cor: #72879c; }
+body.lay2:not([data-tema]) { --tema-cor: #9d9b6e; }
+/* Temas: cinza, pedra, areia e lilás */
+body.lay2[data-tema="palha"], .bt-tema[data-tema="palha"] { --tema-cor: #d3d3d3; }
+body.lay2[data-tema="creme"], .bt-tema[data-tema="creme"] { --tema-cor: #e8e5df; }
+body.lay2[data-tema="oliva"], .bt-tema[data-tema="oliva"] { --tema-cor: #e6d8c4; }
+body.lay2[data-tema="azulado"], .bt-tema[data-tema="azulado"] { --tema-cor: #dbd1ed; }
+body.lay2:not([data-tema]) { --tema-cor: #d3d3d3; }
+/* Tema 3: tom alaranjado */
+body.lay2[data-tema="oliva"], .bt-tema[data-tema="oliva"] { --tema-cor: #f1c9a0; }
+/* Tema 3: alaranjado pastel */
+body.lay2[data-tema="oliva"], .bt-tema[data-tema="oliva"] { --tema-cor: #f6e3d0; }
+/* Tema 1: tom "tech" (ciano gelo) */
+body.lay2[data-tema="palha"], .bt-tema[data-tema="palha"] { --tema-cor: #c4e2ec; }
+body.lay2:not([data-tema]) { --tema-cor: #c4e2ec; }
+.gp-barra { display: none; }
+body.lay2:not([data-tema]) { --tema-cor: #dbd1ed; }
+
+/* ===== Abas em duas partes: abas + resumo de criticidade (segunda peça de vidro), que muda com a aba selecionada ===== */
+.vis-dir { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--spacing-small); }
+.vis-resumo { display: flex; align-items: center; gap: var(--spacing-tiny); min-width: 410px; height: 36px; padding: var(--spacing-tiny); border-radius: 16px; border: 1px solid rgba(255, 255, 255, .8); background: linear-gradient(135deg, rgba(238, 237, 237, .78), rgba(246, 245, 245, .6) 50%, rgba(238, 237, 237, .74)); -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.05); backdrop-filter: blur(14px) saturate(1.9) brightness(1.05); box-shadow: inset 1px 1px 0 #fff, inset 0 0 0 1px rgba(150, 160, 195, .22), 0 10px 24px -6px rgba(72, 71, 74, .16); }
+.vr-ch { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .55); font: 400 13px/18px var(--font-base); color: var(--typography-black); white-space: nowrap; }
+button.vr-ch { cursor: pointer; }
+button.vr-ch:hover { background: rgba(255, 255, 255, .85); }
+button.vr-ch[aria-pressed="true"] { background: rgba(65, 64, 67, .14); font-weight: 600; }
+button.vr-ch:focus-visible { outline: 2px solid var(--typography-black); outline-offset: 1px; }
+.vr-ch b { font: 600 14px/18px var(--font-base); }
+.vr-ch .pt { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.vr-ch .pt.c { background: var(--surface-error); }
+.vr-ch .pt.a { border: 2px solid var(--typography-neutral-dark); }
+.vr-ch .pt.r { border: 2px solid var(--typography-tertiary); }
+.vr-ch .pt.z { border: 2px solid var(--border-dark); }
+.visao-filtros { align-items: center; }
+
+/* ===== Cards de criticidade ligados às abas (substituem o resumo em pílula e os cards antigos), com efeito vidro ===== */
+.gp-lista { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .gp-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.gp-card { min-height: 64px; justify-content: center; border: 1px solid rgba(255, 255, 255, .8); background: linear-gradient(135deg, rgba(238, 237, 237, .78), rgba(246, 245, 245, .6) 50%, rgba(238, 237, 237, .74)); -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.05); backdrop-filter: blur(14px) saturate(1.9) brightness(1.05); box-shadow: inset 1px 1px 0 #fff, inset 0 0 0 1px rgba(150, 160, 195, .22), 0 10px 24px -6px rgba(72, 71, 74, .16); }
+.gp-card:hover { border-color: rgba(255, 255, 255, .8); background: linear-gradient(135deg, rgba(255, 255, 255, .85), rgba(246, 245, 245, .7)); }
+.gp-card.gp-info { cursor: default; }
+.gp-card.gp-info:hover { background: linear-gradient(135deg, rgba(238, 237, 237, .78), rgba(246, 245, 245, .6) 50%, rgba(238, 237, 237, .74)); }
+.gp-card[aria-pressed="true"] { border-color: rgba(255, 255, 255, .8); box-shadow: inset 0 0 0 2px var(--typography-black), 0 10px 24px -6px rgba(72, 71, 74, .16); }
+.gp-n { font: 600 24px/1.2 var(--font-base); }
+.gp-t { font: 400 13px/1.3 var(--font-base); }
+.gp-card .gp-n::after { content: none; }
+.gp-n[data-c="c"]::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: var(--spacing-tiny); border-radius: var(--radius-max); background: var(--surface-error); vertical-align: middle; }
+.gp-n[data-c="a"]::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: var(--spacing-tiny); border-radius: var(--radius-max); border: 2px solid var(--typography-neutral-dark); vertical-align: middle; }
+.gp-card[data-g="cancelada"] .gp-n::after, .gp-card[data-g="certificado"] .gp-n::after { content: none; }
+
+/* Cards dentro de uma única peça de vidro contínua (mesmo visual do resumo em pílula) */
+.gp-lista { padding: var(--spacing-tiny); gap: var(--spacing-tiny); border-radius: 16px; border: 1px solid rgba(255, 255, 255, .8); background: linear-gradient(135deg, rgba(238, 237, 237, .78), rgba(246, 245, 245, .6) 50%, rgba(238, 237, 237, .74)); -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.05); backdrop-filter: blur(14px) saturate(1.9) brightness(1.05); box-shadow: inset 1px 1px 0 #fff, inset 0 0 0 1px rgba(150, 160, 195, .22), 0 10px 24px -6px rgba(72, 71, 74, .16); }
+.gp-card, .gp-card:hover, .gp-card.gp-info:hover { min-height: 56px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .55); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.gp-card:hover { background: rgba(255, 255, 255, .85); }
+.gp-card.gp-info:hover { background: rgba(255, 255, 255, .55); }
+.gp-card[aria-pressed="true"], .gp-card[aria-pressed="true"]:hover { background: rgba(65, 64, 67, .14); box-shadow: none; }
+.gp-card[aria-pressed="true"] .gp-t { font-weight: 600; }
+
+/* ===== Resumo de criticidade colado ao cabeçalho da tabela: muda com a aba e filtra as linhas abaixo ===== */
+.grupos-prob { display: none; }
+.mt-res { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-tiny); padding: var(--spacing-tiny) var(--spacing-small); background: var(--surface-soft); border-bottom: var(--border-min) solid var(--border-dark); }
+.rs-it { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 var(--spacing-small); border: 0; border-radius: var(--radius-max); background: transparent; font: 400 13px/18px var(--font-base); color: var(--typography-black); white-space: nowrap; }
+button.rs-it { cursor: pointer; }
+button.rs-it:hover { background: var(--surface-default); }
+button.rs-it[aria-pressed="true"] { background: var(--surface-default); box-shadow: inset 0 0 0 1px var(--typography-black); font-weight: 600; }
+button.rs-it:focus-visible { outline: 2px solid var(--typography-black); outline-offset: 1px; }
+.rs-it b { font: 600 14px/18px var(--font-base); }
+.rs-it .pt { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.rs-it .pt.c { background: var(--surface-error); }
+.rs-it .pt.a { border: 2px solid var(--typography-neutral-dark); }
+.rs-it .pt.r { border: 2px solid var(--typography-tertiary); }
+.rs-it .pt.z { border: 2px solid var(--border-dark); }
+body.lay2 .mt-tab .mt-cab { border-top: 0; }
+
+/* Resumo unido ao cabeçalho da tabela, em vidro, e faixa colorida do item filtrado */
+body.lay2 .mt-tab .mt-res { border-bottom: 0; border-radius: 16px 16px 0 0; background: linear-gradient(135deg, rgba(238, 237, 237, .78), rgba(246, 245, 245, .6) 50%, rgba(238, 237, 237, .74)); -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.05); backdrop-filter: blur(14px) saturate(1.9) brightness(1.05); box-shadow: inset 1px 1px 0 #fff, inset 0 0 0 1px rgba(150, 160, 195, .22); }
+body.lay2 .mt-tab .mt-cab { background: linear-gradient(135deg, rgba(238, 237, 237, .78), rgba(246, 245, 245, .6) 50%, rgba(238, 237, 237, .74)); -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.05); backdrop-filter: blur(14px) saturate(1.9) brightness(1.05); box-shadow: inset 1px 0 0 #fff, inset 0 0 0 1px rgba(150, 160, 195, .22); }
+.mt-res .rs-it:hover, button.rs-it:hover { background: rgba(255, 255, 255, .7); }
+.mt-faixa { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-small); padding: var(--spacing-tiny) var(--spacing-small); font: 400 13px/18px var(--font-base); color: var(--typography-black); }
+.mt-faixa[hidden] { display: none; }
+.mt-faixa.f-c { background: var(--surface-error); }
+.mt-faixa.f-a { background: var(--surface-warning); }
+.mt-faixa.f-r { background: var(--surface-success); }
+.mt-faixa.f-z { background: var(--border-dark); }
+.mt-faixa b { font-weight: 600; }
+.fx-limpa { border: 0; background: transparent; padding: 0; font: 600 13px/18px var(--font-base); color: var(--typography-black); text-decoration: underline; cursor: pointer; }
+.fx-limpa:focus-visible { outline: 2px solid var(--typography-black); outline-offset: 2px; }
+
+/* Cabeçalho volta à cor original; só o resumo mantém o vidro das tabs */
+body.lay2 .mt-tab .mt-cab { background: var(--surface-soft); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+
+/* Faixa de criticidade vira só uma linha colorida */
+.mt-faixa { height: 3px; padding: 0; }
+
+/* Sem o que especializar na aba, o resumo não aparece */
+.mt-res:empty { display: none; }
+
+/* Itens do resumo distribuídos em toda a largura, sem pontos */
+.mt-res { flex-wrap: nowrap; }
+.rs-it { flex: 1 1 0; justify-content: center; min-width: 0; white-space: normal; text-align: center; }
+
+/* Item selecionado do resumo com a mesma marcação da aba selecionada */
+.rs-it { border-radius: var(--radius-small); }
+button.rs-it[aria-pressed="true"], button.rs-it[aria-pressed="true"]:hover { background: color-mix(in srgb, var(--surface-blank) 65%, var(--border-dark)); box-shadow: none; font-weight: 400; }
+button.rs-it[aria-pressed="true"] b { font-weight: 600; }
+
+/* Opção de limpar a seleção do resumo */
+.rs-limpa { flex: none; display: inline-flex; align-items: center; height: 28px; padding: 0 var(--spacing-small); border: 0; border-radius: var(--radius-small); background: transparent; font: 600 13px/18px var(--font-base); color: var(--typography-black); text-decoration: underline; cursor: pointer; white-space: nowrap; }
+.rs-limpa:hover { background: rgba(255, 255, 255, .7); }
+.rs-limpa:focus-visible { outline: 2px solid var(--typography-black); outline-offset: 1px; }
+.mt-res .rs-it { flex: 1 1 0; }
+
+/* Opção de limpar a seleção do resumo */
+.rs-limpa { flex: none; display: inline-flex; align-items: center; height: 28px; padding: 0 var(--spacing-small); border: 0; border-radius: var(--radius-small); background: transparent; font: 600 13px/18px var(--font-base); color: var(--typography-black); text-decoration: underline; cursor: pointer; white-space: nowrap; }
+.rs-limpa:hover { background: rgba(255, 255, 255, .7); }
+.rs-limpa:focus-visible { outline: 2px solid var(--typography-black); outline-offset: 1px; }
+
+/* Limpar: botão sempre visível, desabilitado sem seleção */
+.rs-limpa { text-decoration: none; border: var(--border-min) solid var(--typography-black); border-radius: var(--radius-max); background: var(--surface-default); }
+.rs-limpa:hover:not(:disabled) { background: var(--surface-default-hover); }
+.rs-limpa:disabled { cursor: not-allowed; color: var(--typography-tertiary); border-color: var(--border-dark); background: transparent; opacity: .7; }
+
+/* Itens do resumo: largura pelo conteúdo e o espaço que sobra dividido entre eles (a margem entre os itens não muda) */
+.mt-res .rs-it { flex: 1 1 auto; white-space: nowrap; }
+
+/* ===== Avisos: o banner do topo sai; entram o botão de avisos na barra inferior e o aviso flutuante ===== */
+body.lay2 .msg-topo { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+body.lay2 .barra-topo .bt-sino-wrap { position: relative; display: flex; }
+body.lay2 .barra-topo .bt-sino { position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--radius-small); background: transparent; color: var(--typography-secondary); cursor: pointer; }
+body.lay2 .barra-topo .bt-sino:hover, body.lay2 .barra-topo .bt-sino[aria-expanded="true"] { background: var(--surface-default-hover); color: var(--typography-primary); }
+body.lay2 .barra-topo .bt-sino:focus-visible { outline: 2px solid var(--typography-black); outline-offset: 1px; }
+.icone-sino { width: 20px; height: 20px; background: currentColor; -webkit-mask: url(sino.svg) center / contain no-repeat; mask: url(sino.svg) center / contain no-repeat; }
+.bt-sino-n { position: absolute; top: -2px; right: -2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--radius-max); background: var(--surface-error); color: var(--typography-white); font: 600 11px/18px var(--font-base); text-align: center; }
+.bt-sino-n[hidden] { display: none; }
+/* vidro das tabs */
+.bt-avisos, .aviso-flut { background: linear-gradient(135deg, rgba(255, 255, 255, .88), rgba(246, 245, 245, .74)); -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8); border: 1px solid rgba(255, 255, 255, .9); box-shadow: inset 1px 1px 0 #fff, inset 0 0 0 1px rgba(150, 160, 195, .22), 0 16px 32px -10px rgba(72, 71, 74, .28); }
+body.lay2 .barra-topo .bt-avisos { position: absolute; right: 0; bottom: calc(100% + var(--spacing-small)); z-index: 60; width: 400px; padding: var(--spacing-tiny); border-radius: 16px; display: flex; flex-direction: column; }
+body.lay2 .barra-topo .bt-avisos[hidden] { display: none; }
+.av-cab { display: flex; align-items: center; gap: var(--spacing-tiny); padding: var(--spacing-small) var(--spacing-small) var(--spacing-tiny); }
+.av-tit { font: 600 15px/1.3 var(--font-base); color: var(--typography-black); }
+.av-qt { min-width: 20px; padding: 0 6px; border-radius: var(--radius-max); background: var(--surface-error); color: var(--typography-white); font: 600 11px/20px var(--font-base); text-align: center; }
+.av-it { display: flex; align-items: flex-start; gap: var(--spacing-small); padding: var(--spacing-small); border-radius: 12px; }
+.av-it + .av-it { border-top: var(--border-min) solid rgba(65, 64, 67, .1); border-radius: 0; }
+.av-ic { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: var(--radius-max); background: var(--typography-secondary); color: var(--typography-white); font: 700 13px/1 var(--font-base); }
+.av-ic::before { content: "!"; }
+[data-s="error"] > .av-ic { background: var(--surface-error); }
+[data-s="alert"] > .av-ic { background: var(--surface-warning-contrast); color: var(--typography-primary); }
+[data-s="info"] > .av-ic::before { content: "i"; }
+.av-tx { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.av-t { font: 600 14px/18px var(--font-base); color: var(--typography-black); }
+.av-d { font: 400 13px/18px var(--font-base); color: var(--typography-primary); }
+.av-acao { align-self: center; flex: none; font: 600 13px/18px var(--font-base); color: var(--typography-black); text-decoration: underline; white-space: nowrap; }
+.av-acao.av-btn { text-decoration: none; height: 30px; padding: 0 14px; border-radius: var(--radius-max); background: var(--typography-black); color: var(--typography-white); line-height: 30px; }
+/* aviso flutuante: desce de cima para baixo depois que o Assistente fecha, fica alguns segundos e sai */
+body.lay2 .barra-topo .aviso-flut { position: absolute; left: 50%; bottom: calc(100% + var(--spacing-default)); z-index: 55; display: flex; align-items: center; gap: var(--spacing-small); width: min(960px, calc(100% - 64px)); padding: var(--spacing-tiny) var(--spacing-tiny) var(--spacing-tiny) var(--spacing-small); border-radius: var(--radius-max); opacity: 0; transform: translate(-50%, -28px); transition: opacity .3s ease, transform .35s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
+body.lay2 .barra-topo .aviso-flut[hidden] { display: none; }
+body.lay2 .barra-topo .aviso-flut.is-visivel { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.aviso-flut .av-tx { flex-direction: row; align-items: baseline; gap: var(--spacing-small); overflow: hidden; }
+.aviso-flut .av-t, .aviso-flut .av-d { white-space: nowrap; }
+.aviso-flut .av-d { overflow: hidden; text-overflow: ellipsis; }
+.fl-pag { display: flex; align-items: center; gap: 2px; padding-left: var(--spacing-small); border-left: var(--border-min) solid rgba(65, 64, 67, .18); font: 400 12px/18px var(--font-base); color: var(--typography-primary); white-space: nowrap; }
+.fl-pag button, .fl-x { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-max); background: transparent; color: inherit; cursor: pointer; }
+.fl-x { background: rgba(65, 64, 67, .08); color: var(--typography-primary); flex: none; }
+.fl-pag button:hover, .fl-x:hover { background: rgba(65, 64, 67, .16); }
+.fl-pag button:focus-visible, .fl-x:focus-visible { outline: 2px solid var(--typography-black); outline-offset: 1px; }
+.fl-pag .icone { width: 16px; height: 16px; }
+.fl-x .icone-fechar { width: 14px; height: 14px; }
+@media (prefers-reduced-motion: reduce) { body.lay2 .barra-topo .aviso-flut { transition: opacity .2s; transform: translate(-50%, 0); } }
+.fl-x { font: 400 18px/1 var(--font-base); }
+body.lay2 .barra-topo .bt-avisos { background: linear-gradient(135deg, rgba(255, 255, 255, .97), rgba(248, 247, 247, .95)); }
+
+/* Linha de criticidade: sempre presente (cinza sem seleção) e mais fina */
+.mt-faixa { height: 2px; }
+.mt-faixa.f-0 { background: var(--border-dark); }
+
+/* ===== Popovers: todos com o mesmo visual (vidro, raio 16, mesma sombra e mesmo hover dos itens) ===== */
+body.lay2 .barra-topo .bt-menu, body.lay2 .barra-topo .bt-avisos, body.lay2 .asst-menu-anx, body.lay2 .menu-ord {
+  padding: var(--spacing-tiny); border-radius: 16px; border: 1px solid rgba(255, 255, 255, .9);
+  background: linear-gradient(135deg, rgba(255, 255, 255, .97), rgba(248, 247, 247, .95));
+  -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8);
+  box-shadow: inset 1px 1px 0 #fff, inset 0 0 0 1px rgba(150, 160, 195, .22), 0 16px 32px -10px rgba(72, 71, 74, .28);
+}
+body.lay2 .barra-topo .bt-menu a, body.lay2 .asst-menu-anx button, body.lay2 .menu-ord button { border-radius: var(--radius-small); }
+body.lay2 .barra-topo .bt-menu a:hover, body.lay2 .barra-topo .bt-menu a:focus-visible, body.lay2 .asst-menu-anx button:hover, body.lay2 .asst-menu-anx button:focus-visible, body.lay2 .menu-ord button:hover, body.lay2 .menu-ord button:focus-visible { background: rgba(65, 64, 67, .08); outline: none; }
+
+/* ===== Avisos da etapa em acordeão: uma lista limpa, um item aberto por vez ===== */
+body.lay2 .passo-card .ach-cont { font: 400 14px/1.3 var(--font-base); color: var(--typography-primary); }
+body.lay2 .passo-card .linha-titulo-passo { margin-bottom: var(--spacing-small); }
+body.lay2 .passo-card .achado { display: block; padding: 0; gap: 0; background: var(--surface-default); box-shadow: none; border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-default); overflow: hidden; }
+body.lay2 .passo-card .achado + .achado { margin-top: var(--spacing-tiny); }
+body.lay2 .passo-card .achado.is-feito { background: var(--surface-default); border-color: var(--border-dark); }
+body.lay2 .passo-card .ach-cab { display: flex; align-items: center; gap: var(--spacing-small); width: 100%; min-height: 56px; padding: var(--spacing-tiny) var(--spacing-default); border: 0; background: transparent; text-align: left; cursor: pointer; font: inherit; color: var(--typography-black); }
+body.lay2 .passo-card .ach-cab:hover { background: var(--surface-default-hover); }
+body.lay2 .passo-card .ach-cab:focus-visible { outline: 2px solid var(--typography-black); outline-offset: -2px; }
+body.lay2 .passo-card .achado .nome { flex: 1; min-width: 0; font: 600 16px/1.3 var(--font-base); }
+body.lay2 .passo-card .ach-ic { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: var(--radius-max); background: var(--surface-warning-contrast); color: var(--typography-primary); font: 700 13px/1 var(--font-base); }
+body.lay2 .passo-card .ach-ic::before { content: "!"; }
+body.lay2 .passo-card .achado.is-feito .ach-ic { background: var(--surface-success-contrast); }
+body.lay2 .passo-card .achado.is-feito .ach-ic::before { content: "✓"; }
+body.lay2 .passo-card .achado.is-feito .nome { color: var(--typography-primary); font-weight: 400; }
+body.lay2 .passo-card .achado .registro { display: none; font: 400 14px/1.3 var(--font-base); color: var(--typography-success-dark); background: none; padding: 0; height: auto; }
+body.lay2 .passo-card .achado.is-feito .registro { display: inline; }
+body.lay2 .passo-card .ach-seta { flex: none; width: 10px; height: 10px; border-right: 2px solid var(--typography-secondary); border-bottom: 2px solid var(--typography-secondary); transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s; }
+body.lay2 .passo-card .achado.is-aberto .ach-seta { transform: rotate(225deg) translate(-2px, -2px); }
+body.lay2 .passo-card .ach-corpo { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .25s ease, visibility .25s; }
+body.lay2 .passo-card .achado.is-aberto .ach-corpo { grid-template-rows: 1fr; visibility: visible; }
+body.lay2 .passo-card .ach-int { overflow: hidden; display: flex; flex-direction: column; gap: var(--spacing-small); padding: 0 var(--spacing-default) 0 calc(var(--spacing-default) + 22px + var(--spacing-small)); }
+body.lay2 .passo-card .achado.is-aberto .ach-int { padding-bottom: var(--spacing-default); }
+body.lay2 .passo-card .achado.is-feito .acoes { display: none; }
+@media (prefers-reduced-motion: reduce) { body.lay2 .passo-card .ach-corpo, body.lay2 .passo-card .ach-seta { transition: none; } }
+
+/* ===== Demais telas: mesmo espaçamento do topo e mesmo degradê de canto da tela inicial ===== */
+body.lay2 [data-screen]:not([data-screen="01-inicio"]) { isolation: isolate; }
+body.lay2 [data-screen]:not([data-screen="01-inicio"])::before {
+  content: ""; display: block; position: sticky; top: 0; left: auto; right: auto; width: 100%; z-index: -1; pointer-events: none;
+  height: 75vh; margin-bottom: -75vh; background-repeat: no-repeat; background-size: 160% 100%;
+  background-image: radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--tema-cor) 85%, transparent), transparent 75%), radial-gradient(45% 80% at 0% 0%, color-mix(in srgb, var(--tema-cor) 40%, transparent), transparent 75%);
+  -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent); mask-image: linear-gradient(180deg, #000 78%, transparent);
+  animation: fundo-topo2 22s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) { body.lay2 [data-screen]:not([data-screen="01-inicio"])::before { animation: none; } }
+body.lay2 [data-screen]:not([data-screen="01-inicio"]) > .pagina { padding-top: calc(var(--spacing-default) + var(--spacing-small)); }
+/* mesmo tamanho e sem animação, como na tela inicial */
+body.lay2 [data-screen]:not([data-screen="01-inicio"])::before { background-size: 100% 100%; animation: none; }
+
+/* "Limpar": mesmo botão do "Editar" do Escritório */
+body.lay2 .rs-limpa.btn-editar:not(#_) { text-decoration: none; background: rgba(255, 255, 255, .8); color: var(--typography-primary); font: 600 12px/1 var(--font-base); border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-max); height: 28px; padding: 2px var(--spacing-small) 0; outline-offset: 2px; }
+body.lay2 .rs-limpa.btn-editar:not(#_):hover:not(:disabled) { background: var(--surface-default-hover); }
+body.lay2 .rs-limpa.btn-editar:not(#_):disabled { cursor: not-allowed; opacity: .5; background: rgba(255, 255, 255, .8); color: var(--typography-primary); border-color: var(--border-dark); }
+
+/* Telas sem menu lateral: breadcrumb e título alinhados ao das telas com menu (32px) */
+body.lay2 [data-screen]:not([data-screen="01-inicio"]):not(.com-menu) .linha-etapas { padding-left: 8px; }
+
+/* Menus contextuais laterais: mesmo visual das tabs principais (item 15px, marcação do selecionado igual ao indicador das tabs) */
+body.lay2 .menu-flut :is(.mf-it, .mf-emp, .mf-et, .mf-ps, .mf-pa, .mf-et-tog):not(#_) { border-radius: var(--radius-small); font-size: 15px; line-height: 1.3; color: var(--typography-primary); transition: background-color .2s ease; }
+body.lay2 .menu-flut :is(.mf-it, .mf-emp, .mf-et, .mf-ps, .mf-pa, .mf-et-tog):not(#_):hover { background: rgba(65, 64, 67, .06); }
+body.lay2 .menu-flut :is(.mf-it.on, .mf-et.atual, .mf-ps.atual, .mf-pa.atual):not(#_) { background: color-mix(in srgb, var(--surface-blank) 65%, var(--border-dark)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .75), inset 0 1px 0 rgba(255, 255, 255, .95); font-weight: 600; }
+body.lay2 .menu-flut :is(.mf-it.on, .mf-et.atual, .mf-ps.atual, .mf-pa.atual) .mf-t:not(#_) { font-weight: 600; }
+/* hover dos menus contextuais: igual ao das tabs principais (fundo branco 70% e filete) */
+body.lay2 .menu-flut :is(.mf-it, .mf-emp, .mf-et, .mf-ps, .mf-pa, .mf-et-tog):not(.on):not(.atual):not(#_):hover { background: rgba(255, 255, 255, .7); box-shadow: inset 0 0 0 1px rgba(72, 71, 74, .12); }
+
+/* Etapas fixas na rolagem (visual original, só fixa abaixo da barra do protótipo) */
+body.lay2 .pagina > .faixa-etapas:not(#_):not(#__) { position: sticky; top: calc(56px + var(--spacing-small) + var(--msg-h, 0px)); z-index: 45; }
+body.lay2 .le-emp .le-tag-emp { margin-left: var(--spacing-small); vertical-align: middle; }
+
+/* Cards de conteúdo com borda (igual aos cards de números das listas) */
+body.lay2 .pagina .card-pagina:not(#_), body.lay2 .assistente-cfg .card-pagina:not(#_) { background: var(--surface-default); border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-default); padding: var(--spacing-medium); box-shadow: none; }
+
+/* Certificado, Certidões e Arquivo ficam fora das etapas: sem trilha nem setas de etapa; a volta é pelo breadcrumb */
+body.lay2 [data-screen][data-extra] :is(.faixa-etapas, .nav-etapas, .linha-etapas .le-trilha):not(#_) { display: none; }
+
+/* Avanço de etapa: a concluída se preenche, a linha corre até a próxima e a nova etapa pulsa */
+@keyframes etapa-conclui { 0% { transform: scale(.7); box-shadow: 0 0 0 0 rgba(26, 172, 104, .55); } 45% { transform: scale(1.4); } 100% { transform: scale(1); box-shadow: 0 0 0 10px rgba(26, 172, 104, 0); } }
+@keyframes etapa-linha { from { background-size: 0 100%, auto; } to { background-size: 100% 100%, auto; } }
+@keyframes etapa-chega { 0% { transform: scale(.8); box-shadow: 0 0 0 0 rgba(242, 107, 55, .55); } 50% { transform: scale(1.35); } 100% { transform: scale(1); box-shadow: 0 0 0 3px rgba(242, 107, 55, .16); } }
+body.lay2 .faixa-etapas .le-it.conclui .le-pt { animation: etapa-conclui .6s cubic-bezier(.2, .8, .3, 1) both; }
+body.lay2 .faixa-etapas .le-it.chega:not(#_)::before { background: linear-gradient(var(--surface-success-darker), var(--surface-success-darker)) no-repeat left center, var(--border-dark); background-size: 100% 100%, auto; animation: etapa-linha .5s ease-out .2s both; }
+body.lay2 .faixa-etapas .le-it.chega .le-pt { animation: etapa-chega .6s cubic-bezier(.2, .8, .3, 1) .65s both; }
+@media (prefers-reduced-motion: reduce) { body.lay2 .faixa-etapas .le-it:is(.conclui, .chega) :is(.le-pt), body.lay2 .faixa-etapas .le-it.chega::before { animation: none; } }
+
+/* Resumo em colunas: número grande na cor da criticidade, rótulo pequeno, divisores e sublinhado no selecionado */
+.mt-res { padding: 0; align-items: stretch; gap: 0; }
+.mt-res .rs-it { flex: 1 1 0; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; height: auto; min-height: 64px; padding: var(--spacing-small) var(--spacing-medium); border-radius: 0; text-align: left; position: relative; border-right: var(--border-min) solid color-mix(in srgb, var(--border-dark) 55%, transparent); --tom: var(--border-dark); }
+.mt-res .rs-it.tom-c { --tom: var(--surface-error); --tom-t: var(--typography-error-dark); }
+.mt-res .rs-it.tom-a { --tom: var(--surface-warning); --tom-t: var(--typography-warning-dark); }
+.mt-res .rs-it.tom-r { --tom: var(--surface-success); --tom-t: var(--typography-success-dark); }
+.mt-res .rs-it.tom-z { --tom: var(--border-dark); --tom-t: var(--typography-secondary); }
+.mt-res .rs-it b { font: 300 28px/1 var(--font-base); color: var(--tom-t, var(--typography-primary)); }
+.mt-res .rs-it .rs-t { font: 400 13px/1.3 var(--font-base); color: var(--typography-secondary); white-space: nowrap; }
+.mt-res button.rs-it[aria-pressed="true"], .mt-res button.rs-it[aria-pressed="true"]:hover { background: rgba(255, 255, 255, .85); font-weight: 400; }
+.mt-res button.rs-it[aria-pressed="true"] b { font-weight: 300; }
+.mt-res button.rs-it[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--tom); }
+.mt-res .rs-limpa { align-self: center; margin: 0 var(--spacing-default); }
+body.lay2 .mt-res .rs-limpa.btn-editar:not(#_) { margin: 0 var(--spacing-default); }
+/* a tela inicial não usa o cartão com borda: o conteúdo corre direto sobre o fundo */
+body.lay2 [data-screen="01-inicio"] .pagina .card-pagina:not(#_):not(#__) { background: transparent; border: 0; border-radius: 0; padding: 0; }
+
+/* Resumo como na proposta B: cartão solto, sem colar no cabeçalho da tabela */
+body.lay2 .mt-tab .mt-res:not(#_) { border-radius: 16px; background: rgba(255, 255, 255, .7); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9), 0 0 0 1px rgba(72, 71, 74, .1); overflow: hidden; margin-bottom: var(--spacing-default); border: 0; }
+body.lay2 .mt-tab .mt-faixa:not(#_) { display: none; }
+.mt-res .rs-it { background: transparent; }
+.mt-res button.rs-it:hover:not([aria-pressed="true"]) { background: rgba(255, 255, 255, .6); }
+
+/* ===== Tabs principais em vidro escuro (proposta A3: selecionado em vidro claro, contagens só em texto) ===== */
+body.lay2 #visao-abas.tabs:not(#_):not(#__) { border: 0; border-radius: var(--radius-default); background: linear-gradient(135deg, rgba(40, 39, 46, .68), rgba(24, 23, 30, .58) 50%, rgba(40, 39, 46, .66)); -webkit-backdrop-filter: blur(18px) saturate(1.9) brightness(.9); backdrop-filter: blur(18px) saturate(1.9) brightness(.9); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .35), inset -1px -1px 0 rgba(255, 255, 255, .12), inset 0 0 22px rgba(255, 255, 255, .07), 0 12px 28px -8px rgba(30, 28, 40, .45); }
+body.lay2 #visao-abas.tabs:not(#_):not(#__)::after { border-radius: var(--radius-small); background: linear-gradient(180deg, rgba(255, 255, 255, .96), rgba(255, 255, 255, .84)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9), inset 0 1px 0 #fff, 0 2px 10px rgba(0, 0, 0, .2); }
+body.lay2 #visao-abas .tab:not(#_):not(#__) > span { color: color-mix(in srgb, var(--typography-white) 92%, transparent); background: transparent; box-shadow: none; }
+body.lay2 #visao-abas .tab:not(#_):not(#__):hover:not([aria-selected="true"]) > span { background: rgba(255, 255, 255, .12); box-shadow: none; color: var(--typography-white); }
+body.lay2 #visao-abas .tab[aria-selected="true"]:not(#_):not(#__) > span { color: var(--typography-primary); font-weight: 600; background: transparent; }
+body.lay2 #visao-abas .tab .tab-n:not(#_):not(#__) { background: transparent; box-shadow: none; padding: 0; min-width: 0; font-weight: 700; color: var(--typography-white); }
+body.lay2 #visao-abas .tab[aria-selected="true"] .tab-n:not(#_):not(#__) { color: var(--typography-primary); }
+
+/* Aviso flutuante com borda visível */
+body.lay2 .barra-topo .aviso-flut:not(#_) { border: var(--border-min) solid var(--border-dark); }
+
+/* Resumo: bordas e divisores mais escuros */
+body.lay2 .mt-tab .mt-res:not(#_):not(#__) { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9), 0 0 0 1px rgba(72, 71, 74, .28); }
+.mt-res .rs-it:not(#_) { border-right-color: color-mix(in srgb, var(--border-dark) 90%, transparent); }
+
+/* Degradê do canto nas telas internas: preso à janela, para não descer até o rodapé quando a tela chega ao fim da rolagem */
+body.lay2 [data-screen]:not([data-screen="01-inicio"])::before { position: fixed; top: 0; left: 0; right: 0; width: auto; margin-bottom: 0; }
+body.lay2 .menu-flut .mf-volta:not(#_) { display: flex; align-items: center; gap: var(--spacing-tiny); }
+body.lay2 .menu-flut .mf-volta .icone:not(#_) { flex: none; }
+
+/* Blocos de dados dentro dos cards (Escritório, informações da empresa...): só o espaço do card, separados por linha fina */
+body.lay2 .card-pagina:not(#_) .esc-bloco { padding: 0; gap: var(--spacing-small); }
+body.lay2 .card-pagina:not(#_) .esc-bloco + .esc-bloco { margin-top: var(--spacing-default); padding-top: var(--spacing-default); border-top: var(--border-min) solid var(--border-dark); }
+
+/* Botões das telas internas: no máximo 32px de altura (tamanho S do kit); a tela inicial mantém os tamanhos atuais */
+body.lay2 [data-screen]:not([data-screen="01-inicio"]) :is(.pagina, .menu-trilho, .emp-extra) :is(.button-primary, .button-secondary, .button-pill-secondary, .button-tertiary):not(#_):not(#__) { max-height: 32px; min-height: 0; font-size: 14px; line-height: 20px; padding-top: 0; padding-bottom: 0; }
+body.lay2 [data-screen]:not([data-screen="01-inicio"]) :is(.pagina, .menu-trilho, .emp-extra) :is(.button-pill-secondary, .button-primary, .button-secondary).icon-only:not(#_):not(#__) { width: 32px; min-width: 32px; max-width: 32px; padding: 0; }
+body.lay2 [data-screen]:not([data-screen="01-inicio"]) :is(.pagina, .menu-trilho, .emp-extra) .toggle-button:not(#_):not(#__) { height: 32px; min-height: 0; font-size: 14px; }
+
+
+/* Botões com a largura do conteúdo: sem esticar e com recuo lateral curto (telas internas) */
+body.lay2 [data-screen]:not([data-screen="01-inicio"]) :is(.pagina, .menu-trilho, .emp-extra) :is(.button-primary, .button-secondary):not(.icon-only):not(#_):not(#__) { width: auto; flex: none; padding-left: var(--spacing-small); padding-right: var(--spacing-small); }
+body.lay2 [data-screen]:not([data-screen="01-inicio"]) .rodape-passo > :is(.button-primary, .button-secondary):not(#_):not(#__) { align-self: center; }
+
+/* Menu lateral: seta pequena à direita de cada link; Ações é um menu à parte, acima, com o mesmo visual */
+body.lay2 .menu-flut .mf-it:not(.mf-volta):not(#_):not(#__) { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-tiny); }
+body.lay2 .menu-flut .mf-seta:not(#_):not(#__) { flex: none; width: 12px; height: 12px; opacity: .55; }
+body.lay2 .menu-col > .menu-acoes:not(#_) { margin-bottom: var(--spacing-small); }
+
+/* Navegação entre etapas (Etapa N de 10, com setas) oculta por enquanto */
+body.lay2 .barra-topo .nav-etapas:not(#_):not(#__) { display: none; }
+
+/* Achados: sem o ícone de alerta; a severidade vai numa tag à direita do texto (some quando o item é resolvido) */
+body.lay2 .passo-card .ach-ic:not(#_) { display: none; }
+body.lay2 .passo-card .achado .ach-sev:not(#_) { flex: none; }
+body.lay2 .passo-card .achado.is-feito .ach-sev:not(#_) { display: none; }

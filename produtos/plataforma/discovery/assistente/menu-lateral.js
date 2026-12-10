@@ -72,9 +72,11 @@
   }
   function secoes(tela) {
     var out = [], vistos = {};
+    var pc = tela.querySelectorAll('.painel-ctx'); // menu contextual: um item por painel
+    if (pc.length) { pc.forEach(function (p) { out.push({ el: p, t: p.getAttribute('data-titulo') }); }); return out; }
     tela.querySelectorAll('.pagina h2').forEach(function (h) {
       var t = h.textContent.trim();
-      if (!t || vistos[t] || h.offsetParent === null || /^próximos vencimentos$/i.test(t)) return;
+      if (!t || vistos[t] || (h.offsetParent === null && !h.closest('.painel-ctx')) || /^próximos vencimentos$/i.test(t)) return;
       vistos[t] = 1;
       out.push({ el: h, t: h.closest('.proxima') ? 'Sua próxima tarefa' : t });
     });
@@ -92,14 +94,14 @@
     return el.matches('.title-bar-hub .opcoes > a') || el.getClientRects().length > 0;
   }
   /* Empresas com ação pendente por passo (dados fictícios do protótipo) */
-  var PENDENTES = { 'Certificado digital': 4, 'Notas de entrada': 12, 'Notas de saída': 9, 'Serviço e retenções': 3, 'ICMS': 7, 'DIFAL, ST e Protege': 5, 'PIS e Cofins': 6, 'EFD-Reinf': 2, 'DCTFWeb e MIT': 8, 'CBS e IBS': 0, 'Parcelamento': 1, 'Certidões e caixa postal': 3, 'Guia e envio ao cliente': 11, 'Armazenamento': 0 };
+  var PENDENTES = { 'Notas de entrada': 12, 'Notas de saída': 9, 'Serviço e retenções': 3, 'ICMS': 7, 'DIFAL, ST e Protege': 5, 'EFD-Reinf': 2, 'DCTFWeb e MIT': 8, 'CBS e IBS': 0, 'Parcelamento': 1, 'Guia e envio ao cliente': 11 };
   /* Outras empresas com pendência por etapa (dados fictícios do protótipo) */
   var EMPR = {
     'Certificado digital': [['Transportadora Rota Sul', 'vence em 9 dias'], ['Clínica Vida Plena', 'vence em 14 dias'], ['Escola Aprender Mais', 'vence em 15 dias'], ['Mercado Boa Vista Ltda', 'senha recusada']],
     'Notas de entrada': [['Supermercado Dois Irmãos', '3 pendências'], ['Padaria Pão Quente', '1 aviso'], ['Farmácia Central Saúde', '2 avisos']],
     'Notas de saída': [['Mercado Boa Vista Ltda', '3 avisos'], ['Auto Peças Santos', '1 nota cancelada'], ['Farmácia Central Saúde', '2 avisos']]
   };
-  /* Etapa atual da tela: telas de etapa trazem data-etapa; o passo a passo lê "Passo N de 14"; o início mostra a etapa da próxima tarefa */
+  /* Etapa atual da tela: telas de etapa trazem data-etapa; o passo a passo lê "Passo N de 10"; o início mostra a etapa da próxima tarefa */
   function etapaDaTela(tela) {
     var e = tela.getAttribute('data-etapa'); if (e) return e;
     var ids = Object.keys(PENDENTES), sid = tela.getAttribute('data-screen');
@@ -157,6 +159,7 @@
   function constroi(tela) {
     var pl = planas(tela), fs = fases(tela);
     if (document.body.classList.contains('lay2')) { pl = []; fs = []; } // etapas viram a linha do tempo no topo
+    var acMenu = '';
     var h = '<aside class="menu-flut' + (pl.length > 8 ? ' denso' : '') + '" aria-label="Menu da tela">';
     if (pl.length) {
       h += '<div class="mf-tit">Etapas</div>';
@@ -183,16 +186,32 @@
       var sc = secoes(tela).filter(function (x) { return !(pe.length && /^passos da esteira$/i.test(x.t)); });
       var LAY2 = document.body.classList.contains('lay2'), temLinhas = passosEsteira(tela).length > 0;
       // Estrutura nova: as etapas viram a linha do tempo no topo; aqui entram as outras empresas com pendência na etapa atual
-      if (LAY2 && !temLinhas) {
+      var ehAjusteEmp = tela.getAttribute('data-screen') === '04-empresa-ajuste';
+      if (LAY2 && (!temLinhas || ehAjusteEmp)) {
         var et = etapaDaTela(tela), lista = et ? (EMPR[et] || []) : [];
         if (tela.getAttribute('data-screen') === '02-empresa') lista = lista.filter(function (x) { return !/boa vista/i.test(x[0]); });
-        if (et && tela.getAttribute('data-screen') !== '01-inicio') {
-          h += '<div class="mf-tit">' + (tela.getAttribute('data-screen') === '02-empresa' ? 'Outras empresas em ' : 'Empresas em ') + esc(et) + '</div>';
+        if (tela.getAttribute('data-screen') === '02-empresa' || ehAjusteEmp) {
+          // Página da empresa: ações da própria empresa, no lugar da lista de outras empresas
+          // Fora das etapas (ajustes, certificado, certidões, arquivo): primeiro item volta para as etapas da empresa
+          if (ehAjusteEmp) h += '<a class="mf-it mf-volta" href="#02-empresa" data-goto="02-empresa"><span class="icone icone-caret-left" aria-hidden="true"></span><span class="mf-t">Voltar para etapas</span></a><hr class="mf-sep">';
+          else if (tela.getAttribute('data-extra')) h += '<a class="mf-it mf-volta" href="#" data-emp-acao="etapas"><span class="icone icone-caret-left" aria-hidden="true"></span><span class="mf-t">Voltar para etapas</span></a><hr class="mf-sep">';
+          var IT = function (rot, acao) { return ehAjusteEmp ? '<a class="mf-it" href="#02-empresa" data-goto="02-empresa" data-emp-acao="' + acao + '"><span class="mf-t">' + rot + '</span></a>' : '<a class="mf-it' + (tela.getAttribute('data-extra') === acao ? ' on' : '') + '" href="#" data-emp-acao="' + acao + '"><span class="mf-t">' + rot + '</span></a>'; };
+          // Ações: menu à parte, acima, só nas telas de etapa (fora delas não se aplicam)
+          if (!ehAjusteEmp && !tela.getAttribute('data-extra')) acMenu = '<aside class="menu-flut menu-acoes" aria-label="Ações"><div class="mf-tit">Ações</div>' + IT('Enviar arquivos', 'enviar') + IT('Ignorar pendências e avançar', 'ignorar') + '</aside>';
+          h += '<div class="mf-tit">Esta empresa</div>';
+          h += IT('Ver informações', 'info');
+          h += '<a class="mf-it' + (ehAjusteEmp ? ' on' : '') + '" href="#04-empresa-ajuste" data-goto="04-empresa-ajuste"' + (ehAjusteEmp ? ' aria-current="page"' : '') + '><span class="mf-t">Personalizar roteiro</span></a>';
+          h += '<hr class="mf-sep"><div class="mf-tit">Documentos</div>';
+          h += IT('Certificado digital', 'certificado');
+          h += IT('Certidões e caixa postal', 'certidoes');
+          h += IT('Arquivo', 'arquivo');
+        } else if (et && tela.getAttribute('data-screen') !== '01-inicio') {
+          h += '<div class="mf-tit">Empresas em ' + esc(et) + '</div>';
           if (!lista.length) h += '<p class="mf-vazio">Nenhuma outra empresa com pendência.</p>';
           lista.forEach(function (x) { h += '<a class="mf-emp" href="#02-empresa" data-goto="02-empresa"><span class="mf-t">' + esc(x[0]) + '<small>' + esc(x[1]) + '</small></span><span class="icone icone-caret-right mf-seta-d"></span></a>'; });
           if (sc.length) h += '<hr class="mf-sep">';
         }
-        pe = []; sc = [];
+        pe = []; if (!tela.querySelector('.painel-ctx')) sc = [];
       }
       if (pe.length && !LAY2) { // nas telas enxutas as etapas ficam só na navegação do topo
         // "Etapas": recolhido por padrão; ao expandir, os passos na ordem e no agrupamento da tela de ajustes, cada um com as empresas pendentes de ação
@@ -225,7 +244,8 @@
       ac.forEach(function (a) { h += '<a class="mf-it' + (a.alerta ? ' mf-alerta' : '') + '" href="#" data-aciona="' + id(a.el) + '">' + '<span class="mf-t">' + esc(a.t) + '</span>' + (a.alerta ? ' <span class="tags type-error mf-tag">Urgente</span>' : '') + '</a>'; });
     }
     h = h.replace(/(<hr class="mf-sep">\s*)+$/, ''); // sem linha sobrando no fim do menu
-    return '<div class="menu-col">' + h + '</aside>' + notas(tela) + '</div>';
+    var seta = function (x) { return x.replace(/(<a class="mf-it(?![^"]*mf-volta)[^"]*"[^>]*>)(<span class="mf-t">[^<]*<\/span>)(<\/a>)/g, '$1$2<span class="icone icone-caret-right mf-seta" aria-hidden="true"></span>$3'); };
+    return '<div class="menu-col">' + seta(acMenu) + seta(h) + '</aside>' + notas(tela) + '</div>';
   }
 
   function monta(tela) {
@@ -255,7 +275,7 @@
     var z = tela.getBoundingClientRect().width / tela.offsetWidth || 1, h = 0;
     tela.querySelectorAll(':scope > .msg-topo').forEach(function (m) { if (m.offsetParent !== null) h += m.getBoundingClientRect().height / z; });
     var lay2 = document.body.classList.contains('lay2'), ln = null;
-    if (lay2) [pg.querySelector(':scope > .linha-etapas'), tela.querySelector(':scope > .faixa-etapas'), tela.querySelector(':scope > .msg-topo')].forEach(function (e) {
+    if (lay2) [pg.querySelector(':scope > .linha-etapas'), tela.querySelector(':scope > .msg-topo')].forEach(function (e) {
       if (e && e.offsetParent !== null && (!ln || e.getBoundingClientRect().bottom > ln.getBoundingClientRect().bottom)) ln = e;
     });
     if (ln) {
@@ -286,7 +306,22 @@
   }
   function todas() { progressoMes(); document.querySelectorAll('[data-screen].is-active').forEach(function (t) { monta(t); posiciona(t); }); }
 
+  /* Ignorar pendências e avançar: resolve os achados em aberto da etapa e segue para a próxima (chamado após a confirmação) */
+  window.__ignorarEtapa = function () {
+    var tl0 = document.querySelector('[data-screen="02-empresa"]'); if (!tl0) return;
+    tl0.querySelectorAll('.achado:not(.is-feito) [data-r="aceitar"], .achado:not(.is-feito) [data-r="resolver"]').forEach(function (bt) { if (!bt.closest('.achado.is-feito')) bt.click(); });
+    var bc = tl0.querySelector('#b-cont'); if (bc && bc.getAttribute('aria-disabled') !== 'true') bc.click();
+    window.scrollTo(0, 0); setTimeout(todas, 80);
+  };
   document.addEventListener('click', function (e) {
+    var ea = e.target.closest('[data-emp-acao]');
+    if (ea) {
+      e.preventDefault();
+      var tl0 = ea.closest('[data-screen]'), tipo = ea.getAttribute('data-emp-acao');
+      if (tipo === 'info') { var tb = tl0.querySelector('.title-bar-hub'); if (tb) tb.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      // 'ignorar' pede confirmação (empresa-extras.js) e só então chama window.__ignorarEtapa
+      setTimeout(todas, 80); return;
+    }
     var ac = e.target.closest('[data-aciona]');
     if (ac) { e.preventDefault(); var alvo0 = document.getElementById(ac.getAttribute('data-aciona')); if (alvo0) alvo0.click(); setTimeout(todas, 80); return; }
     var tg = e.target.closest('[data-etapas]');
@@ -307,8 +342,9 @@
     var tela = (a || f).closest('[data-screen]');
     if (a) {
       tela.__mfOn = a.getAttribute('data-rola');
-      var alvo = document.getElementById(tela.__mfOn);
-      if (alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      var alvo = document.getElementById(tela.__mfOn), pn = alvo && alvo.closest('.painel-ctx');
+      if (pn) selecionaPainel(tela, pn); // telas com menu contextual mostram um item por vez
+      else if (alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
       var el = document.getElementById(f.getAttribute('data-filho'));
       if (!el) return;
@@ -319,6 +355,9 @@
     }
     todas();
   });
-  function inicia() { todas(); setInterval(todas, 500); window.addEventListener('hashchange', function () { setTimeout(todas, 60); }); }
+  function selecionaPainel(tela, pn) { tela.querySelectorAll('.painel-ctx').forEach(function (x) { x.classList.toggle('is-sel', x === pn); }); }
+  // telas com menu contextual sempre abrem com o primeiro item selecionado (sem tela de aterrissagem)
+  function reiniciaPaineis() { document.querySelectorAll('[data-screen]').forEach(function (t) { var p = t.querySelectorAll('.painel-ctx'); if (p.length) { t.__mfOn = null; selecionaPainel(t, p[0]); } }); }
+  function inicia() { reiniciaPaineis(); todas(); setInterval(todas, 500); window.addEventListener('hashchange', function () { reiniciaPaineis(); setTimeout(todas, 60); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inicia); else inicia();
 })();

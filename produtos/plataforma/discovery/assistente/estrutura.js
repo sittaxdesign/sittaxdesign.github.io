@@ -39,22 +39,23 @@
   }
 
   /* ---------- linha do tempo das etapas ---------- */
-  var CURTO = { 'Certificado digital': 'Certificado', 'Notas de entrada': 'Entradas', 'Notas de saída': 'Saídas', 'Serviço e retenções': 'Serviços', 'DIFAL, ST e Protege': 'DIFAL e ST', 'PIS e Cofins': 'PIS/Cofins', 'DCTFWeb e MIT': 'DCTFWeb', 'Certidões e caixa postal': 'Certidões', 'Guia e envio ao cliente': 'Guia e envio', 'Armazenamento': 'Arquivo' };
+  var CURTO = { 'Notas de entrada': 'Entradas', 'Notas de saída': 'Saídas', 'Serviço e retenções': 'Serviços', 'DIFAL, ST e Protege': 'DIFAL e ST', 'DCTFWeb e MIT': 'DCTFWeb', 'Certidões e caixa postal': 'Certidões', 'Guia e envio ao cliente': 'Guia e envio', 'Armazenamento': 'Arquivo' };
   function trilha(tela) {
     var pg = tela.querySelector('.pagina'); if (!pg || !window.MF) return;
-    var sid = tela.getAttribute('data-screen'), et = sid === '01-inicio' ? '' : window.MF.etapaDaTela(tela); // as etapas existem por empresa: o Início (visão de todas as empresas) não mostra etapas nem navegação entre elas
+    var sid = tela.getAttribute('data-screen'), et = sid === '01-inicio' ? '' : (sid === '12-etapa-certificado' ? (function (x) { return x && x !== 'Certificado digital' ? x : ''; })(tela.getAttribute('data-etapa')) : window.MF.etapaDaTela(tela)); /* o certificado não é etapa: a tela 12 fica fora da esteira */ // as etapas existem por empresa: o Início (visão de todas as empresas) não mostra etapas nem navegação entre elas
     var tb = tela.querySelector('.title-bar-hub'), h1 = tb ? tb.querySelector('h1') : null;
     var voltar = tb ? tb.querySelector('.button-pill-secondary') : null;
     var ajuda = tb ? tb.querySelector('.button-tertiary.icon-only') : null;
     var nome = h1 ? h1.textContent.trim() : '';
-    var chave = [sid, et, nome].join('|');
+    var h1e = document.querySelector('[data-screen="02-empresa"] .title-bar-hub h1'), empNome = h1e ? h1e.textContent.trim() : '';
+    var chave = [sid, et, nome, sid === '04-empresa-ajuste' ? empNome : ''].join('|');
     var linha = pg.querySelector(':scope > .linha-etapas');
     var olHtml = '', ol = false;
     if (linha && linha.__chave === chave) {
       dir(linha, tela);
       // mantém o bloco das etapas logo abaixo das mensagens de topo e antes da página
-      var nv = tela.querySelector(':scope > .faixa-etapas');
-      if (nv && nv.nextElementSibling !== pg) tela.insertBefore(nv, pg);
+      var nv = tela.querySelector('.faixa-etapas');
+      if (nv && (nv.parentNode !== pg || nv.previousElementSibling !== linha)) pg.insertBefore(nv, linha.nextSibling);
       return;
     }
     if (!linha) { linha = document.createElement('div'); linha.className = 'linha-etapas'; linha.setAttribute('data-component', '[PROPOSTA] Linha-do-tempo-etapas'); pg.insertBefore(linha, pg.firstChild); }
@@ -86,7 +87,8 @@
     }
     if (et) {
       var ids = Object.keys(window.MF.PENDENTES);
-      if (sid === '02-empresa' && nome) h += '<span class="le-emp">' + esc(nome) + '</span><span class="le-sep" aria-hidden="true"></span>';
+      if (sid === '02-empresa' && nome) h += '<nav class="le-bc" aria-label="Caminho"><ol><li><a href="#01-inicio" data-goto="01-inicio">Início</a></li>' + (et && et !== '*' ? '<li class="bc-atual" aria-current="page">' + esc(et) + '</li>' : '') + '</ol></nav><span class="le-emp">' + esc(nome) + '</span>';
+      else if (sid !== '02-empresa' && et !== '*') h += '<nav class="le-bc" aria-label="Caminho"><ol><li><a href="#01-inicio" data-goto="01-inicio">Início</a></li><li class="bc-atual" aria-current="page">' + esc(et) + '</li></ol></nav><span class="le-emp">' + esc(et) + '</span>';
       var h0 = h; h = '';
       h += '<ol class="le-trilha" aria-label="Etapas">';
       ol = true;
@@ -95,25 +97,40 @@
       h += '<li class="le-it' + (noInicio ? ' atual pend' : ' feito') + '"' + (noInicio ? ' aria-current="step"' : '') + '><a href="#01-inicio" data-goto="01-inicio"><span class="le-pt" aria-hidden="true">' + (noInicio ? '' : '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.3 2.3L9.5 3.5"/></svg>') + '</span><span class="le-n" title="Escolher empresa">Empresa</span></a></li>';
       ids.forEach(function (n, i) {
         var q = window.MF.PENDENTES[n], atual = n === et;
+        if (sid === '02-empresa' && window.__etapaFeita && !atual) q = window.__etapaFeita(n) ? 0 : (q || 1);
         h += '<li class="le-it' + (atual ? ' atual' : '') + (q ? ' pend' : ' feito') + '"' + (atual ? ' aria-current="step"' : '') + '><a href="#12-etapa-certificado" data-etapa-ir="' + esc(n) + '">' +
           '<span class="le-pt" aria-hidden="true">' + (q ? '' : '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.3 2.3L9.5 3.5"/></svg>') + '</span><span class="le-n" title="' + esc(n) + '">' + esc(CURTO[n] || n) + '</span>' + '</a></li>';
       });
       h += '</ol>';
       olHtml = h; h = h0;
     } else if (sid !== '01-inicio') {
-      h += '<span class="le-tit">' + esc(nome) + '</span>';
+      if (sid === '12-etapa-certificado') h += '<nav class="le-bc" aria-label="Caminho"><ol><li><a href="#01-inicio" data-goto="01-inicio">Início</a></li><li class="bc-atual" aria-current="page">Certificado digital</li></ol></nav><span class="le-emp">Certificado digital</span>';
+      else {
+        var pai = sid === '04-empresa-ajuste' ? ['02-empresa', empNome || 'Empresa'] : sid === '03-config' ? ['05-escritorio', 'Escritório'] : null;
+        h += '<nav class="le-bc" aria-label="Caminho"><ol><li><a href="#01-inicio" data-goto="01-inicio">Início</a></li>' + (pai ? '<li><a href="#' + pai[0] + '" data-goto="' + pai[0] + '">' + esc(pai[1]) + '</a></li>' : '') + '<li class="bc-atual" aria-current="page">' + esc(nome) + '</li></ol></nav><span class="le-emp">' + esc(nome) + (sid === '04-empresa-ajuste' && empNome ? '<span class="tags type-neutral le-tag-emp">' + esc(empNome) + '</span>' : '') + '</span>';
+      }
     }
     if (!olHtml && sid !== '01-inicio') h += '<div class="le-dir"></div>';
     tela.__voltar = vb;
     linha.innerHTML = h;
     // bloco das etapas: largura toda, abaixo da mensagem de erro
-    var nav = tela.querySelector(':scope > .faixa-etapas');
+    var nav = tela.querySelector('.faixa-etapas');
     if (olHtml) {
       if (!nav) { nav = document.createElement('nav'); nav.className = 'faixa-etapas'; nav.setAttribute('aria-label', 'Etapas da esteira'); nav.setAttribute('data-component', '[PROPOSTA] Etapas-da-esteira'); }
-      nav.innerHTML = olHtml + '<div class="le-dir"></div>'; tela.insertBefore(nav, pg);
+      nav.innerHTML = olHtml + '<div class="le-dir"></div>'; pg.insertBefore(nav, linha.nextSibling);
+      // animação de avanço: a etapa recém-concluída se preenche, a linha corre até a próxima e a nova etapa pulsa
+      var feitasAgora = [].map.call(nav.querySelectorAll('.le-it.feito .le-n'), function (x) { return x.getAttribute('title'); });
+      if (tela.__feitasAntes && sid === '02-empresa' && tela.__etAntes !== et) {
+        var novas = feitasAgora.filter(function (n) { return tela.__feitasAntes.indexOf(n) < 0; });
+        if (novas.length) {
+          nav.querySelectorAll('.le-it.feito').forEach(function (li) { if (novas.indexOf(li.querySelector('.le-n').getAttribute('title')) > -1) li.classList.add('conclui'); });
+          var at = nav.querySelector('.le-it.atual'); if (at) at.classList.add('chega');
+        }
+      }
+      tela.__feitasAntes = feitasAgora; tela.__etAntes = et;
     } else if (nav) nav.remove();
     linha.__ajuda = '';
-    linha.__pers = sid === '02-empresa' ? '<a class="button-secondary size-s style-outline le-pers" data-goto="04-empresa-ajuste" href="#04-empresa-ajuste">Personalizar esteira</a>' : '';
+    linha.__pers = ''; // "Personalizar esteira" saiu da faixa das etapas; o acesso fica em "Ajustes desta empresa", no título da tela
     linha.__dir = '';
     dir(linha, tela);
     var tr = nav && nav.querySelector('.le-trilha'), at = nav && nav.querySelector('.le-it.atual');
@@ -121,7 +138,7 @@
   }
   // progresso do mês e ajuda ficam à direita da linha
   function dir(linha, tela) {
-    var d = tela.querySelector(':scope > .faixa-etapas .le-dir') || linha.querySelector('.le-dir'), pm = tela.querySelector('.navbar .progresso-mes');
+    var d = tela.querySelector('.faixa-etapas .le-dir') || linha.querySelector('.le-dir'), pm = tela.querySelector('.navbar .progresso-mes');
     var s = (pm ? 1 : 0) + '|' + (linha.__ajuda ? 1 : 0) + '|' + (linha.__pers ? 1 : 0);
     if (!d || d.__s === s) return;
     d.__s = s; d.innerHTML = '';
@@ -133,7 +150,7 @@
   function posRail(tela) {
     var p = tela.querySelector(':scope > .rail > .rail-painel'); if (!p) return;
     var barra = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--proto-barra')) || 0, b = barra;
-    tela.querySelectorAll(':scope > .msg-topo, :scope > .faixa-etapas').forEach(function (e) { if (e.offsetParent !== null) b = Math.max(b, e.getBoundingClientRect().bottom); });
+    tela.querySelectorAll(':scope > .msg-topo, .faixa-etapas').forEach(function (e) { if (e.offsetParent !== null) b = Math.max(b, e.getBoundingClientRect().bottom); });
     var z = tela.getBoundingClientRect().width / tela.offsetWidth || 1;
     p.style.top = (b / z) + 'px'; p.style.height = ((window.innerHeight - b) / z) + 'px';
   }
@@ -157,6 +174,80 @@
     if (pg) { f.style.left = (r.left / z) + 'px'; f.style.right = ((document.documentElement.clientWidth - r.right) / z) + 'px'; } // de ponta a ponta da tela
   }
   // barra superior (antes era o rodapé): rola com a página; logo e voltar à esquerda, andamento ao centro, ajustes e avatar à direita
+  // menu do logotipo da barra inferior: abre sobre a barra e fecha ao escolher um item, clicar fora ou apertar Esc
+  var fechando = false;
+  /* temas de cor: só as cores; a escolha fica guardada no navegador */
+  function aplicaTema(t) {
+    if (['azulado', 'palha', 'creme', 'oliva'].indexOf(t) < 0) t = 'azulado';
+    document.body.setAttribute('data-tema', t);
+    try { localStorage.setItem('sittax-tema', t); } catch (e) { /* sem armazenamento */ }
+    document.querySelectorAll('.bt-tema').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tema') === t)); });
+  }
+  (function () { var t = 'azulado'; try { t = localStorage.getItem('sittax-tema') || 'azulado'; } catch (e) { /* sem armazenamento */ } aplicaTema(t); })();
+  new MutationObserver(function () { var t = document.body.getAttribute('data-tema') || 'azulado'; document.querySelectorAll('.bt-tema').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tema') === t)); }); }).observe(document.body, { childList: true, subtree: true });
+  function fechaMenuLogo() { document.querySelectorAll('.bt-avisos').forEach(function (a) { a.hidden = true; var s = a.parentNode.querySelector('.bt-sino'); if (s) s.setAttribute('aria-expanded', 'false'); }); document.body.classList.remove('bt-menu-aberto'); document.querySelectorAll('.bt-menu').forEach(function (m) { m.hidden = true; var l = m.parentNode.querySelector('.bt-aj'); if (l) l.setAttribute('aria-expanded', 'false'); }); }
+  document.addEventListener('click', function (e) {
+    if (fechando) return;
+    var sn = e.target.closest('button.bt-sino');
+    if (sn) { var pa = sn.parentNode.querySelector('.bt-avisos'), ab = pa.hidden; fechaMenuLogo(); if (ab) window.dispatchEvent(new CustomEvent('popover-abriu', { detail: 'bt' })); pa.hidden = !ab; sn.setAttribute('aria-expanded', String(ab)); document.body.classList.toggle('bt-menu-aberto', ab); escondeFlut(true); var ax2 = ab && document.querySelector('.asst.is-aberto .asst-x'); if (ax2) { fechando = true; ax2.click(); fechando = false; } return; }
+    if (e.target.closest('.bt-avisos') && !e.target.closest('a')) return; // clicar dentro do painel de avisos não o fecha
+    var tm = e.target.closest('.bt-tema'); if (tm) { aplicaTema(tm.getAttribute('data-tema')); return; } // trocar o tema não fecha o menu
+    var lg = e.target.closest('button.bt-aj');
+    if (lg) { var m = lg.parentNode.querySelector('.bt-menu'), abre = m.hidden; fechaMenuLogo(); if (abre) window.dispatchEvent(new CustomEvent('popover-abriu', { detail: 'bt' })); m.hidden = !abre; lg.setAttribute('aria-expanded', String(abre)); document.body.classList.toggle('bt-menu-aberto', abre); var ax = abre && document.querySelector('.asst.is-aberto .asst-x'); if (ax) { fechando = true; ax.click(); fechando = false; } return; }
+    var it = e.target.closest('.bt-menu a');
+    if (it) { if (!it.hasAttribute('data-goto')) e.preventDefault(); fechaMenuLogo(); return; }
+    fechaMenuLogo();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechaMenuLogo(); });
+  /* ---- avisos: botão com painel na barra inferior + aviso flutuante que desce depois que o Assistente fecha ---- */
+  var SEV = { error: 'Erro', alert: 'Alerta', info: 'Informação' };
+  function itemAviso(a, i, flut) {
+    var link = a.l ? '<a class="av-acao" href="#' + a.g + '" data-goto="' + a.g + '"' + (a.e ? ' data-etapa-ir="' + a.e + '"' : '') + '>' + a.l + '</a>' : '';
+    return '<div class="av-it" data-s="' + a.s + '"><span class="av-ic" aria-hidden="true"></span><div class="av-tx"><span class="av-t"><span class="sr-only">' + SEV[a.s] + ': </span>' + a.t + '</span><span class="av-d">' + a.d + '</span></div>' + link + '</div>';
+  }
+  var FL = { i: 0, tm: 0, fechado: false };
+  function desenhaAvisos(b) {
+    var L = MSGX.lista || [], k = L.length + '|' + FL.i;
+    var n = b.querySelector('.bt-sino-n'); if (n) { n.hidden = !L.length; n.textContent = L.length; }
+    var p = b.querySelector('.bt-avisos');
+    if (p && p.__n !== L.length) { p.__n = L.length; p.innerHTML = '<div class="av-cab"><span class="av-tit">Avisos</span><span class="av-qt">' + L.length + '</span></div>' + L.map(function (a, i) { return itemAviso(a, i); }).join(''); }
+    var f = b.querySelector('.aviso-flut');
+    if (!f) {
+      f = document.createElement('div'); f.className = 'aviso-flut'; f.setAttribute('role', 'status'); f.setAttribute('aria-live', 'polite'); f.hidden = true;
+      f.addEventListener('mouseenter', function () { clearTimeout(FL.tm); }); f.addEventListener('mouseleave', function () { if (!f.hidden) FL.tm = setTimeout(function () { escondeFlut(); }, 3000); });
+      f.addEventListener('click', function (e) {
+        var ant = e.target.closest('.fl-ant'), prox = e.target.closest('.fl-prox'), x = e.target.closest('.fl-x');
+        if (ant || prox) { var m = (MSGX.lista || []).length; FL.i = (FL.i + (prox ? 1 : m - 1)) % m; desenhaFlut(f); clearTimeout(FL.tm); FL.tm = setTimeout(function () { escondeFlut(); }, 7000); e.stopPropagation(); }
+        else if (x) { e.preventDefault(); e.stopPropagation(); escondeFlut(true); }
+        else if (e.target.closest('a')) escondeFlut(true);
+      });
+      b.appendChild(f);
+    }
+    if (f.__k !== k) { f.__k = k; desenhaFlut(f); }
+  }
+  function desenhaFlut(f) {
+    var L = MSGX.lista || [], a = L[FL.i]; if (!a) return;
+    f.setAttribute('data-s', a.s);
+    f.innerHTML = '<span class="av-ic" aria-hidden="true"></span><div class="av-tx"><span class="av-t"><span class="sr-only">' + SEV[a.s] + ': </span>' + a.t + '</span><span class="av-d">' + a.d + '</span></div>' + (a.l ? '<a class="av-acao av-btn" href="#' + a.g + '" data-goto="' + a.g + '"' + (a.e ? ' data-etapa-ir="' + a.e + '"' : '') + '>' + a.l + '</a>' : '') + '<span class="fl-pag"><button type="button" class="fl-ant" aria-label="Aviso anterior"><span class="icone icone-caret-left" aria-hidden="true"></span></button><span class="fl-n">' + (FL.i + 1) + ' de ' + L.length + '</span><button type="button" class="fl-prox" aria-label="Próximo aviso"><span class="icone icone-caret-right" aria-hidden="true"></span></button></span><button type="button" class="fl-x" aria-label="Fechar aviso"><span aria-hidden="true">×</span></button>';
+  }
+  function mostraFlut() {
+    if (document.body.classList.contains('bt-menu-aberto') || !(MSGX.lista || []).length) return;
+    var f = document.querySelector('[data-screen].is-active .aviso-flut'); if (!f) return;
+    clearTimeout(FL.tm); FL.i = 0; desenhaFlut(f); f.hidden = false;
+    void f.offsetWidth; f.classList.add('is-visivel');
+    FL.tm = setTimeout(function () { escondeFlut(); }, 7000);
+  }
+  function escondeFlut(logo) {
+    clearTimeout(FL.tm);
+    document.querySelectorAll('.aviso-flut').forEach(function (f) {
+      f.classList.remove('is-visivel');
+      if (logo) f.hidden = true; else setTimeout(function () { if (!f.classList.contains('is-visivel')) f.hidden = true; }, 350);
+    });
+  }
+  function avisosUi(b) { desenhaAvisos(b); }
+  /* só um popover aberto por vez: ao abrir um de fora da barra, os da barra se fecham */
+  window.addEventListener('popover-abriu', function (e) { if (e.detail !== 'bt') fechaMenuLogo(); escondeFlut(true); });
+  window.addEventListener('assistente-fechou', function () { setTimeout(mostraFlut, 250); });
   function barraTopo(tela) {
     var pg = tela.querySelector(":scope > .pagina"); if (!pg) return;
     var b = tela.querySelector(":scope > .barra-topo");
@@ -165,14 +256,19 @@
     if (!b) { b = document.createElement("header"); b.className = "barra-topo"; b.setAttribute("data-component", "[PROPOSTA] Barra-superior"); }
     if (b.__k !== k) {
       b.__k = k;
-      b.innerHTML = '<div class="bt-esq"><span class="bt-logo" role="img" aria-label="Sittax"><img src="../../../../assets/logos/sittax/sittax-simbolo.svg" alt="" width="32" height="32"></span></div><div class="bt-centro">' + vh + '</div><div class="bt-dir"><a class="bt-aj" href="#03-config" data-goto="03-config" aria-label="Ajustes"><span class="icone-ajustes" aria-hidden="true"></span><span>Ajustes</span></a><span class="bt-av" aria-label="Usuário">' + (av ? av.textContent : "") + '</span></div>';
+      var ba = b.querySelector(".bt-asst") || b.__asst; // o campo do Assistente vive neste espaço e sobrevive à recriação da barra
+      if (!ba) { ba = document.createElement("div"); ba.className = "bt-asst"; }
+      b.__asst = ba;
+      b.innerHTML = '<div class="bt-esq"><a class="bt-logo" href="#01-inicio" data-goto="01-inicio" aria-label="Início"><img src="../../../../assets/logos/sittax/sittax-simbolo.svg" alt="" width="32" height="32"></a></div><div class="bt-dir">' + vh + '<div class="bt-sino-wrap"><button type="button" class="bt-sino" aria-label="Avisos" aria-haspopup="true" aria-expanded="false"><span class="icone-sino" aria-hidden="true"></span><span class="bt-sino-n" hidden></span></button><div class="bt-avisos" role="dialog" aria-label="Avisos" hidden></div></div><div class="bt-aj-wrap"><button type="button" class="bt-aj" aria-label="Ajustes" aria-haspopup="menu" aria-expanded="false"><span class="icone-ajustes" aria-hidden="true"></span><span>Ajustes</span></button><div class="bt-menu" role="menu" hidden><a role="menuitem" href="#05-escritorio" data-goto="05-escritorio">Escritório</a><a role="menuitem" href="#" data-bt-item="Cadastrar">Cadastrar</a><a role="menuitem" href="#" data-bt-item="Importar">Importar</a><a role="menuitem" href="#11-ajuda" data-goto="11-ajuda" data-bt-item="Ajuda">Ajuda</a><hr class="bt-sep" role="separator"><div class="bt-tema-gr" role="group" aria-labelledby="bt-tema-tit"><span class="bt-tema-rot" id="bt-tema-tit">Tema</span><span class="bt-temas"><button type="button" class="bt-tema" data-tema="azulado" aria-label="Lilás" title="Lilás"></button><button type="button" class="bt-tema" data-tema="palha" aria-label="Tech" title="Tech"></button><button type="button" class="bt-tema" data-tema="creme" aria-label="Pedra" title="Pedra"></button><button type="button" class="bt-tema" data-tema="oliva" aria-label="Alaranjado" title="Alaranjado"></button></span></div></div></div><span class="bt-av" aria-label="Usuário">' + (av ? av.textContent : "") + '</span></div>';
       if (pm) { var c = pm.cloneNode(true), t = c.querySelector(".pm-t"); if (t) t.textContent = "78/128 empresas"; b.querySelector(".bt-esq").appendChild(c); }
+      b.insertBefore(ba, b.querySelector(".bt-dir"));
     }
-    var ref = tela.querySelector(":scope > .faixa-etapas") || tela.querySelector(":scope > .msg-topo") || pg;
+    var ref = pg; // o alerta fica antes da barra (ver topoRef): ordem única, sem re-inserir a cada ciclo
     if (b.nextElementSibling !== ref || b.parentNode !== tela) tela.insertBefore(b, ref);
     // fixa no rodapé da janela, acompanhando a caixa da tela (a tela pode estar deslocada ou menor que a janela)
     var mapa = document.querySelector(".proto-mapa"), v = mapa && getComputedStyle(mapa).display !== "none" ? mapa.getBoundingClientRect().height : 0;
     var z = tela.getBoundingClientRect().width / tela.offsetWidth || 1, r = tela.getBoundingClientRect();
+    avisosUi(b);
     b.style.bottom = (v / z) + "px"; b.style.left = (r.left / z) + "px"; b.style.right = ((document.documentElement.clientWidth - r.right) / z) + "px";
   }
   // navegação de etapas: ao rolar, gruda no topo (com margem) e ganha fundo branco
@@ -182,8 +278,9 @@
       c.classList.toggle("fixo", window.scrollY > 0 && c.getBoundingClientRect().top <= tp * zc + 0.5);
     });
     var ab = tela.querySelector("#visao-abas");
-    if (ab) tela.style.setProperty("--topo-fim", ((ab.getBoundingClientRect().top - tela.getBoundingClientRect().top) / (tela.getBoundingClientRect().width / tela.offsetWidth || 1)) + "px");
-    var nav = tela.querySelector(":scope > .faixa-etapas"); if (!nav) { tela.style.setProperty("--nav-h", "0px"); return; }
+    if (ab) tela.style.setProperty("--topo-fim", ((ab.getBoundingClientRect().bottom - tela.getBoundingClientRect().top) / (tela.getBoundingClientRect().width / tela.offsetWidth || 1)) + 28 + "px");
+    var mt = tela.querySelector(":scope > .msg-topo"); tela.style.setProperty("--msg-h", (mt ? mt.getBoundingClientRect().height / (tela.getBoundingClientRect().width / tela.offsetWidth || 1) : 0) + "px");
+    var nav = tela.querySelector(".faixa-etapas"); if (!nav) { tela.style.setProperty("--nav-h", "0px"); return; }
     var z = tela.getBoundingClientRect().width / tela.offsetWidth || 1, topo = parseFloat(getComputedStyle(nav).top) || 0;
     tela.style.setProperty("--nav-h", (nav.getBoundingClientRect().height / z) + "px");
     nav.classList.toggle("fixa", nav.getBoundingClientRect().top <= topo * z + 0.5 && window.scrollY > 0);
@@ -216,6 +313,7 @@
     if (m.__i === MSGX.i) return;
     m.__i = MSGX.i;
     var a = MSGX.lista[MSGX.i], t = m.querySelector(".titulo"), d = m.querySelector(".descricao"), l = m.querySelector("a.link:not(.fechar-msg)");
+    ["error", "alert", "info", "success"].forEach(function (s) { m.classList.toggle("type-" + s, s === a.s); }); // severidade de cada alerta
     if (t) t.textContent = a.t; if (d) d.textContent = a.d;
     if (l) {
       l.textContent = a.l; l.setAttribute("data-goto", a.g); l.setAttribute("href", "#" + a.g);
@@ -224,6 +322,7 @@
     m.classList.remove("expandida"); var vm = m.querySelector(".ver-mais"); if (vm) vm.textContent = "ver mais";
     pag.querySelector(".pa-n").textContent = (MSGX.i + 1) + " de " + n;
   }
+  function topoRef(tela, pg) { return tela.querySelector(":scope > .barra-topo") || pg; }
   function mensagem(tela) {
     var pg = tela.querySelector(":scope > .pagina"); if (!pg) return;
     var ms = [].slice.call(tela.querySelectorAll(":scope > .msg-topo"));
@@ -234,7 +333,7 @@
     }
     // alertas da própria página sobem para o topo; se já há a mensagem do topo, o da página some (sem duplicar)
     pg.querySelectorAll(":scope > .messagebox-horizontal.type-error, :scope > .messagebox-horizontal.type-alert").forEach(function (o) {
-      if (!ms.length) { o.classList.add("msg-topo"); tela.insertBefore(o, pg); ms = [o]; } else o.remove();
+      if (!ms.length) { o.classList.add("msg-topo"); tela.insertBefore(o, topoRef(tela, pg)); ms = [o]; } else o.remove();
     });
     if (!ms.length) {
       var src = document.querySelector("[data-screen] > .msg-topo") || document.querySelector("[data-screen] .pagina > .messagebox-horizontal.type-error, [data-screen] .pagina > .messagebox-horizontal.type-alert");
@@ -242,22 +341,22 @@
       var c = src.cloneNode(true); c.classList.add("msg-topo"); c.classList.remove("expandida");
       var vm = c.querySelector(".ver-mais"); if (vm) vm.remove();
       c.querySelectorAll(".fechar-msg").forEach(function (x) { x.remove(); });
-      tela.insertBefore(c, pg); ms = [c];
+      tela.insertBefore(c, topoRef(tela, pg)); ms = [c];
     }
     if (!MSGX.lista && ms.length) {
       var m0 = ms[0], t0 = m0.querySelector(".titulo"), d0 = m0.querySelector(".descricao"), l0 = m0.querySelector("a.link:not(.fechar-msg)");
       MSGX.lista = [
-        { t: t0 ? t0.textContent.trim() : "", d: d0 ? d0.textContent.trim() : "", l: l0 ? l0.textContent.trim() : "", g: l0 ? l0.getAttribute("data-goto") : "", e: "" },
-        { t: "3 certificados vencem em 15 dias", d: "Sem certificado válido a empresa não avança.", l: "Renovar certificados", g: "12-etapa-certificado", e: "Certificado digital" },
-        { t: "1 empresa sem acesso", d: "Mercado Boa Vista Ltda: a senha do certificado foi recusada.", l: "Avisar o cliente", g: "12-etapa-certificado", e: "Certificado digital" }
+        { t: t0 ? t0.textContent.trim() : "", d: d0 ? d0.textContent.trim() : "", l: l0 ? l0.textContent.trim() : "", g: l0 ? l0.getAttribute("data-goto") : "", e: "", s: "error" },
+        { t: "3 certificados vencem em 15 dias", d: "Sem certificado válido a empresa não avança.", l: "Renovar certificados", g: "12-etapa-certificado", e: "Certificado digital", s: "alert" },
+        { t: "Prazos da EFD-Reinf atualizados", d: "O calendário fiscal de dezembro tem novas datas de entrega.", l: "Ver vencimentos", g: "01-inicio", e: "", s: "info" }
       ];
       MSGX.i = 0;
     }
     ms.forEach(function (m) {
       alertaPagina(m);
-      if (m.nextElementSibling !== pg) tela.insertBefore(m, pg);
+      if (m.nextElementSibling !== topoRef(tela, pg)) tela.insertBefore(m, topoRef(tela, pg));
       if (!m.querySelector(".fechar-msg")) {
-        var a = document.createElement("a"); a.className = "link fechar-msg"; a.href = "#"; a.setAttribute("aria-label", "Fechar mensagem"); a.title = "Fechar"; a.innerHTML = '<span class="icone-fechar" aria-hidden="true"></span>';
+        var a = document.createElement("a"); a.className = "link fechar-msg btn-fechar"; a.href = "#"; a.setAttribute("aria-label", "Fechar mensagem"); a.title = "Fechar"; a.innerHTML = '<span class="icone-fechar" aria-hidden="true"></span>';
         a.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); MSGX.fechada = true; todas(); window.dispatchEvent(new Event('resize')); });
         m.appendChild(a);
       }
@@ -277,6 +376,9 @@
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('[data-etapa-ir]'); if (!a) return;
     e.preventDefault(); e.stopPropagation();
+    // com uma empresa em foco (tela 02), a etapa muda dentro dela
+    var ativa = document.querySelector('[data-screen="02-empresa"].is-active') || (location.hash === '#02-empresa' ? document.querySelector('[data-screen="02-empresa"]') : null);
+    if (ativa && window.__irEtapaEmpresa && window.__irEtapaEmpresa(a.getAttribute('data-etapa-ir'))) return;
     if (window.__abrirEtapa && window.__abrirEtapa(a.getAttribute('data-etapa-ir'))) {
       if (location.hash !== '#12-etapa-certificado') location.hash = '#12-etapa-certificado';
     }
@@ -288,4 +390,21 @@
   }, true);
   function inicia() { todas(); setInterval(todas, 400); window.addEventListener('scroll', todas, { passive: true }); window.addEventListener('resize', todas); window.addEventListener('hashchange', function () { setTimeout(todas, 40); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inicia); else inicia();
+})();
+
+// abas da tela principal: indicador deslizante atrás da aba ativa
+(function () {
+  function posiciona() {
+    document.querySelectorAll('#visao-abas').forEach(function (t) {
+      var s = t.querySelector('.tab[aria-selected="true"] > span:not(.tab-sev):not(.tooltip)'); if (!s || !t.offsetWidth) return;
+      var z = t.getBoundingClientRect().width / t.offsetWidth || 1;
+      t.setAttribute('data-sev', s.parentNode.getAttribute('data-sev') || '');
+      var bd = s.querySelector('.tab-n'); if (bd) { t.style.setProperty('--bd-x', ((bd.getBoundingClientRect().left - t.getBoundingClientRect().left) / z) + 'px'); t.style.setProperty('--bd-w', (bd.getBoundingClientRect().width / z) + 'px'); }
+      t.style.setProperty('--ind-x', ((s.getBoundingClientRect().left - t.getBoundingClientRect().left) / z) + 'px');
+      t.style.setProperty('--ind-w', (s.getBoundingClientRect().width / z) + 'px');
+    });
+  }
+  document.addEventListener('click', function () { setTimeout(posiciona, 30); });
+  window.addEventListener('resize', posiciona);
+  setInterval(posiciona, 400);
 })();
