@@ -48,7 +48,8 @@
     var ajuda = tb ? tb.querySelector('.button-tertiary.icon-only') : null;
     var nome = h1 ? h1.textContent.trim() : '';
     var h1e = document.querySelector('[data-screen="02-empresa"] .title-bar-hub h1'), empNome = h1e ? h1e.textContent.trim() : '';
-    var chave = [sid, et, nome, sid === '04-empresa-ajuste' ? empNome : ''].join('|');
+    var ign = function (n) { return sid === '02-empresa' && window.__etapaIgnorada && window.__etapaIgnorada(n); };
+    var chave = [sid, et, nome, sid === '04-empresa-ajuste' ? empNome : '', Object.keys((window.MF && window.MF.PENDENTES) || {}).filter(ign).join(',')].join('|');
     var linha = pg.querySelector(':scope > .linha-etapas');
     var olHtml = '', ol = false;
     if (linha && linha.__chave === chave) {
@@ -98,7 +99,9 @@
       ids.forEach(function (n, i) {
         var q = window.MF.PENDENTES[n], atual = n === et;
         if (sid === '02-empresa' && window.__etapaFeita && !atual) q = window.__etapaFeita(n) ? 0 : (q || 1);
-        h += '<li class="le-it' + (atual ? ' atual' : '') + (q ? ' pend' : ' feito') + '"' + (atual ? ' aria-current="step"' : '') + '><a href="#12-etapa-certificado" data-etapa-ir="' + esc(n) + '">' +
+        var yel = !atual && ign(n); // seguiu sem resolver as pendências: bolinha e texto em amarelo
+        if (yel) q = 1;
+        h += '<li class="le-it' + (atual ? ' atual' : '') + (yel ? ' pend ign' : (q ? ' pend' : ' feito')) + '"' + (atual ? ' aria-current="step"' : '') + '><a href="#12-etapa-certificado" data-etapa-ir="' + esc(n) + '">' +
           '<span class="le-pt" aria-hidden="true">' + (q ? '' : '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.3 2.3L9.5 3.5"/></svg>') + '</span><span class="le-n" title="' + esc(n) + '">' + esc(CURTO[n] || n) + '</span>' + '</a></li>';
       });
       h += '</ol>';
@@ -107,7 +110,7 @@
       if (sid === '12-etapa-certificado') h += '<nav class="le-bc" aria-label="Caminho"><ol><li><a href="#01-inicio" data-goto="01-inicio">Início</a></li><li class="bc-atual" aria-current="page">Certificado digital</li></ol></nav><span class="le-emp">Certificado digital</span>';
       else {
         var pai = sid === '04-empresa-ajuste' ? ['02-empresa', empNome || 'Empresa'] : sid === '03-config' ? ['05-escritorio', 'Escritório'] : null;
-        h += '<nav class="le-bc" aria-label="Caminho"><ol><li><a href="#01-inicio" data-goto="01-inicio">Início</a></li>' + (pai ? '<li><a href="#' + pai[0] + '" data-goto="' + pai[0] + '">' + esc(pai[1]) + '</a></li>' : '') + '<li class="bc-atual" aria-current="page">' + esc(nome) + '</li></ol></nav><span class="le-emp">' + esc(nome) + (sid === '04-empresa-ajuste' && empNome ? '<span class="tags type-neutral le-tag-emp">' + esc(empNome) + '</span>' : '') + '</span>';
+        h += '<nav class="le-bc" aria-label="Caminho"><ol><li><a href="#01-inicio" data-goto="01-inicio">Início</a></li>' + (pai ? '<li><a href="#' + pai[0] + '" data-goto="' + pai[0] + '">' + esc(pai[1]) + '</a></li>' : '') + '<li class="bc-atual" aria-current="page">' + esc(nome) + '</li></ol></nav><span class="le-emp">' + esc(sid === '04-empresa-ajuste' && empNome ? empNome : nome) + '</span>';
       }
     }
     if (!olHtml && sid !== '01-inicio') h += '<div class="le-dir"></div>';
@@ -178,19 +181,28 @@
   var fechando = false;
   /* temas de cor: só as cores; a escolha fica guardada no navegador */
   function aplicaTema(t) {
-    if (['azulado', 'palha', 'creme', 'oliva'].indexOf(t) < 0) t = 'azulado';
+    if (['palha', 'azulado', 'creme', 'oliva'].indexOf(t) < 0) t = 'palha';
     document.body.setAttribute('data-tema', t);
     try { localStorage.setItem('sittax-tema', t); } catch (e) { /* sem armazenamento */ }
     document.querySelectorAll('.bt-tema').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tema') === t)); });
   }
-  (function () { var t = 'azulado'; try { t = localStorage.getItem('sittax-tema') || 'azulado'; } catch (e) { /* sem armazenamento */ } aplicaTema(t); })();
-  new MutationObserver(function () { var t = document.body.getAttribute('data-tema') || 'azulado'; document.querySelectorAll('.bt-tema').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tema') === t)); }); }).observe(document.body, { childList: true, subtree: true });
+  /* modo claro/escuro: por enquanto só o botão e a escolha guardada (body[data-modo]); o visual escuro ainda não foi implementado */
+  function aplicaModo(m) {
+    if (m !== 'escuro') m = 'claro';
+    document.body.setAttribute('data-modo', m);
+    try { localStorage.setItem('sittax-modo', m); } catch (e) { /* sem armazenamento */ }
+    document.querySelectorAll('.bt-modo').forEach(function (b) { b.setAttribute('data-modo', m); b.setAttribute('aria-label', m === 'escuro' ? 'Modo escuro (clique para o claro)' : 'Modo claro (clique para o escuro)'); b.title = m === 'escuro' ? 'Modo escuro' : 'Modo claro'; });
+  }
+  (function () { var m = 'claro'; try { m = localStorage.getItem('sittax-modo') || 'claro'; } catch (e) { /* sem armazenamento */ } aplicaModo(m); })();
+  (function () { var t = 'palha'; try { t = localStorage.getItem('sittax-tema') || 'palha'; } catch (e) { /* sem armazenamento */ } aplicaTema(t); })();
+  new MutationObserver(function () { var t = document.body.getAttribute('data-tema') || 'palha'; document.querySelectorAll('.bt-tema').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tema') === t)); }); var mo = document.body.getAttribute('data-modo') || 'claro'; document.querySelectorAll('.bt-modo').forEach(function (b) { if (b.getAttribute('data-modo') !== mo) { b.setAttribute('data-modo', mo); b.setAttribute('aria-label', mo === 'escuro' ? 'Modo escuro (clique para o claro)' : 'Modo claro (clique para o escuro)'); b.title = mo === 'escuro' ? 'Modo escuro' : 'Modo claro'; } }); }).observe(document.body, { childList: true, subtree: true });
   function fechaMenuLogo() { document.querySelectorAll('.bt-avisos').forEach(function (a) { a.hidden = true; var s = a.parentNode.querySelector('.bt-sino'); if (s) s.setAttribute('aria-expanded', 'false'); }); document.body.classList.remove('bt-menu-aberto'); document.querySelectorAll('.bt-menu').forEach(function (m) { m.hidden = true; var l = m.parentNode.querySelector('.bt-aj'); if (l) l.setAttribute('aria-expanded', 'false'); }); }
   document.addEventListener('click', function (e) {
     if (fechando) return;
     var sn = e.target.closest('button.bt-sino');
     if (sn) { var pa = sn.parentNode.querySelector('.bt-avisos'), ab = pa.hidden; fechaMenuLogo(); if (ab) window.dispatchEvent(new CustomEvent('popover-abriu', { detail: 'bt' })); pa.hidden = !ab; sn.setAttribute('aria-expanded', String(ab)); document.body.classList.toggle('bt-menu-aberto', ab); escondeFlut(true); var ax2 = ab && document.querySelector('.asst.is-aberto .asst-x'); if (ax2) { fechando = true; ax2.click(); fechando = false; } return; }
     if (e.target.closest('.bt-avisos') && !e.target.closest('a')) return; // clicar dentro do painel de avisos não o fecha
+    var md = e.target.closest('.bt-modo'); if (md) { aplicaModo(document.body.getAttribute('data-modo') === 'escuro' ? 'claro' : 'escuro'); return; } // trocar o modo também não fecha o menu
     var tm = e.target.closest('.bt-tema'); if (tm) { aplicaTema(tm.getAttribute('data-tema')); return; } // trocar o tema não fecha o menu
     var lg = e.target.closest('button.bt-aj');
     if (lg) { var m = lg.parentNode.querySelector('.bt-menu'), abre = m.hidden; fechaMenuLogo(); if (abre) window.dispatchEvent(new CustomEvent('popover-abriu', { detail: 'bt' })); m.hidden = !abre; lg.setAttribute('aria-expanded', String(abre)); document.body.classList.toggle('bt-menu-aberto', abre); var ax = abre && document.querySelector('.asst.is-aberto .asst-x'); if (ax) { fechando = true; ax.click(); fechando = false; } return; }
@@ -202,15 +214,25 @@
   /* ---- avisos: botão com painel na barra inferior + aviso flutuante que desce depois que o Assistente fecha ---- */
   var SEV = { error: 'Erro', alert: 'Alerta', info: 'Informação' };
   function itemAviso(a, i, flut) {
-    var link = a.l ? '<a class="av-acao" href="#' + a.g + '" data-goto="' + a.g + '"' + (a.e ? ' data-etapa-ir="' + a.e + '"' : '') + '>' + a.l + '</a>' : '';
-    return '<div class="av-it" data-s="' + a.s + '"><span class="av-ic" aria-hidden="true"></span><div class="av-tx"><span class="av-t"><span class="sr-only">' + SEV[a.s] + ': </span>' + a.t + '</span><span class="av-d">' + a.d + '</span></div>' + link + '</div>';
+    var link = a.l ? '<a class="av-acao" href="#' + a.g + '" data-goto="' + a.g + '"' + (a.e ? ' data-etapa-ir="' + a.e + '"' : '') + '>' + a.l + '<svg class="av-seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M15 6l6 6-6 6"/></svg></a>' : '';
+    return '<div class="av-it" data-s="' + a.s + '"><div class="av-tx"><span class="av-t">' + a.t + '</span><span class="av-d">' + a.d + '</span>' + link + '</div></div>';
   }
   var FL = { i: 0, tm: 0, fechado: false };
   function desenhaAvisos(b) {
     var L = MSGX.lista || [], k = L.length + '|' + FL.i;
     var n = b.querySelector('.bt-sino-n'); if (n) { n.hidden = !L.length; n.textContent = L.length; }
     var p = b.querySelector('.bt-avisos');
-    if (p && p.__n !== L.length) { p.__n = L.length; p.innerHTML = '<div class="av-cab"><span class="av-tit">Avisos</span><span class="av-qt">' + L.length + '</span></div>' + L.map(function (a, i) { return itemAviso(a, i); }).join(''); }
+    if (p && !p.__ev) {
+      p.__ev = true; p.__tab = null;
+      p.addEventListener('click', function (e) { var tb = e.target.closest('.av-tab'); if (!tb) return; e.stopPropagation(); p.__tab = tb.getAttribute('data-s'); p.__n = -1; desenhaAvisos(b); });
+    }
+    if (p && p.__n !== L.length) {
+      p.__n = L.length;
+      var cont = { error: 0, alert: 0, info: 0 }; L.forEach(function (a) { cont[a.s]++; });
+      if (!p.__tab || !SEV[p.__tab]) p.__tab = cont.error ? 'error' : cont.alert ? 'alert' : 'info';
+      var itens = L.filter(function (a) { return a.s === p.__tab; });
+      p.innerHTML = '<div class="av-cab"><span class="av-tit">Avisos</span><div class="tabs size-s av-tabs" role="tablist" aria-label="Severidade">' + ['error', 'alert', 'info'].map(function (s) { return '<span class="tab av-tab" role="tab" tabindex="0" data-s="' + s + '" aria-selected="' + (s === p.__tab) + '"><span>' + SEV[s] + '<span class="av-tn">' + cont[s] + '</span></span></span>'; }).join('') + '</div></div><div class="av-lista" role="tabpanel">' + (itens.length ? itens.map(function (a, i) { return itemAviso(a, i); }).join('') : '<p class="av-vazio">Nenhum aviso de ' + SEV[p.__tab].toLowerCase() + '.</p>') + '</div>';
+    }
     var f = b.querySelector('.aviso-flut');
     if (!f) {
       f = document.createElement('div'); f.className = 'aviso-flut'; f.setAttribute('role', 'status'); f.setAttribute('aria-live', 'polite'); f.hidden = true;
@@ -228,7 +250,7 @@
   function desenhaFlut(f) {
     var L = MSGX.lista || [], a = L[FL.i]; if (!a) return;
     f.setAttribute('data-s', a.s);
-    f.innerHTML = '<span class="av-ic" aria-hidden="true"></span><div class="av-tx"><span class="av-t"><span class="sr-only">' + SEV[a.s] + ': </span>' + a.t + '</span><span class="av-d">' + a.d + '</span></div>' + (a.l ? '<a class="av-acao av-btn" href="#' + a.g + '" data-goto="' + a.g + '"' + (a.e ? ' data-etapa-ir="' + a.e + '"' : '') + '>' + a.l + '</a>' : '') + '<span class="fl-pag"><button type="button" class="fl-ant" aria-label="Aviso anterior"><span class="icone icone-caret-left" aria-hidden="true"></span></button><span class="fl-n">' + (FL.i + 1) + ' de ' + L.length + '</span><button type="button" class="fl-prox" aria-label="Próximo aviso"><span class="icone icone-caret-right" aria-hidden="true"></span></button></span><button type="button" class="fl-x" aria-label="Fechar aviso"><span aria-hidden="true">×</span></button>';
+    f.innerHTML = '<div class="av-tx"><span class="av-t">' + a.t + ' <span class="av-tag">' + SEV[a.s] + '</span></span><span class="av-d">' + a.d + '</span></div>' + (a.l ? '<a class="av-acao av-btn" href="#' + a.g + '" data-goto="' + a.g + '"' + (a.e ? ' data-etapa-ir="' + a.e + '"' : '') + '>' + a.l + '</a>' : '') + '<span class="fl-pag"><button type="button" class="fl-ant" aria-label="Aviso anterior"><span class="icone icone-caret-left" aria-hidden="true"></span></button><span class="fl-n">' + (FL.i + 1) + ' de ' + L.length + '</span><button type="button" class="fl-prox" aria-label="Próximo aviso"><span class="icone icone-caret-right" aria-hidden="true"></span></button></span><button type="button" class="fl-x" aria-label="Fechar aviso"><span aria-hidden="true">×</span></button>';
   }
   function mostraFlut() {
     if (document.body.classList.contains('bt-menu-aberto') || !(MSGX.lista || []).length) return;
@@ -259,7 +281,7 @@
       var ba = b.querySelector(".bt-asst") || b.__asst; // o campo do Assistente vive neste espaço e sobrevive à recriação da barra
       if (!ba) { ba = document.createElement("div"); ba.className = "bt-asst"; }
       b.__asst = ba;
-      b.innerHTML = '<div class="bt-esq"><a class="bt-logo" href="#01-inicio" data-goto="01-inicio" aria-label="Início"><img src="../../../../assets/logos/sittax/sittax-simbolo.svg" alt="" width="32" height="32"></a></div><div class="bt-dir">' + vh + '<div class="bt-sino-wrap"><button type="button" class="bt-sino" aria-label="Avisos" aria-haspopup="true" aria-expanded="false"><span class="icone-sino" aria-hidden="true"></span><span class="bt-sino-n" hidden></span></button><div class="bt-avisos" role="dialog" aria-label="Avisos" hidden></div></div><div class="bt-aj-wrap"><button type="button" class="bt-aj" aria-label="Ajustes" aria-haspopup="menu" aria-expanded="false"><span class="icone-ajustes" aria-hidden="true"></span><span>Ajustes</span></button><div class="bt-menu" role="menu" hidden><a role="menuitem" href="#05-escritorio" data-goto="05-escritorio">Escritório</a><a role="menuitem" href="#" data-bt-item="Cadastrar">Cadastrar</a><a role="menuitem" href="#" data-bt-item="Importar">Importar</a><a role="menuitem" href="#11-ajuda" data-goto="11-ajuda" data-bt-item="Ajuda">Ajuda</a><hr class="bt-sep" role="separator"><div class="bt-tema-gr" role="group" aria-labelledby="bt-tema-tit"><span class="bt-tema-rot" id="bt-tema-tit">Tema</span><span class="bt-temas"><button type="button" class="bt-tema" data-tema="azulado" aria-label="Lilás" title="Lilás"></button><button type="button" class="bt-tema" data-tema="palha" aria-label="Tech" title="Tech"></button><button type="button" class="bt-tema" data-tema="creme" aria-label="Pedra" title="Pedra"></button><button type="button" class="bt-tema" data-tema="oliva" aria-label="Alaranjado" title="Alaranjado"></button></span></div></div></div><span class="bt-av" aria-label="Usuário">' + (av ? av.textContent : "") + '</span></div>';
+      b.innerHTML = '<div class="bt-esq"><a class="bt-logo" href="#01-inicio" data-goto="01-inicio" aria-label="Início"><img src="../../../../assets/logos/sittax/sittax-simbolo.svg" alt="" width="32" height="32"></a></div><div class="bt-dir">' + vh + '<div class="bt-sino-wrap"><button type="button" class="bt-sino" aria-label="Avisos" aria-haspopup="true" aria-expanded="false"><span class="icone-sino" aria-hidden="true"></span><span>Avisos</span><span class="bt-sino-n" hidden></span></button><div class="bt-avisos" role="dialog" aria-label="Avisos" hidden></div></div><div class="bt-aj-wrap"><button type="button" class="bt-aj" aria-label="Ajustes" aria-haspopup="menu" aria-expanded="false"><span class="icone-ajustes" aria-hidden="true"></span><span>Ajustes</span></button><div class="bt-menu" role="menu" hidden><a role="menuitem" href="#05-escritorio" data-goto="05-escritorio">Escritório</a><a role="menuitem" href="#" data-bt-item="Cadastrar">Cadastrar</a><a role="menuitem" href="#" data-bt-item="Importar">Importar</a><a role="menuitem" href="#11-ajuda" data-goto="11-ajuda" data-bt-item="Ajuda">Ajuda</a><hr class="bt-sep" role="separator"><div class="bt-tema-gr" role="group" aria-labelledby="bt-tema-tit"><span class="bt-tema-rot" id="bt-tema-tit">Tema</span><span class="bt-temas"><button type="button" class="bt-tema" data-tema="palha" aria-label="Tech" title="Tech"></button><button type="button" class="bt-tema" data-tema="azulado" aria-label="Lilás" title="Lilás"></button><button type="button" class="bt-tema" data-tema="creme" aria-label="Pedra" title="Pedra"></button><button type="button" class="bt-tema" data-tema="oliva" aria-label="Alaranjado" title="Alaranjado"></button></span><span class="bt-tema-rot bt-modo-rot" id="bt-modo-tit">Modo</span><button type="button" class="bt-modo" data-modo="claro" aria-label="Modo claro (clique para o escuro)" title="Modo claro"><svg class="ic-sol" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ic-lua" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div></div></div><span class="bt-av" aria-label="Usuário">' + (av ? av.textContent : "") + '</span></div>';
       if (pm) { var c = pm.cloneNode(true), t = c.querySelector(".pm-t"); if (t) t.textContent = "78/128 empresas"; b.querySelector(".bt-esq").appendChild(c); }
       b.insertBefore(ba, b.querySelector(".bt-dir"));
     }
@@ -347,7 +369,7 @@
       var m0 = ms[0], t0 = m0.querySelector(".titulo"), d0 = m0.querySelector(".descricao"), l0 = m0.querySelector("a.link:not(.fechar-msg)");
       MSGX.lista = [
         { t: t0 ? t0.textContent.trim() : "", d: d0 ? d0.textContent.trim() : "", l: l0 ? l0.textContent.trim() : "", g: l0 ? l0.getAttribute("data-goto") : "", e: "", s: "error" },
-        { t: "3 certificados vencem em 15 dias", d: "Sem certificado válido a empresa não avança.", l: "Renovar certificados", g: "12-etapa-certificado", e: "Certificado digital", s: "alert" },
+        /* TESTE: avisos extras na aba Erro, só para ver a rolagem do painel (remover depois) */ { t: "2 notas rejeitadas na apuração de Mercado Boa Vista", d: "A SEFAZ recusou notas desta empresa; corrija e reenvie para seguir.", l: "Corrigir notas", g: "02-empresa", e: "", s: "error" }, { t: "3 notas rejeitadas na apuração de Padaria Pão Quente", d: "A SEFAZ recusou notas desta empresa; corrija e reenvie para seguir.", l: "Corrigir notas", g: "02-empresa", e: "", s: "error" }, { t: "4 notas rejeitadas na apuração de Farmácia Central", d: "A SEFAZ recusou notas desta empresa; corrija e reenvie para seguir.", l: "Corrigir notas", g: "02-empresa", e: "", s: "error" }, { t: "5 notas rejeitadas na apuração de Distribuidora Norte", d: "A SEFAZ recusou notas desta empresa; corrija e reenvie para seguir.", l: "Corrigir notas", g: "02-empresa", e: "", s: "error" }, { t: "6 notas rejeitadas na apuração de Oficina Rápida", d: "A SEFAZ recusou notas desta empresa; corrija e reenvie para seguir.", l: "Corrigir notas", g: "02-empresa", e: "", s: "error" }, { t: "7 notas rejeitadas na apuração de Auto Elétrica Silva", d: "A SEFAZ recusou notas desta empresa; corrija e reenvie para seguir.", l: "Corrigir notas", g: "02-empresa", e: "", s: "error" }, { t: "3 certificados vencem em 15 dias", d: "Sem certificado válido a empresa não avança.", l: "Renovar certificados", g: "12-etapa-certificado", e: "Certificado digital", s: "alert" },
         { t: "Prazos da EFD-Reinf atualizados", d: "O calendário fiscal de dezembro tem novas datas de entrega.", l: "Ver vencimentos", g: "01-inicio", e: "", s: "info" }
       ];
       MSGX.i = 0;

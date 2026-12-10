@@ -182,17 +182,21 @@
   }
 
   function chip() {
-    var t = tela(); if (!t) return;
+    ['02-empresa', '04-empresa-ajuste'].forEach(function (sid) { chipEm(document.querySelector('[data-screen="' + sid + '"]'), sid !== '02-empresa'); });
+  }
+  function chipEm(t, fora) {
+    if (!t) return;
     var emp = t.querySelector('.le-emp'); if (!emp) return;
     if (emp.parentNode.querySelector('.cert-chip')) return;
-    var c = document.createElement('span'); c.className = 'cert-chip'; c.tabIndex = 0; c.setAttribute('data-ex-abre', 'certificado');
+    var c = document.createElement('span'); c.className = 'cert-chip'; c.tabIndex = 0; if (fora) c.setAttribute('data-goto', '02-empresa'); c.setAttribute('data-ex-abre', 'certificado');
     c.innerHTML = '<span class="tags type-success">' + ic.escudo + '<span class="cert-txt">Certificado válido</span></span><span class="cert-tip" role="tooltip"><b>Certificado válido</b>Vence em 14/06/2027 · e-CNPJ A1<br><a href="#" data-ex-abre="certificado">Alterar certificado</a><a href="#" data-ex-abre="certificado">Detalhes</a></span>';
+    if (fora) c.querySelectorAll('[data-ex-abre]').forEach(function (x) { x.setAttribute('data-goto', '02-empresa'); });
     emp.insertAdjacentElement('afterend', c);
   }
 
   document.addEventListener('click', function (e) {
     var ab = e.target.closest('[data-ex-abre]');
-    if (ab) { e.preventDefault(); if (ab.getAttribute('data-ex-abre') === 'info') estado.edita = null; mostra(ab.getAttribute('data-ex-abre')); return; }
+    if (ab) { e.preventDefault(); if (ab.hasAttribute('data-goto')) manter = true; if (ab.getAttribute('data-ex-abre') === 'info') estado.edita = null; mostra(ab.getAttribute('data-ex-abre')); return; }
     var ed = e.target.closest('[data-ex-edita]');
     if (ed) { estado.edita = ed.getAttribute('data-ex-edita'); mostra('info'); window.scrollTo(0, 0); return; }
     if (e.target.closest('[data-ex-cancela]')) { estado.edita = null; mostra('info'); return; }
@@ -208,7 +212,7 @@
     if (e.target.closest('[data-ex-limpa]')) { ARQS = []; mostra('enviar'); return; }
     if (e.target.closest('[data-ex-envia]')) { var n0 = ARQS.length; ARQS = []; mostra('enviar'); enviado = n0; mostra('enviar'); return; }
     var ig = e.target.closest('[data-emp-acao="ignorar"]');
-    if (ig) { e.preventDefault(); confirmaIgnorar(); return; }
+    if (ig) { e.preventDefault(); confirmaIgnorar(window.__avancarIgnorando); return; }
     var ea = e.target.closest('[data-emp-acao]');
     if (ea) { var tp = ea.getAttribute('data-emp-acao'); if (tp === 'info') estado.edita = null; mostra(VIS[tp] ? tp : null); if (ea.hasAttribute('data-goto')) manter = true; return; }
     if (e.target.closest('[data-ex-volta]')) { mostra(null); return; }
@@ -226,17 +230,20 @@
 
   /* alerta de confirmação de "Ignorar pendências e avançar" */
   function fechaDlg() { var d = document.getElementById('ex-dlg'); if (d) d.remove(); }
-  function confirmaIgnorar() {
-    fechaDlg();
-    var et = window.__nomeEtapaAtual ? window.__nomeEtapaAtual() : 'esta etapa', d = document.createElement('div');
+  var aoConfirmar = null;
+  function confirmaIgnorar(cb) {
+    fechaDlg(); aoConfirmar = cb || window.__ignorarEtapa;
+    var et = window.__nomeEtapaAtual ? window.__nomeEtapaAtual() : 'esta etapa', n = window.__pendenciasEtapa ? window.__pendenciasEtapa() : 0, d = document.createElement('div');
+    var pend = n > 0 ? 'Ainda ' + (n === 1 ? 'há <b>1 pendência</b>' : 'há <b>' + n + ' pendências</b>') + ' em <b>' + esc(et) + '</b> de ' + esc(nomeEmp()) + '.' : 'As pendências de <b>' + esc(et) + '</b> de ' + esc(nomeEmp()) + ' ficarão sem resolver.';
     d.id = 'ex-dlg'; d.className = 'ex-dlg';
-    d.innerHTML = '<div class="ex-dlg-cx" role="alertdialog" aria-modal="true" aria-labelledby="ex-dlg-t"><h2 id="ex-dlg-t">Ignorar pendências e avançar?</h2><p>As pendências de <b>' + esc(et) + '</b> de ' + esc(nomeEmp()) + ' ficarão sem resolver e a empresa seguirá para a próxima etapa. Você pode voltar a esta etapa depois.</p><div class="ex-rodape" style="border:0;margin:0;padding:0">' + btn('Cancelar', S, 'data-ex-dlg="nao"') + btn('Ignorar e avançar', P, 'data-ex-dlg="sim"') + '</div></div>';
+    d.innerHTML = '<div class="ex-dlg-cx" role="alertdialog" aria-modal="true" aria-labelledby="ex-dlg-t"><h2 id="ex-dlg-t">Ignorar pendências e continuar?</h2><p>' + pend + ' Deseja ignorá-las e continuar assim mesmo? A etapa fica marcada em amarelo e você pode voltar a ela depois.</p><div class="ex-rodape" style="border:0;margin:0;padding:0">' + btn('Cancelar', S, 'data-ex-dlg="nao"') + btn('Ignorar e continuar', P, 'data-ex-dlg="sim"') + '</div></div>';
     document.body.appendChild(d);
     var b = d.querySelector('[data-ex-dlg="sim"]'); if (b) b.focus();
   }
+  window.__confirmaIgnorar = confirmaIgnorar;
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ex-dlg]'), d = document.getElementById('ex-dlg');
-    if (b) { var sim = b.getAttribute('data-ex-dlg') === 'sim'; fechaDlg(); if (sim) { if (window.__ignorarEtapa) window.__ignorarEtapa(); else if (window.__avancarEmpresa) window.__avancarEmpresa(); } return; }
+    if (b) { var sim = b.getAttribute('data-ex-dlg') === 'sim'; fechaDlg(); var cb = aoConfirmar; aoConfirmar = null; if (sim && cb) cb(); return; }
     if (d && e.target === d) fechaDlg();
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechaDlg(); });

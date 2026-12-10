@@ -2030,3 +2030,88 @@ body.lay2 .barra-topo .nav-etapas:not(#_):not(#__) { display: none; }
 body.lay2 .passo-card .ach-ic:not(#_) { display: none; }
 body.lay2 .passo-card .achado .ach-sev:not(#_) { flex: none; }
 body.lay2 .passo-card .achado.is-feito .ach-sev:not(#_) { display: none; }
+
+/* Etapa seguida com pendências: bolinha e texto em amarelo, com pisca suave para indicar que há pendência ali */
+@keyframes etapa-pisca { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+body.lay2 .faixa-etapas .le-it.ign .le-pt:not(#_):not(#__) { background: var(--surface-warning); border-color: var(--surface-warning); box-shadow: 0 0 0 3px color-mix(in srgb, var(--surface-warning) 30%, transparent); animation: etapa-pisca 1.8s ease-in-out infinite; }
+body.lay2 .faixa-etapas .le-it.ign a:not(#_):not(#__), body.lay2 .faixa-etapas .le-it.ign .le-n:not(#_):not(#__) { color: color-mix(in srgb, var(--typography-warning-dark) 55%, black); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { body.lay2 .faixa-etapas .le-it.ign .le-pt { animation: none; } }
+
+/* Sino de avisos com label, no mesmo padrão do botão Ajustes */
+body.lay2 .barra-topo .bt-sino:not(#_) { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--spacing-min); width: auto; height: auto; padding: var(--spacing-min) var(--spacing-tiny); border-radius: var(--radius-tiny); font: 600 12px/1.2 var(--font-base); }
+body.lay2 .barra-topo .bt-sino .bt-sino-n:not(#_) { top: 0; right: calc(50% - 22px); }
+body.lay2 .barra-topo .bt-sino .icone-sino:not(#_) { width: 16px; height: 16px; }
+body.lay2 .barra-topo .bt-sino .bt-sino-n:not(#_) { right: calc(50% - 20px); }
+
+/* Popovers (menu Ajustes, avisos do sino, anexos do Assistente, ordenação): fundo invertido, em vidro escuro. Janelas, modais e alertas não mudam. */
+body.lay2 .barra-topo .bt-menu:not(#_), body.lay2 .barra-topo .bt-avisos:not(#_), body.lay2 .asst-menu-anx:not(#_), body.lay2 .menu-ord:not(#_) {
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: linear-gradient(135deg, rgba(40, 39, 46, .94), rgba(24, 23, 30, .9) 50%, rgba(40, 39, 46, .92));
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 1px rgba(255, 255, 255, .06), 0 16px 32px -10px rgba(30, 28, 40, .5);
+  color: var(--typography-white);
+}
+body.lay2 .barra-topo .bt-menu a:not(#_), body.lay2 .asst-menu-anx button:not(#_), body.lay2 .menu-ord button:not(#_) { color: var(--typography-white); }
+body.lay2 .barra-topo .bt-menu a:not(#_):hover, body.lay2 .barra-topo .bt-menu a:not(#_):focus-visible, body.lay2 .asst-menu-anx button:not(#_):hover, body.lay2 .asst-menu-anx button:not(#_):focus-visible, body.lay2 .menu-ord button:not(#_):hover, body.lay2 .menu-ord button:not(#_):focus-visible { background: rgba(255, 255, 255, .14); }
+.bt-menu .bt-sep:not(#_) { border-top-color: rgba(255, 255, 255, .18); }
+body.lay2 .asst-menu-anx .mn-tit:not(#_), body.lay2 .asst-menu-anx .mn-tx small:not(#_) { color: color-mix(in srgb, var(--typography-white) 72%, transparent); }
+body.lay2 .asst-menu-anx .mn-ic:not(#_) { background: rgba(255, 255, 255, .14); color: var(--typography-white); }
+body.lay2 .menu-ord button[aria-checked="true"]:not(#_), body.lay2 .menu-ord button[aria-checked="true"]:not(#_)::after { color: var(--typography-white); }
+.bt-avisos .av-tit:not(#_), .bt-avisos .av-t:not(#_), .bt-avisos .av-acao:not(#_) { color: var(--typography-white); }
+.bt-avisos .av-d:not(#_) { color: color-mix(in srgb, var(--typography-white) 82%, transparent); }
+.bt-avisos .av-it + .av-it:not(#_) { border-top-color: rgba(255, 255, 255, .16); }
+.bt-avisos .av-acao.av-btn:not(#_) { background: var(--typography-white); color: var(--typography-black); }
+.bt-avisos [data-s="alert"] > .av-ic:not(#_) { background: var(--surface-warning); }
+
+/* Botão de modo (sol/lua) ao lado do Tema: o ícone muda conforme o modo; o visual escuro ainda não foi implementado */
+.bt-modo { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-max); background: transparent; color: inherit; cursor: pointer; }
+.bt-modo:hover { background: rgba(127, 126, 128, .2); }
+.bt-modo:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.bt-modo .ic-lua, .bt-modo[data-modo="escuro"] .ic-sol { display: none; }
+.bt-modo[data-modo="escuro"] .ic-lua { display: block; }
+.bt-tema-gr .bt-temas { margin-left: auto; margin-right: var(--spacing-tiny); }
+.bt-menu .bt-tema-rot:not(#_) { color: color-mix(in srgb, var(--typography-white) 72%, transparent); }
+.bt-menu .bt-tema:not(#_) { border-color: rgba(255, 255, 255, .5); }
+.bt-menu .bt-tema[aria-pressed="true"]:not(#_) { box-shadow: 0 0 0 2px rgba(24, 23, 30, 1), 0 0 0 4px var(--typography-white); }
+.bt-menu .bt-modo:not(#_) { border-color: rgba(255, 255, 255, .4); }
+
+/* severidade em tag ao lado do título (substitui o ícone redondo) */
+.av-ic:not(#_) { display: none; }
+.av-tag:not(#_) { display: inline-block; margin-left: var(--spacing-tiny); height: 20px; padding: 0 var(--spacing-tiny); border-radius: var(--radius-tiny); font: 400 12px/20px var(--font-base); vertical-align: 1px; background: var(--surface-neutral-contrast); color: var(--typography-neutral-dark); }
+[data-s="error"] .av-tag:not(#_) { background: var(--surface-error-contrast); color: var(--typography-error-dark); }
+[data-s="alert"] .av-tag:not(#_) { background: var(--surface-warning-contrast); color: var(--typography-warning-dark); }
+.bt-menu .bt-tema-gr:not(#_) { flex-wrap: nowrap; gap: var(--spacing-tiny); }
+.bt-menu .bt-tema-gr .bt-temas:not(#_) { gap: var(--spacing-tiny); margin-left: auto; margin-right: 0; }
+.bt-menu .bt-tema-gr .bt-modo:not(#_) { flex: none; margin-left: var(--spacing-tiny); }
+/* rótulo "Tema" e botão de modo na mesma linha; as cores logo abaixo */
+.bt-menu .bt-tema-gr:not(#_) { display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: var(--spacing-tiny); }
+.bt-menu .bt-tema-gr .bt-tema-rot:not(#_) { grid-column: 1; grid-row: 1; }
+.bt-menu .bt-tema-gr .bt-modo:not(#_) { grid-column: 2; grid-row: 1; margin: 0; }
+.bt-menu .bt-tema-gr .bt-temas:not(#_) { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+
+/* "Tema" e "Modo" como títulos na mesma linha; cores e botão de modo abaixo, cada um sob o seu título */
+.bt-menu .bt-tema-gr .bt-modo-rot:not(#_) { grid-column: 2; grid-row: 1; justify-self: center; }
+.bt-menu .bt-tema-gr .bt-modo:not(#_) { grid-column: 2; grid-row: 2; justify-self: center; }
+.bt-menu .bt-tema-gr .bt-temas:not(#_) { grid-column: 1; grid-row: 2; }
+/* tags de severidade: mesmo padrão das tags da tela inicial (20px, fonte 12px, raio tiny, fundo contrast + texto dark) */
+body.lay2 .passo-card .achado .tags.ach-sev:not(#_) { height: 20px; min-height: 0; padding: 0 var(--spacing-tiny); font-size: 12px; line-height: 20px; }
+body.lay2 .passo-card .achado .tags.ach-sev.type-error:not(#_) { background: var(--surface-error-contrast); color: var(--typography-error-dark); }
+body.lay2 .passo-card .achado .tags.ach-sev.type-alert:not(#_) { background: var(--surface-warning-contrast); color: var(--typography-warning-dark); }
+
+/* painel de avisos, proposta A: o link de ação fica abaixo do texto, alinhado à esquerda, e o texto usa a largura toda */
+.bt-avisos .av-tx .av-acao:not(#_) { align-self: flex-start; margin-top: var(--spacing-tiny); }
+
+/* painel de avisos: tabs por severidade na linha do título, altura fixa e rolagem na lista */
+body.lay2 .barra-topo .bt-avisos:not(#_) { width: 440px; height: 400px; }
+.bt-avisos .av-cab:not(#_) { justify-content: space-between; flex: none; }
+.bt-avisos .av-tabs:not(#_) { flex: none; }
+.bt-avisos .av-tab:not(#_) { color: var(--typography-white); }
+.bt-avisos .av-tab:hover > span:not(#_) { background: rgba(255, 255, 255, .14); color: var(--typography-white); }
+.bt-avisos .av-tab[aria-selected="true"] > span:not(#_) { background: var(--typography-white); color: var(--typography-black); }
+.bt-avisos .av-tn:not(#_) { font: 400 12px/20px var(--font-base); opacity: .8; }
+.bt-avisos .av-lista:not(#_) { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .35) transparent; }
+.bt-avisos .av-vazio:not(#_) { margin: 0; padding: var(--spacing-default) var(--spacing-small); font: 400 13px/18px var(--font-base); color: color-mix(in srgb, var(--typography-white) 72%, transparent); }
+.av-acao:not(#_):has(.av-seta) { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.av-acao .av-seta:not(#_) { flex: none; }
+.av-acao:not(#_):has(.av-seta):hover { text-decoration: underline; }
+/* tabs do painel: mesmo componente do cadastro (.tabs.size-s do kit), só com as cores invertidas */
+.bt-avisos .av-tn:not(#_) { margin-left: var(--spacing-tiny); }

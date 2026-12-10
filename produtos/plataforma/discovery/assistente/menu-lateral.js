@@ -307,12 +307,7 @@
   function todas() { progressoMes(); document.querySelectorAll('[data-screen].is-active').forEach(function (t) { monta(t); posiciona(t); }); }
 
   /* Ignorar pendências e avançar: resolve os achados em aberto da etapa e segue para a próxima (chamado após a confirmação) */
-  window.__ignorarEtapa = function () {
-    var tl0 = document.querySelector('[data-screen="02-empresa"]'); if (!tl0) return;
-    tl0.querySelectorAll('.achado:not(.is-feito) [data-r="aceitar"], .achado:not(.is-feito) [data-r="resolver"]').forEach(function (bt) { if (!bt.closest('.achado.is-feito')) bt.click(); });
-    var bc = tl0.querySelector('#b-cont'); if (bc && bc.getAttribute('aria-disabled') !== 'true') bc.click();
-    window.scrollTo(0, 0); setTimeout(todas, 80);
-  };
+  window.__ignorarEtapa = function () { if (window.__avancarIgnorando) window.__avancarIgnorando(); setTimeout(todas, 80); };
   document.addEventListener('click', function (e) {
     var ea = e.target.closest('[data-emp-acao]');
     if (ea) {
