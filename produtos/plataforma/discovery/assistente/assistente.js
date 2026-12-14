@@ -1,6 +1,6 @@
 /* [PROPOSTA] Assistente da Plataforma Sittax (simulação para validação).
    Não chama IA de verdade: reconhece alguns pedidos por palavras e responde como um agente responderia.
-   Configuração por proposta em window.ASSISTENTE = { dicas: {tela: {t, s}}, passo, esteira, ajustes }. */
+   Configuração por proposta em window.ASSISTENTE = { dicas: {tela: {t, s}}, passo, roteiro, ajustes }. */
 (function () {
   var C = window.ASSISTENTE || {}, D = C.dicas || {};
   var E = { pend: 3, notas: false, apurado: false, guia: false, enviado: false, oferta: null, aberto: false, tela: null, ctx: '', ctxEmp: false, etapa: '', feitas: 0, pend0: 3, perfil: null };
@@ -24,6 +24,16 @@
     '</div>';
   var msgs = no.querySelector('.asst-msgs'), chips = no.querySelector('.asst-chips'), form = no.querySelector('form'), campo = form.querySelector('textarea'), arquivo = form.querySelector('.asst-arquivo'), clipe = form.querySelector('.asst-clipe'), anexosEl = form.querySelector('.asst-anexos'), anexos = [];
 
+  /* as sugestões ficam dentro da caixa de mensagens, no fim da conversa; a escolhida fica registrada e as outras somem */
+  var filaEl = no.querySelector('.asst-fila'); msgs.appendChild(filaEl);
+  function congela(b) {
+    if (filaEl.parentNode !== msgs) return;
+    var c = filaEl.cloneNode(true), orig = [].slice.call(chips.children);
+    c.classList.add('is-escolhida'); c.removeAttribute('hidden');
+    [].slice.call(c.querySelector('.asst-chips').children).forEach(function (n, i) { if (n.classList.contains('asst-chip') && orig[i] !== b) n.remove(); });
+    c.querySelectorAll('.fl-nav').forEach(function (n) { n.remove(); });
+    msgs.insertBefore(c, filaEl); rola();
+  }
   if (BARRA) no.classList.add('asst-barra');
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
   no.querySelector('.asst-cab .tit').insertAdjacentElement('afterend', no.querySelector('.asst-ctx-det')); // a etapa atual fica ao lado do título
@@ -39,7 +49,7 @@
       });
       m.appendChild(a);
     }
-    msgs.appendChild(m); rola(); return m;
+    msgs.insertBefore(m, filaEl); rola(); return m;
   }
   function trabalha(texto, ms, depois) {
     var m = add('', '<span class="asst-trab"><i></i><i></i><i></i><span>' + texto + '</span></span>');
@@ -56,12 +66,12 @@
 
   /* ---- Agente na barra: a jornada é conduzida por ele ----
      fila() lista o que o agente propõe agora (resolver, seguir, sugerir); a primeira vira o botão do campo e todas aparecem na janela */
-  /* etapas da esteira (nomes longos de MF.PENDENTES); a tabela do Início usa nomes curtos */
-  function etapasEsteira() { return Object.keys((window.MF && window.MF.PENDENTES) || {}); }
-  function chaveEtapa(n) { var l = etapasEsteira(), i = l.indexOf(n); if (i < 0) l.forEach(function (k, x) { if (i < 0 && (k.indexOf(n) === 0 || n.indexOf(k) === 0)) i = x; }); return i; }
-  function proxEtapa(n) { var l = etapasEsteira(), i = chaveEtapa(n); return i >= 0 && i + 1 < l.length ? l[i + 1] : null; }
+  /* etapas do roteiro (nomes longos de MF.PENDENTES); a tabela do Início usa nomes curtos */
+  function etapasRoteiro() { return Object.keys((window.MF && window.MF.PENDENTES) || {}); }
+  function chaveEtapa(n) { var l = etapasRoteiro(), i = l.indexOf(n); if (i < 0) l.forEach(function (k, x) { if (i < 0 && (k.indexOf(n) === 0 || n.indexOf(k) === 0)) i = x; }); return i; }
+  function proxEtapa(n) { var l = etapasRoteiro(), i = chaveEtapa(n); return i >= 0 && i + 1 < l.length ? l[i + 1] : null; }
   function cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
-  /* tarefas das empresas que seguem a esteira simples: resolver o que está pendente e avançar de etapa */
+  /* tarefas das empresas que seguem o roteiro simples: resolver o que está pendente e avançar de etapa */
   function resolverEtapa() {
     var pr = E.perfil || {};
     trabalha('Resolvendo: ' + (pr.precisa || 'a pendência') + '…', 1300, function () {
@@ -101,7 +111,7 @@
       l.push({ tipo: 'Resolver', c: 'Refazer a apuração da Auto Peças Santos', t: 'Auto Peças Santos: uma nota foi cancelada depois da apuração e é preciso refazê-la', fn: function () { ir('02-empresa'); } });
       l.push({ tipo: 'Seguir', c: 'Abrir a Mercado Boa Vista', t: 'Sua próxima tarefa: Mercado Boa Vista Ltda, notas de saída com 3 avisos', fn: function () { ir('02-empresa'); } });
     } else {
-      l.push({ tipo: 'Sugestão', c: 'Personalizar uma empresa', t: 'Ajustar a esteira só para uma empresa, sem mudar a do escritório', fn: function () { ir('04-empresa-ajuste'); } });
+      l.push({ tipo: 'Sugestão', c: 'Personalizar uma empresa', t: 'Ajustar o roteiro só para uma empresa, sem mudar a do escritório', fn: function () { ir('04-empresa-ajuste'); } });
     }
     if (!E.lembrar) l.push({ tipo: 'Sugestão', c: 'Lembrar do certificado', t: 'O certificado da Transportadora Rota Sul vence em 9 dias: posso avisar você amanhã', fn: function () { E.lembrar = true; add('asst-ok', 'Combinado, aviso você amanhã sobre o certificado da <b>Transportadora Rota Sul</b>.'); } });
     l.push({ tipo: 'Sugestão', c: 'Explicar este passo', t: 'Explicar o que fazer neste passo', fn: explicaTela });
@@ -118,7 +128,7 @@
       var b = document.createElement('button'); b.type = 'button'; b.className = 'asst-chip tarefa' + (i === 0 ? ' prim' : '');
       var tk = x.tipo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), gl = { resolver: '!', seguir: '→', sugestao: '✦' }[tk] || '•';
       b.innerHTML = '<span class="ic ic-' + tk + '" aria-hidden="true">' + gl + '</span><span class="cx"><span class="tp tp-' + tk + '">' + x.tipo + '</span><span class="tx">' + esc(x.t) + '</span></span><span class="go" aria-hidden="true">→</span>';
-      b.addEventListener('click', function () { abre(true); x.fn(); }); chips.appendChild(b);
+      b.addEventListener('click', function () { congela(b); abre(true); x.fn(); }); chips.appendChild(b);
     });
   }
   /* linha de contexto da empresa: etapa atual e o que está pendente */
@@ -158,7 +168,7 @@
       var b = document.createElement('button'); b.type = 'button'; b.className = 'asst-chip tarefa' + (i === 0 ? ' prim' : '');
       var tk = x.tipo.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''), gl = { resolver: '!', seguir: '→', sugestao: '✦' }[tk] || '•';
       b.innerHTML = '<span class="ic ic-' + tk + '" aria-hidden="true">' + gl + '</span><span class="cx"><span class="tp tp-' + tk + '">' + x.tipo + '</span><span class="tx">' + esc(x.t) + '</span></span><span class="go" aria-hidden="true">→</span>';
-      b.addEventListener('click', function () { abre(true); x.fn(); }); chips.appendChild(b);
+      b.addEventListener('click', function () { congela(b); abre(true); x.fn(); }); chips.appendChild(b);
     });
   }
   /* o campo vive na barra inferior da tela ativa (a barra é recriada por tela) */
@@ -251,9 +261,9 @@
     if (/(apur|calcul)/.test(s)) return apurar();
     if (/(enviar|mandar|manda).*(cliente)|envie/.test(s)) return enviarCliente();
     if (/(guia|documento|relatorio|pdf|boleto|das\b)/.test(s)) return gerarGuia();
-    if (/(esteira|rotina|ordem|etapa|desligar|pular)/.test(s))
-      return add('', 'A ' + (C.rotulo || 'esteira') + ' é do <b>escritório</b> e vale para todas as empresas. Só abro a tela, a alteração é sua.', [
-        { l: 'Abrir a configuração do escritório', fn: function () { ir(C.esteira); } },
+    if (/(roteiro|rotina|ordem|etapa|desligar|pular)/.test(s))
+      return add('', 'A ' + (C.rotulo || 'roteiro') + ' é do <b>escritório</b> e vale para todas as empresas. Só abro a tela, a alteração é sua.', [
+        { l: 'Abrir a configuração do escritório', fn: function () { ir(C.roteiro); } },
         { l: 'Ajustar só esta empresa', sec: true, fn: function () { ir(C.ajustes); } }]);
     if (/(difal|protege|\bst\b|substituicao)/.test(s))
       return add('asst-dica', '<span class="rot">O que é</span>O <b>DIFAL</b> é a diferença de alíquota nas vendas para outro estado. A <b>ST</b> (substituição tributária) antecipa o imposto de toda a cadeia, e o <b>Protege</b> vale para quem tem benefício fiscal em Goiás. A plataforma calcula os três e você só confere.');
@@ -300,7 +310,7 @@
     texto = (texto || '').trim(); var an = anexos.slice(); if (!texto && !an.length) return;
     var m = document.createElement('div'); m.className = 'asst-m eu'; m.textContent = texto;
     an.forEach(function (n) { var c = document.createElement('span'); c.className = 'asst-anx eu'; c.textContent = '📎 ' + n; m.appendChild(c); });
-    msgs.appendChild(m); rola();
+    msgs.insertBefore(m, filaEl); rola();
     campo.value = ''; anexos = []; pintaAnexos(); ajusta();
     if (BARRA) { abre(true); no.classList.add('is-conversa'); if (!no.classList.contains('is-grande')) transita(function () { no.classList.add('is-grande'); }); } // ao enviar, a janela passa a ocupar 1/3 da tela
     expande(); setTimeout(function () { if (an.length) recebeuAnexos(an); else responde(texto); }, 350);
@@ -360,7 +370,7 @@
   var CAMPOS = ['pend', 'pend0', 'notas', 'apurado', 'guia', 'enviado', 'oferta', 'etapa', 'feitas', 'perfil'], ESTADOS = {}, ctxEl = no.querySelector('.asst-ctx');
   function ctxDe(id) {
     if (id === '01-inicio') return { t: 'Todas as empresas', r: 'Visão', emp: false };
-    if (id === '03-config') return { t: 'Esteira do escritório', r: 'Escopo', emp: false };
+    if (id === '03-config') return { t: 'Roteiro do escritório', r: 'Escopo', emp: false };
     if (id === '05-escritorio') return { t: 'Escritório', r: 'Escopo', emp: false };
     var h = document.querySelector('[data-screen="02-empresa"] .title-bar-hub h1');
     return { t: (h && h.textContent.trim()) || 'Empresa', r: 'Empresa', emp: true };
@@ -377,7 +387,7 @@
   }
   function estadoInicial(nome) {
     var p = perfilDe(nome) || { sit: '', precisa: '', etapa: 'Notas de saída', feitas: 1 };
-    var longa = etapasEsteira()[chaveEtapa(p.etapa)] || p.etapa;
+    var longa = etapasRoteiro()[chaveEtapa(p.etapa)] || p.etapa;
     var num = (p.precisa.match(/(\d+)\s+(avisos?|pendências?|notas?)/) || [])[1];
     var pend = /nada por enquanto|ok final/i.test(p.precisa) ? 0 : num ? parseInt(num, 10) : (/precisa|urgente/i.test(p.sit) ? 1 : 0);
     if (/boa vista/i.test(nome)) pend = 3;
@@ -390,7 +400,7 @@
     var d = ESTADOS[c.t] || (c.emp ? estadoInicial(c.t) : { pend: 0, pend0: 0, notas: false, apurado: false, guia: false, enviado: false, oferta: null, etapa: '', feitas: 0, perfil: null });
     CAMPOS.forEach(function (k) { E[k] = d[k]; }); E.ctx = c.t; E.ctxEmp = c.emp;
     ctxEl.querySelector('.ct-n').textContent = c.t; ctxEl.classList.toggle('ct-emp', c.emp);
-    campo.placeholder = c.emp ? 'Pergunte ao assistente sobre ' + c.t : id === '01-inicio' ? 'Pergunte ao assistente sobre qualquer empresa' : 'Pergunte ao assistente sobre a esteira do escritório';
+    campo.placeholder = c.emp ? 'Pergunte ao assistente sobre ' + c.t : id === '01-inicio' ? 'Pergunte ao assistente sobre qualquer empresa' : 'Pergunte ao assistente sobre o roteiro do escritório';
     agChave = ''; pintaCtx();
     if (!primeira) { var dd = c.emp ? descCtx() : null; add('asst-ctx-msg', 'Agora em <b>' + esc(c.t) + '</b>' + (dd ? ' · etapa <b>' + esc(dd.etapa) + '</b> · ' + (dd.pend ? 'pendente: ' + esc(dd.pend) : 'sem pendências') : '')); }
   }
@@ -474,7 +484,7 @@
   sync(); setInterval(sync, 400);
   /* ao carregar a tela inicial o agente se apresenta e depois de alguns segundos se recolhe; só fica aberto se o cursor estiver no campo de digitação */
   function fechaAuto() { if (autoAberto && E.aberto && document.activeElement !== campo) abre(false); }
-  if (BARRA) setTimeout(function () { if (!E.aberto && E.tela === '01-inicio') { abre(true, true); setTimeout(fechaAuto, 6000); } }, 1500);
+  if (BARRA) setTimeout(function () { if (!E.aberto && E.tela === '01-inicio' && !window.__guiaAtivo) { abre(true, true); setTimeout(fechaAuto, 6000); } }, 1500);
   campo.addEventListener('blur', function () { if (autoAberto) setTimeout(fechaAuto, 600); });
   window.addEventListener('hashchange', sync);
 })();

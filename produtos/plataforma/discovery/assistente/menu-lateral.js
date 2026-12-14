@@ -26,7 +26,7 @@
     t = t.toLowerCase();
     if (/empresa/.test(t)) return 'building';
     if (/vencimento|prazo/.test(t)) return 'cal';
-    if (/esteira|rotina|ajuste|passos da/.test(t)) return 'sliders';
+    if (/roteiro|rotina|ajuste|passos da/.test(t)) return 'sliders';
     if (/plataforma fez|feito|hoje/.test(t)) return 'check';
     if (/certificado/.test(t)) return 'shield';
     if (/equipe|respons/.test(t)) return 'users';
@@ -84,9 +84,9 @@
   }
   /* Ações da tela: o que dá para fazer nela agora (botões e links de ação visíveis), com rótulo claro */
   var ROT = {
-    'começar': 'Começar próxima tarefa', 'esteira do escritório': 'Ajustar a esteira do escritório', 'rotina do escritório': 'Ajustar a rotina do escritório',
+    'começar': 'Começar próxima tarefa', 'roteiro do escritório': 'Ajustar o roteiro do escritório', 'rotina do escritório': 'Ajustar a rotina do escritório',
     'ajustes desta empresa': 'Ajustar só esta empresa', 'restaurar padrão': 'Restaurar o padrão', 'voltar ao recomendado': 'Voltar ao recomendado',
-    'abrir a esteira do escritório': 'Abrir a esteira do escritório', 'continuar': 'Continuar para o próximo passo', 'voltar': 'Voltar ao passo anterior'
+    'abrir o roteiro do escritório': 'Abrir o roteiro do escritório', 'continuar': 'Continuar para o próximo passo', 'voltar': 'Voltar ao passo anterior'
   };
   var IGNORA = /^(abrir|ver empresa|entendi|baixar pdf|mostrar|desfazer|ajuda)$/i;
   function visivel(el) {
@@ -110,8 +110,8 @@
     return '';
   }
   window.MF = { PENDENTES: PENDENTES, etapaDaTela: etapaDaTela, EMPR: EMPR };
-  /* Passos da esteira (telas de Esteira/Ajustes): cada passo vira item do menu e rola até a linha dele */
-  function passosEsteira(tela) {
+  /* Passos do roteiro (telas de Roteiro/Ajustes): cada passo vira item do menu e rola até a linha dele */
+  function passosRoteiro(tela) {
     var out = [], vistos = {};
     tela.querySelectorAll('.cfg-linha, .cfg-p, .cfg-l').forEach(function (l) {
       if (l.offsetParent === null) return;
@@ -180,11 +180,11 @@
       });
     } else {
       var etapa = tela.getAttribute('data-etapa') || '';
-      var pe = passosEsteira(tela), inicio = tela.getAttribute('data-screen') === '01-inicio' || !!etapa;
-      // Tela inicial e telas de etapa: as etapas da esteira padrão, com as empresas pendentes de cada uma
+      var pe = passosRoteiro(tela), inicio = tela.getAttribute('data-screen') === '01-inicio' || !!etapa;
+      // Tela inicial e telas de etapa: as etapas do roteiro padrão, com as empresas pendentes de cada uma
       if (!pe.length && inicio) pe = Object.keys(PENDENTES).map(function (n) { return { t: n, off: false, g: '' }; });
-      var sc = secoes(tela).filter(function (x) { return !(pe.length && /^passos da esteira$/i.test(x.t)); });
-      var LAY2 = document.body.classList.contains('lay2'), temLinhas = passosEsteira(tela).length > 0;
+      var sc = secoes(tela).filter(function (x) { return !(pe.length && /^passos do roteiro$/i.test(x.t)); });
+      var LAY2 = document.body.classList.contains('lay2'), temLinhas = passosRoteiro(tela).length > 0;
       // Estrutura nova: as etapas viram a linha do tempo no topo; aqui entram as outras empresas com pendência na etapa atual
       var ehAjusteEmp = tela.getAttribute('data-screen') === '04-empresa-ajuste';
       if (LAY2 && (!temLinhas || ehAjusteEmp)) {
