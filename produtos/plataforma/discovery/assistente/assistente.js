@@ -1,6 +1,6 @@
 /* [PROPOSTA] Assistente da Plataforma Sittax (simulação para validação).
    Não chama IA de verdade: reconhece alguns pedidos por palavras e responde como um agente responderia.
-   Configuração por proposta em window.ASSISTENTE = { dicas: {tela: {t, s}}, passo, esteira, ajustes }. */
+   Configuração por proposta em window.ASSISTENTE = { dicas: {tela: {t, s}}, passo, roteiro, ajustes }. */
 (function () {
   var C = window.ASSISTENTE || {}, D = C.dicas || {};
   var E = { pend: 3, notas: false, apurado: false, guia: false, enviado: false, oferta: null, aberto: false, tela: null, ctx: '', ctxEmp: false, etapa: '', feitas: 0, pend0: 3, perfil: null };
@@ -24,6 +24,16 @@
     '</div>';
   var msgs = no.querySelector('.asst-msgs'), chips = no.querySelector('.asst-chips'), form = no.querySelector('form'), campo = form.querySelector('textarea'), arquivo = form.querySelector('.asst-arquivo'), clipe = form.querySelector('.asst-clipe'), anexosEl = form.querySelector('.asst-anexos'), anexos = [];
 
+  /* as sugestões ficam dentro da caixa de mensagens, no fim da conversa; a escolhida fica registrada e as outras somem */
+  var filaEl = no.querySelector('.asst-fila'); msgs.appendChild(filaEl);
+  function congela(b) {
+    if (filaEl.parentNode !== msgs) return;
+    var c = filaEl.cloneNode(true), orig = [].slice.call(chips.children);
+    c.classList.add('is-escolhida'); c.removeAttribute('hidden');
+    [].slice.call(c.querySelector('.asst-chips').children).forEach(function (n, i) { if (n.classList.contains('asst-chip') && orig[i] !== b) n.remove(); });
+    c.querySelectorAll('.fl-nav').forEach(function (n) { n.remove(); });
+    msgs.insertBefore(c, filaEl); rola();
+  }
   if (BARRA) no.classList.add('asst-barra');
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
   no.querySelector('.asst-cab .tit').insertAdjacentElement('afterend', no.querySelector('.asst-ctx-det')); // a etapa atual fica ao lado do título
@@ -33,13 +43,13 @@
     if (acoes && acoes.length) {
       var a = document.createElement('div'); a.className = 'asst-acoes';
       acoes.forEach(function (x, i) {
-        var b = document.createElement('button'); b.type = 'button'; b.textContent = x.l; if (i === 0 && !x.sec) b.className = 'prim';
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = x.l; b.className = (i === 0 && !x.sec) ? 'prim button-primary size-s style-fill' : 'button-secondary size-s style-outline'; /* mesmos botões da tabela */
         b.addEventListener('click', function () { a.querySelectorAll('button').forEach(function (y) { y.disabled = true; }); x.fn(); });
         a.appendChild(b);
       });
       m.appendChild(a);
     }
-    msgs.appendChild(m); rola(); return m;
+    msgs.insertBefore(m, filaEl); rola(); return m;
   }
   function trabalha(texto, ms, depois) {
     var m = add('', '<span class="asst-trab"><i></i><i></i><i></i><span>' + texto + '</span></span>');
@@ -56,12 +66,12 @@
 
   /* ---- Agente na barra: a jornada é conduzida por ele ----
      fila() lista o que o agente propõe agora (resolver, seguir, sugerir); a primeira vira o botão do campo e todas aparecem na janela */
-  /* etapas da esteira (nomes longos de MF.PENDENTES); a tabela do Início usa nomes curtos */
-  function etapasEsteira() { return Object.keys((window.MF && window.MF.PENDENTES) || {}); }
-  function chaveEtapa(n) { var l = etapasEsteira(), i = l.indexOf(n); if (i < 0) l.forEach(function (k, x) { if (i < 0 && (k.indexOf(n) === 0 || n.indexOf(k) === 0)) i = x; }); return i; }
-  function proxEtapa(n) { var l = etapasEsteira(), i = chaveEtapa(n); return i >= 0 && i + 1 < l.length ? l[i + 1] : null; }
+  /* etapas do roteiro (nomes longos de MF.PENDENTES); a tabela do Início usa nomes curtos */
+  function etapasRoteiro() { return Object.keys((window.MF && window.MF.PENDENTES) || {}); }
+  function chaveEtapa(n) { var l = etapasRoteiro(), i = l.indexOf(n); if (i < 0) l.forEach(function (k, x) { if (i < 0 && (k.indexOf(n) === 0 || n.indexOf(k) === 0)) i = x; }); return i; }
+  function proxEtapa(n) { var l = etapasRoteiro(), i = chaveEtapa(n); return i >= 0 && i + 1 < l.length ? l[i + 1] : null; }
   function cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
-  /* tarefas das empresas que seguem a esteira simples: resolver o que está pendente e avançar de etapa */
+  /* tarefas das empresas que seguem o roteiro simples: resolver o que está pendente e avançar de etapa */
   function resolverEtapa() {
     var pr = E.perfil || {};
     trabalha('Resolvendo: ' + (pr.precisa || 'a pendência') + '…', 1300, function () {
@@ -98,10 +108,14 @@
         l.push({ tipo: 'Seguir', c: rev ? 'Dar o ok final' : 'Concluir etapa', t: (rev ? 'Dar o ok final em ' : 'Concluir ') + E.etapa + ' e avançar para ' + (proxEtapa(E.etapa) || 'a conclusão'), fn: avancar });
       }
     } else if (E.tela === '01-inicio') {
-      l.push({ tipo: 'Resolver', c: 'Refazer a apuração da Auto Peças Santos', t: 'Auto Peças Santos: uma nota foi cancelada depois da apuração e é preciso refazê-la', fn: function () { ir('02-empresa'); } });
-      l.push({ tipo: 'Seguir', c: 'Abrir a Mercado Boa Vista', t: 'Sua próxima tarefa: Mercado Boa Vista Ltda, notas de saída com 3 avisos', fn: function () { ir('02-empresa'); } });
+      /* sugestões da tela inicial vêm das pendências que ainda restam na tabela (o que foi resolvido sai da lista) */
+      var pe = (window.__pendentes && window.__pendentes()) || [], urg = pe[0], prox = pe[1]; /* __pendentes já vem ordenado por criticidade e prazo */
+      var baixo = function (t) { t = t || ''; return /^[A-ZÀ-Ú][a-zà-ú]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t; }; /* não minusculiza siglas (DIFAL, EFD-Reinf) */
+      var aciona = function (e) { return function () { if (window.__acionaLinha) window.__acionaLinha(e[0]); else ir('02-empresa'); }; };
+      if (urg) l.push({ tipo: 'Resolver', c: urg[7] + ' · ' + urg[0], t: urg[0] + ': ' + baixo(urg[5]), fn: aciona(urg) });
+      if (prox) l.push({ tipo: 'Seguir', c: 'Abrir ' + prox[0], t: 'Sua próxima tarefa: ' + prox[0] + ', ' + baixo(prox[5]), fn: aciona(prox) });
     } else {
-      l.push({ tipo: 'Sugestão', c: 'Personalizar uma empresa', t: 'Ajustar a esteira só para uma empresa, sem mudar a do escritório', fn: function () { ir('04-empresa-ajuste'); } });
+      l.push({ tipo: 'Sugestão', c: 'Personalizar uma empresa', t: 'Ajustar o roteiro só para uma empresa, sem mudar a do escritório', fn: function () { ir('04-empresa-ajuste'); } });
     }
     if (!E.lembrar) l.push({ tipo: 'Sugestão', c: 'Lembrar do certificado', t: 'O certificado da Transportadora Rota Sul vence em 9 dias: posso avisar você amanhã', fn: function () { E.lembrar = true; add('asst-ok', 'Combinado, aviso você amanhã sobre o certificado da <b>Transportadora Rota Sul</b>.'); } });
     l.push({ tipo: 'Sugestão', c: 'Explicar este passo', t: 'Explicar o que fazer neste passo', fn: explicaTela });
@@ -118,7 +132,7 @@
       var b = document.createElement('button'); b.type = 'button'; b.className = 'asst-chip tarefa' + (i === 0 ? ' prim' : '');
       var tk = x.tipo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), gl = { resolver: '!', seguir: '→', sugestao: '✦' }[tk] || '•';
       b.innerHTML = '<span class="ic ic-' + tk + '" aria-hidden="true">' + gl + '</span><span class="cx"><span class="tp tp-' + tk + '">' + x.tipo + '</span><span class="tx">' + esc(x.t) + '</span></span><span class="go" aria-hidden="true">→</span>';
-      b.addEventListener('click', function () { abre(true); x.fn(); }); chips.appendChild(b);
+      b.addEventListener('click', function () { congela(b); abre(true); x.fn(); }); chips.appendChild(b);
     });
   }
   /* linha de contexto da empresa: etapa atual e o que está pendente */
@@ -150,7 +164,7 @@
   var agChave = '';
   function atualizaAgente(forca) {
     if (!BARRA) return;
-    var l = fila(), ch = [E.ctx, E.tela, E.pend, E.notas, E.apurado, E.guia, E.enviado, E.lembrar].join('|');
+    var l = fila(), ch = [E.ctx, E.tela, E.pend, E.notas, E.apurado, E.guia, E.enviado, E.lembrar, (window.__pendentes ? window.__pendentes().slice(0, 3).map(function (e) { return e[0] + e[3]; }).join(',') + '#' + window.__pendentes().length : '')].join('|');
     if (!forca && ch === agChave) return;
     agChave = ch; no.__fila = l;
     chips.innerHTML = '<div class="asst-fila-tit">O que o agente propõe agora</div>';
@@ -158,7 +172,7 @@
       var b = document.createElement('button'); b.type = 'button'; b.className = 'asst-chip tarefa' + (i === 0 ? ' prim' : '');
       var tk = x.tipo.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''), gl = { resolver: '!', seguir: '→', sugestao: '✦' }[tk] || '•';
       b.innerHTML = '<span class="ic ic-' + tk + '" aria-hidden="true">' + gl + '</span><span class="cx"><span class="tp tp-' + tk + '">' + x.tipo + '</span><span class="tx">' + esc(x.t) + '</span></span><span class="go" aria-hidden="true">→</span>';
-      b.addEventListener('click', function () { abre(true); x.fn(); }); chips.appendChild(b);
+      b.addEventListener('click', function () { congela(b); abre(true); x.fn(); }); chips.appendChild(b);
     });
   }
   /* o campo vive na barra inferior da tela ativa (a barra é recriada por tela) */
@@ -251,9 +265,9 @@
     if (/(apur|calcul)/.test(s)) return apurar();
     if (/(enviar|mandar|manda).*(cliente)|envie/.test(s)) return enviarCliente();
     if (/(guia|documento|relatorio|pdf|boleto|das\b)/.test(s)) return gerarGuia();
-    if (/(esteira|rotina|ordem|etapa|desligar|pular)/.test(s))
-      return add('', 'A ' + (C.rotulo || 'esteira') + ' é do <b>escritório</b> e vale para todas as empresas. Só abro a tela, a alteração é sua.', [
-        { l: 'Abrir a configuração do escritório', fn: function () { ir(C.esteira); } },
+    if (/(roteiro|rotina|ordem|etapa|desligar|pular)/.test(s))
+      return add('', 'A ' + (C.rotulo || 'roteiro') + ' é do <b>escritório</b> e vale para todas as empresas. Só abro a tela, a alteração é sua.', [
+        { l: 'Abrir a configuração do escritório', fn: function () { ir(C.roteiro); } },
         { l: 'Ajustar só esta empresa', sec: true, fn: function () { ir(C.ajustes); } }]);
     if (/(difal|protege|\bst\b|substituicao)/.test(s))
       return add('asst-dica', '<span class="rot">O que é</span>O <b>DIFAL</b> é a diferença de alíquota nas vendas para outro estado. A <b>ST</b> (substituição tributária) antecipa o imposto de toda a cadeia, e o <b>Protege</b> vale para quem tem benefício fiscal em Goiás. A plataforma calcula os três e você só confere.');
@@ -300,7 +314,7 @@
     texto = (texto || '').trim(); var an = anexos.slice(); if (!texto && !an.length) return;
     var m = document.createElement('div'); m.className = 'asst-m eu'; m.textContent = texto;
     an.forEach(function (n) { var c = document.createElement('span'); c.className = 'asst-anx eu'; c.textContent = '📎 ' + n; m.appendChild(c); });
-    msgs.appendChild(m); rola();
+    msgs.insertBefore(m, filaEl); rola();
     campo.value = ''; anexos = []; pintaAnexos(); ajusta();
     if (BARRA) { abre(true); no.classList.add('is-conversa'); if (!no.classList.contains('is-grande')) transita(function () { no.classList.add('is-grande'); }); } // ao enviar, a janela passa a ocupar 1/3 da tela
     expande(); setTimeout(function () { if (an.length) recebeuAnexos(an); else responde(texto); }, 350);
@@ -360,7 +374,7 @@
   var CAMPOS = ['pend', 'pend0', 'notas', 'apurado', 'guia', 'enviado', 'oferta', 'etapa', 'feitas', 'perfil'], ESTADOS = {}, ctxEl = no.querySelector('.asst-ctx');
   function ctxDe(id) {
     if (id === '01-inicio') return { t: 'Todas as empresas', r: 'Visão', emp: false };
-    if (id === '03-config') return { t: 'Esteira do escritório', r: 'Escopo', emp: false };
+    if (id === '03-config') return { t: 'Roteiro do escritório', r: 'Escopo', emp: false };
     if (id === '05-escritorio') return { t: 'Escritório', r: 'Escopo', emp: false };
     var h = document.querySelector('[data-screen="02-empresa"] .title-bar-hub h1');
     return { t: (h && h.textContent.trim()) || 'Empresa', r: 'Empresa', emp: true };
@@ -377,7 +391,7 @@
   }
   function estadoInicial(nome) {
     var p = perfilDe(nome) || { sit: '', precisa: '', etapa: 'Notas de saída', feitas: 1 };
-    var longa = etapasEsteira()[chaveEtapa(p.etapa)] || p.etapa;
+    var longa = etapasRoteiro()[chaveEtapa(p.etapa)] || p.etapa;
     var num = (p.precisa.match(/(\d+)\s+(avisos?|pendências?|notas?)/) || [])[1];
     var pend = /nada por enquanto|ok final/i.test(p.precisa) ? 0 : num ? parseInt(num, 10) : (/precisa|urgente/i.test(p.sit) ? 1 : 0);
     if (/boa vista/i.test(nome)) pend = 3;
@@ -390,7 +404,7 @@
     var d = ESTADOS[c.t] || (c.emp ? estadoInicial(c.t) : { pend: 0, pend0: 0, notas: false, apurado: false, guia: false, enviado: false, oferta: null, etapa: '', feitas: 0, perfil: null });
     CAMPOS.forEach(function (k) { E[k] = d[k]; }); E.ctx = c.t; E.ctxEmp = c.emp;
     ctxEl.querySelector('.ct-n').textContent = c.t; ctxEl.classList.toggle('ct-emp', c.emp);
-    campo.placeholder = c.emp ? 'Pergunte ao assistente sobre ' + c.t : id === '01-inicio' ? 'Pergunte ao assistente sobre qualquer empresa' : 'Pergunte ao assistente sobre a esteira do escritório';
+    campo.placeholder = c.emp ? 'Pergunte ao assistente sobre ' + c.t : id === '01-inicio' ? 'Pergunte ao assistente sobre qualquer empresa' : 'Pergunte ao assistente sobre o roteiro do escritório';
     agChave = ''; pintaCtx();
     if (!primeira) { var dd = c.emp ? descCtx() : null; add('asst-ctx-msg', 'Agora em <b>' + esc(c.t) + '</b>' + (dd ? ' · etapa <b>' + esc(dd.etapa) + '</b> · ' + (dd.pend ? 'pendente: ' + esc(dd.pend) : 'sem pendências') : '')); }
   }
@@ -471,10 +485,123 @@
   var raf = 0; function agenda() { cancelAnimationFrame(raf); raf = requestAnimationFrame(posiciona); }
   window.addEventListener('scroll', agenda, true); window.addEventListener('resize', agenda); setInterval(posiciona, 300);
   add('', 'Oi, sou o <b>Assistente Sittax</b>. Posso explicar o passo em que você está e também <b>executar tarefas</b>: conferir notas, apurar, gerar guias e enviar ao cliente.');
+  /* Tarefas da tela principal: o botão destacado da linha entrega a tarefa ao assistente, que mostra a prévia, executa e traz o resultado na conversa.
+     A linha da tabela é atualizada pelos ganchos (h) que a tela passa. */
+  var TF = (function () {
+    var OK = '<svg class="tf-ok" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+    var INFO = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>';
+    var WARN = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>';
+    var EXT = ' <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>';
+    var li = function (t, r) { return '<li>' + OK + '<span>' + t + '</span>' + (r ? '<span class="r">' + r + '</span>' : '') + '</li>'; };
+    var card = function (h, itens) { return '<div class="tf-card"><div class="h">' + h + '</div><ul>' + itens.join('') + '</ul></div>'; };
+    var nota = function (t) { return '<div class="tf-nota">' + INFO + '<span>' + t + '</span></div>'; };
+    return {
+      _OK: OK, _nota: nota,
+      apuracao: {
+        pede: function (n) { return 'Refazer a apuração de dezembro de ' + n; }, ok: 'Refazer agora', titulo: 'Refazendo a apuração', desfaz: true,
+        previa: function (n) { return '<b>Vou refazer a apuração de dezembro de ' + esc(n) + '.</b> Uma nota foi cancelada depois da apuração, então o mês precisa ser recalculado.' + card('Será refeito', [li('Apuração de ICMS e DIFAL'), li('EFD ICMS/IPI e EFD Contribuições'), li('Guias do período'), li('MIT e DCTFWeb')]) + nota('Nada é enviado agora. Você revisa o resultado antes de retificar.'); },
+        passos: [['Apuração de ICMS e DIFAL', 'calculando'], ['Guias do período', 'gerando'], ['EFD ICMS/IPI e EFD Contribuições', 'reconstruindo'], ['MIT e DCTFWeb', 'atualizando']], dur: 1100,
+        res: function (n) { return '<b>Apuração refeita.</b> O ICMS a pagar de ' + esc(n) + ' ficou em <b>R$ 18.420,35</b>, R$ 312,00 a menos que antes.' + card('O que mudou', [li('<b>ICMS</b>', '− R$ 312,00'), li('<b>DIFAL</b>', 'sem alteração'), li('EFD e guias do período', 'atualizadas'), li('MIT e DCTFWeb', 'recalculadas')]) + nota('As obrigações já entregues precisam ser retificadas. Você decide quando.'); },
+        acoes: [['Aprovar e retificar', 'retifica'], ['Desfazer', 'desfaz', 1], ['Ver na empresa' + EXT, 'ver', 1]],
+        retifica: function (n) { return 'Retificação de <b>' + esc(n) + '</b> aprovada. Vou preparar as obrigações retificadas e avisar quando estiverem prontas para enviar.'; }, resumo: function () { return 'Apuração refeita'; }
+      },
+      difal: {
+        pede: function (n) { return 'Aprovar a guia do DIFAL de ' + n; }, ok: 'Gerar e aprovar a guia', titulo: 'Gerando a guia do DIFAL', desfaz: true,
+        previa: function (n) { return '<b>Vou gerar e aprovar a guia do DIFAL de ' + esc(n) + '.</b> As vendas para outros estados geraram DIFAL este mês e a guia vence amanhã.' + card('Resumo da guia', [li('<b>DIFAL a pagar</b>', 'R$ 1.208,10'), li('<b>Vencimento</b>', 'amanhã'), li('<b>Operações</b>', '14 notas interestaduais'), li('<b>Recolhimento</b>', 'GNRE')]) + nota('A guia fica pronta para enviar ao cliente. Você pode desfazer a aprovação.'); },
+        passos: [['Cálculo do DIFAL', 'calculando'], ['Guia (GNRE)', 'gerando'], ['Aprovação da guia', 'registrando']], dur: 800,
+        res: function (n) { return '<b>Guia do DIFAL aprovada.</b> R$ 1.208,10, vence amanhã.<div class="tf-arq">📄 Guia-DIFAL-12-2026.pdf<span>R$ 1.208,10</span></div>' + nota('Quer que eu envie a guia para ' + esc(n) + ' agora?'); },
+        acoes: [['Enviar ao cliente', 'envia'], ['Desfazer aprovação', 'desfaz', 1], ['Ver na empresa' + EXT, 'ver', 1]],
+        envia: function (n) { return 'Enviei a guia do DIFAL para o contato de <b>' + esc(n) + '</b>. Aviso aqui quando houver confirmação de leitura.'; }, resumo: function () { return 'Guia do DIFAL aprovada'; }
+      },
+      reinf: {
+        pede: function (n) { return 'Enviar a EFD-Reinf de dezembro de ' + n; }, ok: 'Enviar à Receita', titulo: 'Enviando a EFD-Reinf', desfaz: false, confirma: 'Conferi os eventos acima',
+        previa: function (n) { return '<b>Vou enviar a EFD-Reinf de dezembro de ' + esc(n) + '.</b> Os eventos foram montados com as retenções do mês e o prazo termina <b>hoje</b>.' + card('Eventos a enviar', [li('<b>R-2010</b> serviços tomados', '2 eventos'), li('<b>R-4020</b> pagamentos a PJ', '3 eventos'), li('<b>R-2099</b> fechamento', '1 evento')]) + '<div class="tf-aviso">' + WARN + '<span>O envio à Receita não pode ser desfeito. Para corrigir depois, é preciso retificar.</span></div><label class="tf-chk"><input type="checkbox"><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i><span>Conferi os eventos acima</span></label>'; },
+        passos: [['Validação dos eventos', 'validando'], ['Assinatura com o certificado', 'assinando'], ['Envio à Receita', 'enviando'], ['Recibo de protocolo', 'aguardando']], dur: 1000,
+        res: function (n) { return '<b>EFD-Reinf enviada para a Receita.</b> O protocolo foi aceito e o recibo já está guardado em ' + esc(n) + '.<div class="tf-arq">📄 Recibo-EFD-Reinf-12-2026.pdf<span>protocolo 2026-0012345</span></div>' + nota('O próximo passo da empresa é a DCTFWeb e MIT.'); },
+        acoes: [['Baixar recibo', 'recibo'], ['Ir para a DCTFWeb' + EXT, 'ver', 1]], recibo: function () { return 'Recibo <b>Recibo-EFD-Reinf-12-2026.pdf</b> baixado.'; }, resumo: function () { return 'EFD-Reinf enviada'; }
+      }
+    };
+  })();
+  /* ícone em todos os botões de ação das mensagens, escolhido pelo verbo do rótulo */
+  var IC = (function () { var P = function (d) { return '<svg class="ic-b" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+    return { ok: P('<path d="M5 12l5 5 9-10"/>'), env: P('<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>'), ext: P('<path d="M7 17L17 7"/><path d="M8 7h9v9"/>'), baixa: P('<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>'), refaz: P('<path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 5v6h-6"/>'), desfaz: P('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>'), x: P('<path d="M6 6l12 12M18 6L6 18"/>'), arr: P('<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>'), doc: P('<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/>'), lupa: P('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>') }; })();
+  function iconeDe(t) {
+    if (/^(Agora não|Não|Cancelar|Dispensar|Fechar)/i.test(t)) return IC.x; if (/^Desfazer/i.test(t)) return IC.desfaz; if (/^Baixar/i.test(t)) return IC.baixa;
+    if (/^(Refazer|Reprocessar|Tentar)/i.test(t)) return IC.refaz; if (/retificar|^(Aprovar|Confirmar|Concluir|Resolver|Aceitar|Manter|Importar)/i.test(t)) return IC.ok;
+    if (/^Enviar/i.test(t)) return IC.env; if (/^(Ver|Ir para|Abrir|Conferir na)/i.test(t)) return IC.ext; if (/^(Gerar|Criar)/i.test(t)) return IC.doc; if (/^(Conferir|Revisar|Verificar|Analisar)/i.test(t)) return IC.lupa;
+    return IC.arr;
+  }
+  function iconiza() { msgs.querySelectorAll('.asst-acoes button:not([data-ic])').forEach(function (b) { var t = b.textContent.replace(/\s+/g, ' ').trim(); if (!t) return; b.setAttribute('data-ic', '1'); b.querySelectorAll('svg').forEach(function (v) { v.remove(); }); b.insertAdjacentHTML('afterbegin', iconeDe(t)); }); }
+  new MutationObserver(function () { iconiza(); }).observe(msgs, { childList: true, subtree: true }); iconiza();
+  var OK = TF._OK, nota = TF._nota, tarefa = null, pillTf = null;
+  function eu(t) { var m = document.createElement('div'); m.className = 'asst-m eu'; m.textContent = t; msgs.insertBefore(m, filaEl); rola(); }
+  /* com o assistente minimizado, o status da tarefa ocupa o lugar do texto do campo de pergunta (mesmo item), com progresso na borda inferior */
+  /* abre o assistente já em modo conversa (sugestões ocultas), também ao reabrir pelo status da tarefa */
+  function abreConversa() { abre(true); if (BARRA) { transita(function () { no.classList.remove('is-sugestoes'); no.classList.add('is-conversa', 'is-grande'); }); pintaSug(); } }
+  function pintaPill() {
+    if (tarefa && tarefa.fim && E.aberto) tarefa.visto = true;
+    var mostra = tarefa && !E.aberto && !tarefa.visto, st = form.querySelector('.tf-status');
+    form.classList.toggle('tf-ativo', !!mostra);
+    if (!mostra) { if (st) { st.remove(); form.querySelector('.tf-abrir').remove(); form.querySelector('.tf-lin').remove(); } return; }
+    var T = TF[tarefa.k], tot = T.passos.length, fim = tarefa.fim;
+    if (!st) {
+      st = document.createElement('div'); st.className = 'tf-status'; form.insertBefore(st, form.querySelector('.asst-enviar'));
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'tf-abrir'; form.appendChild(b);
+      var l = document.createElement('i'); l.className = 'tf-lin'; form.appendChild(l);
+      var abrir = function (ev) { ev.preventDefault(); ev.stopPropagation(); abreConversa(); };
+      st.addEventListener('click', abrir); b.addEventListener('click', abrir);
+    }
+    st.className = 'tf-status' + (fim ? ' is-fim' : '');
+    st.innerHTML = (fim ? '<span class="tf-feito">' + '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>' : '<span class="tf-spin"></span>') +
+      '<span class="tf-tx"><b>' + (fim ? T.resumo() : T.titulo) + '</b> ' + (fim ? 'em ' : 'de ') + esc(tarefa.nome) + '</span>' + (fim ? '' : '<span class="tf-n">' + Math.min(tarefa.i + 1, tot) + ' de ' + tot + '</span>');
+    var bt = form.querySelector('.tf-abrir'); bt.textContent = fim ? 'Ver' : 'Abrir'; 
+    var ln = form.querySelector('.tf-lin'); ln.style.width = (fim ? 100 : Math.round((tarefa.i + .5) / tot * 100)) + '%'; ln.classList.toggle('is-fim', !!fim);
+  }
+  setInterval(pintaPill, 250);
+  window.__asstTarefa = function (k, nome, h) {
+    var T = TF[k]; if (!T) return false;
+    if (tarefa && !tarefa.fim) { abre(true); add('', 'Ainda estou terminando <b>' + esc(T === TF[tarefa.k] ? tarefa.nome : tarefa.nome) + '</b>. Assim que acabar, cuido desta tarefa.'); return true; }
+    tarefa = null;
+    abreConversa();
+    eu(T.pede(nome));
+    trabalha('Conferindo a empresa…', 700, function () {
+      var m = add('', T.previa(nome), [{ l: T.ok, fn: executa }, { l: 'Ver na empresa', sec: 1, fn: function () { h.ver(); } }, { l: 'Agora não', sec: 1, fn: function () { add('', 'Tudo bem, deixei <b>' + esc(nome) + '</b> como estava.'); } }]);
+      if (T.confirma) { var ok = m.querySelector('.asst-acoes button.prim'), c = m.querySelector('.tf-chk input'); ok.disabled = true; c.addEventListener('change', function () { ok.disabled = !c.checked; }); }
+    });
+    function executa() {
+      tarefa = { k: k, nome: nome, i: 0, fim: false }; h.inicio();
+      var prog = add('', ''), tot = T.passos.length;
+      var desenha = function () {
+        var i = tarefa.i; prog.querySelector('.t').innerHTML = '<b>' + T.titulo + ' de ' + esc(nome) + '…</b> ' + Math.min(i + 1, tot) + ' de ' + tot + ' passos<div class="tf-bar"><i style="width:' + Math.round((i + .5) / tot * 100) + '%"></i></div><div class="tf-card"><ul>' +
+          T.passos.map(function (p, j) { return j < i ? '<li>' + OK + '<span><b>' + p[0] + '</b></span><span class="r">pronto</span></li>' : j === i ? '<li><span class="tf-spin"></span><span><b>' + p[0] + '</b></span><span class="r">' + p[1] + '</span></li>' : '<li class="tf-espera"><span class="tf-ponto"></span><span><b>' + p[0] + '</b></span><span class="r">na fila</span></li>'; }).join('') + '</ul></div>' + nota('Pode continuar usando a plataforma. Aviso aqui quando terminar.');
+        rola();
+      };
+      var passo = function () {
+        if (!tarefa || tarefa.nome !== nome) return;
+        h.prog(tarefa.i / tot);
+        if (tarefa.i >= tot) { prog.remove(); tarefa.fim = true; h.fim(); resultado(); return; }
+        desenha(); setTimeout(function () { if (tarefa && tarefa.nome === nome && !tarefa.fim) { tarefa.i++; passo(); } }, T.dur);
+      };
+      passo();
+    }
+    function resultado() {
+      var acoes = T.acoes.filter(function (a) { return a[1] !== 'desfaz' || T.desfaz; }).map(function (a) {
+        return { l: a[0].replace(/<[^>]+>/g, '').trim(), sec: !!a[2], fn: function () {
+          if (a[1] === 'ver') h.ver();
+          else if (a[1] === 'desfaz') { h.desfaz(); tarefa = null; add('', 'Desfeito. <b>' + esc(nome) + '</b> voltou ao estado anterior.'); }
+          else trabalha('Um instante…', 700, function () { add('asst-ok', T[a[1]](nome)); if (h.avanca) h.avanca(a[1]); });
+        } };
+      });
+      var m = add('asst-ok', T.res(nome), acoes);
+      if (E.aberto) setTimeout(function () { if (tarefa && tarefa.fim && E.aberto) tarefa = null; }, 0);
+    }
+    return true;
+  };
+
   sync(); setInterval(sync, 400);
   /* ao carregar a tela inicial o agente se apresenta e depois de alguns segundos se recolhe; só fica aberto se o cursor estiver no campo de digitação */
   function fechaAuto() { if (autoAberto && E.aberto && document.activeElement !== campo) abre(false); }
-  if (BARRA) setTimeout(function () { if (!E.aberto && E.tela === '01-inicio') { abre(true, true); setTimeout(fechaAuto, 6000); } }, 1500);
+  if (BARRA) setTimeout(function () { if (!E.aberto && E.tela === '01-inicio' && !window.__guiaAtivo) { abre(true, true); setTimeout(fechaAuto, 6000); } }, 1500);
   campo.addEventListener('blur', function () { if (autoAberto) setTimeout(fechaAuto, 600); });
   window.addEventListener('hashchange', sync);
 })();

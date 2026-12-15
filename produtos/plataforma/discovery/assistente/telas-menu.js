@@ -14,14 +14,14 @@
 
   /* ---------- dados fictícios ---------- */
   var EMP = [
-    ['Mercado Boa Vista Ltda', '12.345.678/0001-90', 'Lucro Presumido', ['alert', 'Precisa de você'], 'Notas de saída', 'pre'],
+    ['Mercado Boa Vista Ltda', '12.345.678/0001-90', 'Lucro Presumido', ['alert', 'Atenção'], 'Notas de saída', 'pre'],
     ['Padaria Pão Quente', '23.456.789/0001-01', 'Simples Nacional', ['success', 'Pronta para revisar'], 'Dar o ok final', 'rev'],
-    ['Transportadora Rota Sul', '34.567.890/0001-12', 'Lucro Real', ['alert', 'Precisa de você'], 'Certificado digital', 'pre'],
-    ['Auto Peças Santos', '45.678.901/0001-23', 'Lucro Presumido', ['alert', 'Precisa de você'], 'Refazer a apuração', 'pre'],
-    ['Supermercado Dois Irmãos', '56.789.012/0001-34', 'Lucro Presumido', ['alert', 'Precisa de você'], 'Notas de entrada', 'pre'],
-    ['Clínica Vida Plena', '67.890.123/0001-45', 'Simples Nacional', ['neutral', 'Automatizada'], 'Nenhum, em dia', 'aut'],
-    ['Farmácia Central Saúde', '78.901.234/0001-56', 'Lucro Presumido', ['neutral', 'Automatizada'], 'Nenhum, em dia', 'aut'],
-    ['Escola Aprender Mais', '89.012.345/0001-67', 'Simples Nacional', ['neutral', 'Automatizada'], 'Nenhum, em dia', 'aut']
+    ['Transportadora Rota Sul', '34.567.890/0001-12', 'Lucro Real', ['alert', 'Atenção'], 'Certificado digital', 'pre'],
+    ['Auto Peças Santos', '45.678.901/0001-23', 'Lucro Presumido', ['error', 'Crítico'], 'Refazer a apuração', 'pre'],
+    ['Supermercado Dois Irmãos', '56.789.012/0001-34', 'Lucro Presumido', ['neutral', 'Normal'], 'Notas de entrada', 'pre'],
+    ['Clínica Vida Plena', '67.890.123/0001-45', 'Simples Nacional', ['purple', 'Automatizada'], 'Nenhum, em dia', 'aut'],
+    ['Farmácia Central Saúde', '78.901.234/0001-56', 'Lucro Presumido', ['purple', 'Automatizada'], 'Nenhum, em dia', 'aut'],
+    ['Escola Aprender Mais', '89.012.345/0001-67', 'Simples Nacional', ['purple', 'Automatizada'], 'Nenhum, em dia', 'aut']
   ];
   var VENC = [
     ['EFD ICMS/IPI e guias de ICMS', 'A data é a de cada estado', 38, ['info', 'Por estado']],

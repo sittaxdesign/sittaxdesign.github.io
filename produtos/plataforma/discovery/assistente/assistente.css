@@ -41,8 +41,8 @@
 @keyframes asst-pisca { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .asst-trab i { animation: none; } }
 .asst-acoes { display: flex; flex-wrap: wrap; gap: var(--spacing-tiny); margin-top: var(--spacing-min); }
-.asst-acoes button { height: 32px; padding: 0 var(--spacing-small); border-radius: var(--radius-tiny); border: var(--border-min) solid var(--border-primary); background: var(--surface-default); color: var(--typography-highlighted); font: 600 13px/1 var(--font-base); cursor: pointer; }
-.asst-acoes button.prim { background: var(--surface-primary); color: var(--typography-contrast); }
+:where(.asst-acoes button) { height: 32px; padding: 0 var(--spacing-small); border-radius: var(--radius-tiny); border: var(--border-min) solid var(--border-primary); background: var(--surface-default); color: var(--typography-highlighted); font: 600 13px/1 var(--font-base); cursor: pointer; }
+:where(.asst-acoes button.prim) { background: var(--surface-primary); color: var(--typography-contrast); }
 .asst-acoes button:disabled { opacity: .5; cursor: default; }
 .asst-arq { display: flex; align-items: center; gap: var(--spacing-small); padding: var(--spacing-small); border-radius: var(--radius-tiny); background: var(--surface-soft); font: 600 13px/1.2 var(--font-base); }
 .asst-arq span { font-weight: 400; color: var(--typography-tertiary); margin-left: auto; }

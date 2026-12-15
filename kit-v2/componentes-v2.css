@@ -1,0 +1,43 @@
+/* Kit v2 · componentes (carregar depois de ../kit/tokens.css e ../kit/componentes.css)
+   Só tokens: sem hex nem px soltos (as medidas novas vêm de tokens-v2.css). */
+
+/* Tag: 20 px de altura para todas */
+.v2 .tags, .tags.v2 { height: var(--v2-tag-altura); min-height: 0; padding: 0 var(--v2-tag-padding-x); font-size: var(--v2-tag-fonte); line-height: var(--v2-tag-altura); box-sizing: border-box; }
+
+/* Título da tela: nome da entidade grande, com info ao lado */
+.v2-titulo { display: flex; align-items: center; gap: var(--spacing-tiny); margin: 0; font: 600 var(--v2-titulo-fonte)/1.3 var(--font-base); color: var(--typography-primary); }
+
+/* Breadcrumb: Início › (entidade) › página atual */
+.v2-bc ol { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-tiny); margin: 0; padding: 0; list-style: none; font: 400 var(--v2-breadcrumb-fonte)/1.4 var(--font-base); color: var(--v2-breadcrumb-cor); }
+.v2-bc li + li::before { content: "›"; margin-right: var(--spacing-tiny); }
+.v2-bc a { color: inherit; text-decoration: none; }
+.v2-bc a:hover { color: var(--typography-primary); text-decoration: underline; }
+.v2-bc [aria-current="page"] { color: var(--v2-breadcrumb-atual); font-weight: 600; }
+
+/* Etapas: linha limpa, sem caixa nem efeitos; rola junto com a tela */
+.v2-etapas { display: flex; margin: 0; padding: 0; list-style: none; }
+.v2-etapas li { flex: 1 1 0; position: relative; min-width: 0; text-align: center; }
+.v2-etapas a { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-tiny); font: 400 var(--v2-etapa-fonte)/1.25 var(--font-base); color: var(--typography-secondary); text-decoration: none; }
+.v2-etapas .ponto { position: relative; z-index: 1; width: var(--v2-etapa-ponto); height: var(--v2-etapa-ponto); box-sizing: border-box; border-radius: var(--radius-max); border: var(--v2-etapa-linha) solid var(--v2-etapa-pendente); background: var(--surface-default); display: grid; place-items: center; }
+.v2-etapas li + li::before { content: ""; position: absolute; top: calc(var(--v2-etapa-ponto) / 2 - var(--v2-etapa-linha) / 2); left: -50%; width: 100%; height: var(--v2-etapa-linha); background: var(--v2-etapa-pendente); }
+.v2-etapas .feita .ponto { background: var(--v2-etapa-feita); border-color: var(--v2-etapa-feita); }
+.v2-etapas .feita + .feita::before { background: var(--v2-etapa-feita); }
+.v2-etapas .feita + li:not(.feita)::before { background: linear-gradient(90deg, var(--v2-etapa-feita), var(--v2-etapa-pendente)); }
+.v2-etapas .feita a { color: var(--typography-success-dark); }
+.v2-etapas .atual .ponto { border-color: var(--v2-etapa-atual); }
+.v2-etapas .atual .ponto::after { content: ""; width: var(--v2-etapa-ponto-atual); height: var(--v2-etapa-ponto-atual); border-radius: var(--radius-max); background: var(--v2-etapa-atual); }
+.v2-etapas .atual a { color: var(--typography-primary); font-weight: 600; }
+
+/* Chip de status que começa só com o ícone e expande ao passar o mouse ou receber foco */
+.v2-chip { display: inline-flex; align-items: center; cursor: pointer; }
+.v2-chip .tags { gap: 0; }
+.v2-chip .v2-chip-txt { display: inline-block; max-width: 0; margin-left: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width var(--v2-expande-duracao) var(--v2-expande-curva), margin-left var(--v2-expande-duracao) var(--v2-expande-curva), opacity .2s ease .05s; }
+.v2-chip:hover .v2-chip-txt, .v2-chip:focus-within .v2-chip-txt { max-width: var(--v2-chip-max); margin-left: var(--spacing-tiny); opacity: 1; }
+
+/* Menu contextual: itens em lista, sem caixa por item */
+.v2-menu { display: flex; flex-direction: column; gap: var(--spacing-tiny); }
+.v2-menu .v2-menu-tit { padding: var(--spacing-tiny) var(--spacing-small); font: 600 var(--v2-menu-tit-fonte)/1.3 var(--font-base); color: var(--typography-secondary); }
+.v2-menu a { display: flex; align-items: center; min-height: var(--v2-menu-item-altura); padding: 0 var(--spacing-small); border-radius: var(--radius-default); font-size: var(--v2-menu-item-fonte); color: var(--typography-primary); text-decoration: none; }
+.v2-menu a:hover { background: var(--surface-default-hover); }
+.v2-menu a[aria-current="page"] { font-weight: 600; }
+.v2-menu hr { margin: var(--spacing-tiny) 0; border: 0; border-top: var(--border-min) solid var(--border-dark); }

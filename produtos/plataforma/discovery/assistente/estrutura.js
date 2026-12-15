@@ -42,7 +42,7 @@
   var CURTO = { 'Notas de entrada': 'Entradas', 'Notas de saída': 'Saídas', 'Serviço e retenções': 'Serviços', 'DIFAL, ST e Protege': 'DIFAL e ST', 'DCTFWeb e MIT': 'DCTFWeb', 'Certidões e caixa postal': 'Certidões', 'Guia e envio ao cliente': 'Guia e envio', 'Armazenamento': 'Arquivo' };
   function trilha(tela) {
     var pg = tela.querySelector('.pagina'); if (!pg || !window.MF) return;
-    var sid = tela.getAttribute('data-screen'), et = sid === '01-inicio' ? '' : (sid === '12-etapa-certificado' ? (function (x) { return x && x !== 'Certificado digital' ? x : ''; })(tela.getAttribute('data-etapa')) : window.MF.etapaDaTela(tela)); /* o certificado não é etapa: a tela 12 fica fora da esteira */ // as etapas existem por empresa: o Início (visão de todas as empresas) não mostra etapas nem navegação entre elas
+    var sid = tela.getAttribute('data-screen'), et = sid === '01-inicio' ? '' : (sid === '12-etapa-certificado' ? (function (x) { return x && x !== 'Certificado digital' ? x : ''; })(tela.getAttribute('data-etapa')) : window.MF.etapaDaTela(tela)); /* o certificado não é etapa: a tela 12 fica fora do roteiro */ // as etapas existem por empresa: o Início (visão de todas as empresas) não mostra etapas nem navegação entre elas
     var tb = tela.querySelector('.title-bar-hub'), h1 = tb ? tb.querySelector('h1') : null;
     var voltar = tb ? tb.querySelector('.button-pill-secondary') : null;
     var ajuda = tb ? tb.querySelector('.button-tertiary.icon-only') : null;
@@ -78,12 +78,12 @@
       var atual = '<span class="ne-atual" aria-live="polite"><span class="ne-n">' + (et === '*' ? 'Escolha da empresa' : 'Etapa ' + (ix + 1) + ' de ' + todasEt.length) + '</span><span class="ne-nome">' + esc(et === '*' ? 'Escolher empresa' : (CURTO[et] || et)) + '</span></span>';
       vb = '<nav class="nav-etapas" data-component="[PROPOSTA] Navegacao-entre-etapas" aria-label="Navegar entre etapas">' + bAnt + atual + bProx + '</nav>';
     } else {
-      // telas fora da esteira: mesmo componente, com voltar habilitado e próxima desabilitada
+      // telas fora do roteiro: mesmo componente, com voltar habilitado e próxima desabilitada
       var gt = (voltar && voltar.getAttribute('data-goto')) || '01-inicio';
       var lbl = voltar ? (voltar.getAttribute('aria-label') || 'Voltar') : 'Voltar para o Início';
       vb = '<nav class="nav-etapas" data-component="[PROPOSTA] Navegacao-entre-etapas" aria-label="Navegar entre etapas">' +
         '<a class="rodape-voltar bt-ant" href="#' + gt + '" data-goto="' + gt + '" aria-label="' + esc(lbl) + '" title="' + esc(lbl) + '"><span class="icone icone-caret-left" aria-hidden="true"></span></a>' +
-        '<span class="ne-atual"><span class="ne-n">Fora da esteira</span><span class="ne-nome">' + esc(nome || 'Tela') + '</span></span>' +
+        '<span class="ne-atual"><span class="ne-n">Fora do roteiro</span><span class="ne-nome">' + esc(nome || 'Tela') + '</span></span>' +
         '<span class="rodape-voltar bt-prox" role="link" aria-disabled="true"><span class="icone icone-caret-right" aria-hidden="true"></span></span></nav>';
     }
     if (et) {
@@ -119,7 +119,7 @@
     // bloco das etapas: largura toda, abaixo da mensagem de erro
     var nav = tela.querySelector('.faixa-etapas');
     if (olHtml) {
-      if (!nav) { nav = document.createElement('nav'); nav.className = 'faixa-etapas'; nav.setAttribute('aria-label', 'Etapas da esteira'); nav.setAttribute('data-component', '[PROPOSTA] Etapas-da-esteira'); }
+      if (!nav) { nav = document.createElement('nav'); nav.className = 'faixa-etapas'; nav.setAttribute('aria-label', 'Etapas do roteiro'); nav.setAttribute('data-component', '[PROPOSTA] Etapas-da-roteiro'); }
       nav.innerHTML = olHtml + '<div class="le-dir"></div>'; pg.insertBefore(nav, linha.nextSibling);
       // animação de avanço: a etapa recém-concluída se preenche, a linha corre até a próxima e a nova etapa pulsa
       var feitasAgora = [].map.call(nav.querySelectorAll('.le-it.feito .le-n'), function (x) { return x.getAttribute('title'); });
@@ -133,7 +133,7 @@
       tela.__feitasAntes = feitasAgora; tela.__etAntes = et;
     } else if (nav) nav.remove();
     linha.__ajuda = '';
-    linha.__pers = ''; // "Personalizar esteira" saiu da faixa das etapas; o acesso fica em "Ajustes desta empresa", no título da tela
+    linha.__pers = ''; // "Personalizar roteiro" saiu da faixa das etapas; o acesso fica em "Ajustes desta empresa", no título da tela
     linha.__dir = '';
     dir(linha, tela);
     var tr = nav && nav.querySelector('.le-trilha'), at = nav && nav.querySelector('.le-it.atual');
@@ -220,6 +220,10 @@
   var FL = { i: 0, tm: 0, fechado: false };
   function desenhaAvisos(b) {
     var L = MSGX.lista || [], k = L.length + '|' + FL.i;
+    /* o aviso flutuante é um toast: aparece uma vez ao carregar a tela e de novo só quando chega um aviso novo */
+    if (L.length) {
+      if (FL.n === undefined || L.length > FL.n) { FL.pend = true; FL.n = L.length; tentaFlut(); } else FL.n = L.length;
+    }
     var n = b.querySelector('.bt-sino-n'); if (n) { n.hidden = !L.length; n.textContent = L.length; }
     var p = b.querySelector('.bt-avisos');
     if (p && !p.__ev) {
@@ -236,10 +240,10 @@
     var f = b.querySelector('.aviso-flut');
     if (!f) {
       f = document.createElement('div'); f.className = 'aviso-flut'; f.setAttribute('role', 'status'); f.setAttribute('aria-live', 'polite'); f.hidden = true;
-      f.addEventListener('mouseenter', function () { clearTimeout(FL.tm); }); f.addEventListener('mouseleave', function () { if (!f.hidden) FL.tm = setTimeout(function () { escondeFlut(); }, 3000); });
+      f.addEventListener('mouseenter', function () { FL.hover = true; clearTimeout(FL.tm); }); f.addEventListener('mouseleave', function () { FL.hover = false; if (!f.hidden) agendaFecha(3000); }); /* com o mouse em cima o aviso não fecha; ao sair a contagem recomeça */
       f.addEventListener('click', function (e) {
         var ant = e.target.closest('.fl-ant'), prox = e.target.closest('.fl-prox'), x = e.target.closest('.fl-x');
-        if (ant || prox) { var m = (MSGX.lista || []).length; FL.i = (FL.i + (prox ? 1 : m - 1)) % m; desenhaFlut(f); clearTimeout(FL.tm); FL.tm = setTimeout(function () { escondeFlut(); }, 7000); e.stopPropagation(); }
+        if (ant || prox) { var m = (MSGX.lista || []).length; FL.i = (FL.i + (prox ? 1 : m - 1)) % m; desenhaFlut(f); agendaFecha(7000); e.stopPropagation(); }
         else if (x) { e.preventDefault(); e.stopPropagation(); escondeFlut(true); }
         else if (e.target.closest('a')) escondeFlut(true);
       });
@@ -250,17 +254,45 @@
   function desenhaFlut(f) {
     var L = MSGX.lista || [], a = L[FL.i]; if (!a) return;
     f.setAttribute('data-s', a.s);
-    f.innerHTML = '<div class="av-tx"><span class="av-t">' + a.t + ' <span class="av-tag">' + SEV[a.s] + '</span></span><span class="av-d">' + a.d + '</span></div>' + (a.l ? '<a class="av-acao av-btn" href="#' + a.g + '" data-goto="' + a.g + '"' + (a.e ? ' data-etapa-ir="' + a.e + '"' : '') + '>' + a.l + '</a>' : '') + '<span class="fl-pag"><button type="button" class="fl-ant" aria-label="Aviso anterior"><span class="icone icone-caret-left" aria-hidden="true"></span></button><span class="fl-n">' + (FL.i + 1) + ' de ' + L.length + '</span><button type="button" class="fl-prox" aria-label="Próximo aviso"><span class="icone icone-caret-right" aria-hidden="true"></span></button></span><button type="button" class="fl-x" aria-label="Fechar aviso"><span aria-hidden="true">×</span></button>';
+    f.innerHTML = '<div class="av-tx"><span class="av-t">' + a.t + '</span><span class="av-d">' + a.d + '</span></div>' + (a.l ? '<a class="av-acao" href="#' + a.g + '" data-goto="' + a.g + '"' + (a.e ? ' data-etapa-ir="' + a.e + '"' : '') + '>' + a.l + '<svg class="av-seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M15 6l6 6-6 6"/></svg></a>' : '') + '<span class="fl-pag"><button type="button" class="fl-ant" aria-label="Aviso anterior"><span class="icone icone-caret-left" aria-hidden="true"></span></button><span class="fl-n">' + (FL.i + 1) + ' de ' + L.length + '</span><button type="button" class="fl-prox" aria-label="Próximo aviso"><span class="icone icone-caret-right" aria-hidden="true"></span></button></span><button type="button" class="fl-x" aria-label="Fechar aviso"><svg class="fl-x-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+  }
+  /* toast do aviso: na carga da tela inicial espera o Assistente abrir (até 8 s) e aparece acima do painel; depois só reaparece com aviso novo */
+  function asstAberto() { return !!document.querySelector('.asst.is-aberto'); }
+  function agendaFecha(ms) {
+    clearTimeout(FL.tm);
+    FL.tm = setTimeout(function () { if (FL.hover) return; escondeFlut(); }, ms); /* o aviso fica no topo da tela, então fecha no tempo normal com o assistente aberto ou fechado */
+  }
+  /* mantém o toast logo acima do painel do Assistente e o faz descer junto quando o painel fecha */
+  function segueAsst(f) {
+    if (FL.raf) return;
+    (function tick() {
+      if (!f.classList.contains('is-visivel')) { FL.raf = 0; f.style.setProperty('--asst-h', '0px'); return; }
+      var j = document.querySelector('.asst .asst-janela'), h = 0;
+      if (j && getComputedStyle(j).display !== 'none') { var r = j.getBoundingClientRect(), b = f.parentNode.getBoundingClientRect(); h = Math.max(0, Math.round(b.top - r.top)); }
+      f.style.setProperty('--asst-h', h + 'px');
+      FL.raf = requestAnimationFrame(tick);
+    })();
+  }
+  function tentaFlut() {
+    if (!FL.pend || FL.agenda) return;
+    FL.agenda = true;
+    var t0 = FL.t0 || (FL.t0 = Date.now());
+    (function espera() {
+      var aberto = asstAberto(), carga = FL.carga !== false;
+      if (carga && !aberto && Date.now() - t0 < 8000) { setTimeout(espera, 250); return; }
+      setTimeout(function () { FL.agenda = false; if (mostraFlut()) { FL.pend = false; FL.carga = false; } }, carga && aberto ? 700 : 100);
+    })();
   }
   function mostraFlut() {
-    if (document.body.classList.contains('bt-menu-aberto') || !(MSGX.lista || []).length) return;
-    var f = document.querySelector('[data-screen].is-active .aviso-flut'); if (!f) return;
+    if (document.body.classList.contains('bt-menu-aberto') || !(MSGX.lista || []).length) return false;
+    var f = document.querySelector('[data-screen].is-active .aviso-flut'); if (!f) return false;
     clearTimeout(FL.tm); FL.i = 0; desenhaFlut(f); f.hidden = false;
     void f.offsetWidth; f.classList.add('is-visivel');
-    FL.tm = setTimeout(function () { escondeFlut(); }, 7000);
+    segueAsst(f); agendaFecha(7000);
+    return true;
   }
   function escondeFlut(logo) {
-    clearTimeout(FL.tm);
+    clearTimeout(FL.tm); FL.hover = false;
     document.querySelectorAll('.aviso-flut').forEach(function (f) {
       f.classList.remove('is-visivel');
       if (logo) f.hidden = true; else setTimeout(function () { if (!f.classList.contains('is-visivel')) f.hidden = true; }, 350);
@@ -269,7 +301,7 @@
   function avisosUi(b) { desenhaAvisos(b); }
   /* só um popover aberto por vez: ao abrir um de fora da barra, os da barra se fecham */
   window.addEventListener('popover-abriu', function (e) { if (e.detail !== 'bt') fechaMenuLogo(); escondeFlut(true); });
-  window.addEventListener('assistente-fechou', function () { setTimeout(mostraFlut, 250); });
+  window.addEventListener('assistente-fechou', function () { setTimeout(tentaFlut, 250); var v = document.querySelector('[data-screen].is-active .aviso-flut.is-visivel'); if (v) agendaFecha(5500); /* fica um pouco mais depois que o painel fecha */ });
   function barraTopo(tela) {
     var pg = tela.querySelector(":scope > .pagina"); if (!pg) return;
     var b = tela.querySelector(":scope > .barra-topo");
@@ -429,4 +461,97 @@
   document.addEventListener('click', function () { setTimeout(posiciona, 30); });
   window.addEventListener('resize', posiciona);
   setInterval(posiciona, 400);
+})();
+/* Barra inferior recolhe ao rolar a tela (logotipo menor, sem o campo do Assistente e sem os rótulos dos ícones)
+   e volta ao tamanho normal quando o mouse se aproxima dela, quando algo dela está aberto ou ao voltar ao topo. */
+(function () {
+  var perto = false, tm = 0;
+  function emUso() {
+    var d = document, a = d.activeElement;
+    return !!(d.querySelector('.asst.is-aberto') || d.querySelector('.barra-topo .bt-avisos:not([hidden])') || d.querySelector('.barra-topo .bt-menu:not([hidden])') ||
+      (a && a.closest && a.closest('.barra-topo')) || d.body.classList.contains('guia-on'));
+  }
+  function aplica() {
+    var recolhe = window.scrollY > 40 && !perto && !emUso();
+    if (document.body.classList.contains('bt-min') !== recolhe) document.body.classList.toggle('bt-min', recolhe);
+  }
+  window.addEventListener('scroll', aplica, { passive: true });
+  document.addEventListener('mousemove', function (e) {
+    var n = e.clientY > window.innerHeight - 110; /* faixa de aproximação: a barra recolhida tem ~34px, a normal ~67px */
+    if (n === perto) return; clearTimeout(tm);
+    if (n) { perto = true; aplica(); } else tm = setTimeout(function () { perto = false; aplica(); }, 350);
+  }, { passive: true });
+  document.documentElement.addEventListener('mouseleave', function () { clearTimeout(tm); tm = setTimeout(function () { perto = false; aplica(); }, 350); });
+  setInterval(aplica, 400);
+})();
+/* Dicas que se alternam no lugar do campo do Assistente enquanto a barra inferior está recolhida */
+(function () {
+  var DICAS = [
+    ['✦', 'Pergunte ao Assistente sobre qualquer empresa'],
+    ['<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>', 'Marque duas ou mais empresas para agir em lote'],
+    ['<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V5M4.5 8.5L8 5l3.5 3.5M16 4v15M12.5 15.5L16 19l3.5-3.5"/></svg>', 'Clique no título da coluna para ordenar'],
+    ['<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3l10 8-4.5 1 2.5 5.5-2.3 1-2.5-5.5L7 17z"/></svg>', 'Passe o mouse aqui para abrir a barra completa'],
+    ['<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 17h.01"/></svg>', 'Precisa de ajuda? Use o guia, ao lado das abas']
+  ], i = 0;
+  function garante() {
+    document.querySelectorAll('.barra-topo .bt-asst').forEach(function (s) {
+      if (s.querySelector('.bt-dicas')) return;
+      var d = document.createElement('div'); d.className = 'bt-dicas'; d.setAttribute('aria-hidden', 'true');
+      d.innerHTML = '<span class="bd-i"></span><span class="bd-t"></span>'; s.appendChild(d); pinta(d, false);
+    });
+  }
+  function pinta(d, anima) {
+    var x = DICAS[i % DICAS.length], el = d.firstChild.nextSibling;
+    d.firstChild.innerHTML = x[0]; el.textContent = x[1];
+    if (anima) { d.classList.remove('troca'); void d.offsetWidth; d.classList.add('troca'); }
+  }
+  setInterval(garante, 600);
+  setInterval(function () {
+    if (!document.body.classList.contains('bt-min')) return;
+    i++; document.querySelectorAll('.bt-dicas').forEach(function (d) { pinta(d, true); });
+  }, 6000);
+})();
+
+/* aviso flutuante no topo da tela: a barra inferior prende elementos fixos, então a distância até o topo é calculada a partir da própria barra */
+(function () {
+  function posiciona() {
+    var f = document.querySelector('.barra-topo .aviso-flut'); if (!f || !f.parentElement) return;
+    var b = f.parentElement.getBoundingClientRect(), pb = document.querySelector('.proto-barra'), r = pb ? pb.getBoundingClientRect() : null;
+    var topo = r && r.height > 0 && r.bottom > 0 ? r.bottom + 8 : 12; /* logo abaixo da barra do P&D, ou quase colado ao topo quando ela está oculta */
+    f.style.bottom = Math.round(b.bottom - topo - f.offsetHeight) + 'px';
+  }
+  setInterval(posiciona, 200); window.addEventListener('resize', posiciona);
+})();
+
+/* botões que levam para outra tela ganham uma seta depois do texto */
+(function () {
+  var SETA = '<svg class="seta-ext" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>';
+  function marca() {
+    document.querySelectorAll('a[data-goto].button-primary, a[data-goto].button-secondary, a[data-goto].button-tertiary, a[data-goto].btn-editar').forEach(function (a) {
+      if (a.__seta || a.classList.contains('icon-only') || a.classList.contains('tem-asst') || a.querySelector('.seta-ext')) return;
+      var t = a.textContent.replace(/\s+/g, ' ').trim(); if (!t || /^Voltar/i.test(t)) return;
+      a.__seta = true; a.insertAdjacentHTML('beforeend', SETA);
+    });
+  }
+  var tm; new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(marca, 60); }).observe(document.body, { childList: true, subtree: true });
+  marca();
+})();
+
+/* tooltip do aviso do topo: mostra a mensagem inteira quando o texto está cortado */
+(function () {
+  var tip = null;
+  function fecha() { if (tip) { tip.remove(); tip = null; } }
+  document.addEventListener('mouseover', function (e) {
+    var tx = e.target.closest && e.target.closest('.aviso-flut .av-tx'); if (!tx) return;
+    if (tip) return;
+    var d = tx.querySelector('.av-d'), t = tx.querySelector('.av-t'); if (!d || d.scrollWidth <= d.clientWidth + 1) return;
+    var f = tx.closest('.aviso-flut'), r = d.getBoundingClientRect(), fr = f.getBoundingClientRect();
+    tip = document.createElement('div'); tip.className = 'av-tip'; tip.setAttribute('role', 'tooltip'); tip.textContent = d.textContent;
+    document.body.appendChild(tip);
+    var w = tip.offsetWidth;
+    tip.style.left = Math.max(12, Math.min(window.innerWidth - w - 12, Math.round(r.left + r.width / 2 - w / 2))) + 'px'; tip.style.top = Math.round(fr.bottom + 6) + 'px';
+    void tip.offsetWidth; tip.classList.add('on');
+  });
+  document.addEventListener('mouseout', function (e) { var tx = e.target.closest && e.target.closest('.aviso-flut .av-tx'); if (tx && !(e.relatedTarget && tx.contains(e.relatedTarget))) fecha(); });
+  setInterval(function () { if (tip && !document.querySelector('.aviso-flut.is-visivel')) fecha(); }, 300);
 })();
