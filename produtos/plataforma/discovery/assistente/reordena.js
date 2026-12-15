@@ -1,4 +1,4 @@
-/* [PROPOSTA] Troca de posição animada no roteiro (subir/descer): as linhas deslizam até o novo lugar e a linha movida se destaca. */
+/* [PROPOSTA] Troca de posição animada na Esteira (subir/descer): as linhas deslizam até o novo lugar e a linha movida se destaca. */
 (function () {
   var REDUZ = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var LINHAS = '.cfg-linha, .cfg-p, .cfg-l.ord';

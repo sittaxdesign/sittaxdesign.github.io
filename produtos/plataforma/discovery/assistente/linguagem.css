@@ -486,10 +486,10 @@ html body { overflow-x: clip; overflow-y: visible; }
 .menu-flut .mf-it:hover:not(.on), .menu-flut .mf-et:hover:not(.atual), .menu-flut .mf-pa:hover:not(.atual) { background: var(--surface-blank); color: var(--typography-black); }
 .menu-flut .mf-it:hover:not(.on), .menu-flut .mf-et:hover:not(.atual), .menu-flut .mf-pa:hover:not(.atual) { background: color-mix(in srgb, var(--surface-blank) 65%, var(--border-dark)); }
 
-/* Roteiro: linha recém-movida com destaque suave durante a troca de posição */
+/* Esteira: linha recém-movida com destaque suave durante a troca de posição */
 .cfg-linha.trocou, .cfg-p.trocou, .cfg-l.ord.trocou { background: var(--surface-default); outline: var(--border-medium) solid var(--border-dark); outline-offset: -2px; border-radius: var(--radius-small); }
 
-/* Menu contextual: passos do roteiro (lista compacta) */
+/* Menu contextual: passos da esteira (lista compacta) */
 .mf-ps { display: flex; align-items: center; gap: var(--spacing-small); min-height: 36px; padding: 0 var(--spacing-medium); border-radius: var(--radius-small); font: 400 14px/1.3 var(--font-base); color: var(--typography-primary); text-decoration: none; cursor: pointer; }
 .mf-ps.off { color: var(--typography-secondary); text-decoration: line-through; }
 .mf-pn { flex: none; width: 20px; color: var(--typography-secondary); font-variant-numeric: tabular-nums; }
