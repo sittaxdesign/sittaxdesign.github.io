@@ -165,10 +165,14 @@
     if (ocultar && modo) alternar(modo);
     document.body.classList.toggle('proto-sem-controles', ocultar);
     try { localStorage.setItem('proto-sem-controles', ocultar ? '1' : ''); } catch (e) {}
+    // reflete na URL (?controles=ocultos) para o link copiado abrir já sem controles
+    try { const u = new URL(location.href); if (ocultar) u.searchParams.set('controles', 'ocultos'); else u.searchParams.delete('controles'); history.replaceState(null, '', u); } catch (e) {}
     fit(); ajustarOverlays();
   };
   // lembra a escolha ao atualizar a página
   try { if (localStorage.getItem('proto-sem-controles')) document.body.classList.add('proto-sem-controles'); } catch (e) {}
+  // link com ?controles=ocultos abre só a tela, sem alterar a escolha salva do navegador
+  try { if (new URLSearchParams(location.search).get('controles') === 'ocultos') { document.body.classList.add('proto-sem-controles'); fit(); } } catch (e) {}
   bOcultar.onclick = () => controles(true);
   bMostrar.onclick = () => controles(false);
   bSpec.onclick = () => alternar('especificacao');
