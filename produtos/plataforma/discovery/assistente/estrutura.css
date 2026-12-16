@@ -2674,3 +2674,10 @@ body.lay2 .asst-barra .asst-acoes button.button-secondary:not(#_):not(#__) { col
 :root { --tag-laranja-bg: #fde0c8; --tag-laranja-tx: #a84a08; --tag-roxo-bg: #e8dffa; --tag-roxo-tx: #5a2ea6; }
 .tags.type-orange { background: var(--tag-laranja-bg); color: var(--tag-laranja-tx); }
 .tags.type-purple { background: var(--tag-roxo-bg); color: var(--tag-roxo-tx); }
+
+/* Severidade no roteiro: tags 20px e cores da escala (a linguagem global deixa type-error escuro) */
+:is(.cfg-sev, .sev-dica li) .tags:not(#_):not(#__) { height: 20px; min-height: 0; padding: 0 var(--spacing-tiny); font-size: 12px; line-height: 20px; font-weight: 600; justify-content: center; }
+:is(.cfg-sev, .sev-dica li) .tags.type-error:not(#_):not(#__) { background: var(--surface-error-contrast); color: var(--typography-error-dark); }
+:is(.cfg-sev, .sev-dica li) .tags.type-orange:not(#_):not(#__) { background: var(--tag-laranja-bg); color: var(--tag-laranja-tx); }
+:is(.cfg-sev, .sev-dica li) .tags.type-alert:not(#_):not(#__) { background: var(--surface-warning-contrast); color: var(--typography-warning-dark); }
+:is(.cfg-sev, .sev-dica li) .tags.type-neutral:not(#_):not(#__) { background: var(--surface-neutral-contrast); color: var(--typography-neutral-dark); }
