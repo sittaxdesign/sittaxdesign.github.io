@@ -141,18 +141,28 @@
   if (document.querySelector('[data-screen="01-inicio"] .proxima')) {
     var se = tela('12-etapa-certificado', 'Início', 'Certificado digital', etapaCertificado());
     se.setAttribute('data-title', '12 - Certificado digital'); se.setAttribute('data-grupo', 'Escritório'); se.setAttribute('data-etapa', 'Certificado digital');
-    se.querySelector('.title-bar-hub').innerHTML = '<div class="titulo-grupo"><a class="button-pill-secondary icon-only" data-goto="01-inicio" href="#01-inicio" aria-label="Voltar ao início"><span class="icone icone-caret-left"></span></a><h1>Certificado digital</h1><span class="tags type-neutral">Etapa 1 de 10</span></div><div class="opcoes"><span class="button-tertiary icon-only" aria-label="Ajuda"><span class="icone icone-question-mark"></span></span></div>';
+    se.querySelector('.title-bar-hub').innerHTML = '<div class="titulo-grupo"><a class="button-pill-secondary icon-only" data-goto="01-inicio" href="#01-inicio" aria-label="Voltar ao início"><span class="icone icone-caret-left"></span></a><h1>Certificado digital</h1><span class="tags type-neutral">Etapa 1 de 17</span></div><div class="opcoes"><span class="button-tertiary icon-only" aria-label="Ajuda"><span class="icone icone-question-mark"></span></span></div>';
   }
 
   /* ---------- Etapas como navegação: cada etapa da linha do tempo abre a lista de empresas pendentes nela ---------- */
   var ACAO = {
-    'Certificado digital': ['Renovar o certificado', 'Avisar o cliente'], 'Notas de entrada': ['Conferir notas de entrada', 'Há notas para conferir'],
-    'Notas de saída': ['Conferir notas de saída', 'Há avisos nas notas'], 'Serviço e retenções': ['Conferir retenções', 'Retenções para conferir'],
-    'ICMS': ['Aprovar o ICMS', 'Apuração pronta para aprovar'], 'DIFAL, ST e Protege': ['Conferir guias extras', 'Guias extras para aprovar'],
+    'Certificado digital': ['Renovar o certificado', 'Avisar o cliente'],
+    'Entradas NF-e': ['Conferir notas de entrada', 'Há notas para conferir'],
+    'Saídas NF-e e NFC-e': ['Conferir notas de saída', 'Há avisos nas notas'],
+    'Serviços entrada NFS-e': ['Conferir serviços', 'Serviços para conferir'],
+    'Serviços tomados': ['Acatar as notas', 'Notas para acatar'],
+    'Serviços saídas NFS-e': ['Conferir serviços', 'Serviços para conferir'],
+    'Serviços prestados': ['Encerrar competência', 'Competência aberta'],
+    'Retenções NFS-e': ['Conferir retenções', 'Retenções para conferir'],
     'EFD-Reinf': ['Confirmar a EFD-Reinf', 'Pronta para enviar'],
-    'DCTFWeb e MIT': ['Confirmar a DCTFWeb', 'Pronta para enviar'], 'CBS e IBS': ['Conferir CBS e IBS', 'Destaques para conferir'],
-    'Parcelamento': ['Conferir parcela', 'Parcela do mês'], 'Certidões e caixa postal': ['Ler as mensagens', 'Mensagem nova'],
-    'Guia e envio ao cliente': ['Enviar ao cliente', 'Guia pronta para enviar'], 'Armazenamento': ['Conferir arquivos', 'Arquivos para guardar']
+    'DCTF Web': ['Confirmar a DCTFWeb', 'Pronta para enviar'],
+    'Apuração ICMS': ['Aprovar o ICMS', 'Apuração pronta para aprovar'],
+    'ICMS-ST e DIFAL': ['Conferir o ICMS-ST', 'Guias para emitir'],
+    'CBS e IBS': ['Conferir CBS e IBS', 'Destaques para conferir'],
+    'Parcelamentos': ['Conferir parcela', 'Parcela do mês'],
+    'CND e e-CAC': ['Ver certidões', 'Certidão com pendência'],
+    'Guia e envio': ['Enviar ao cliente', 'Guia pronta para enviar'],
+    'Arquivo': ['Conferir arquivos', 'Documentos faltando']
   };
   var POOL = ['Mercado Boa Vista Ltda', 'Auto Peças Santos', 'Supermercado Dois Irmãos', 'Padaria Pão Quente', 'Farmácia Central Saúde', 'Transportadora Rota Sul', 'Clínica Vida Plena', 'Escola Aprender Mais', 'Posto Girassol', 'Ótica Visão Clara', 'Construtora Alicerce', 'Restaurante Sabor Caseiro'];
   function corpoEtapa(nome) {

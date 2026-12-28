@@ -39,7 +39,7 @@
   }
 
   /* ---------- linha do tempo das etapas ---------- */
-  var CURTO = { 'Notas de entrada': 'Entradas', 'Notas de saída': 'Saídas', 'Serviço e retenções': 'Serviços', 'DIFAL, ST e Protege': 'DIFAL e ST', 'DCTFWeb e MIT': 'DCTFWeb', 'Certidões e caixa postal': 'Certidões', 'Guia e envio ao cliente': 'Guia e envio', 'Armazenamento': 'Arquivo' };
+  var CURTO = { 'Entradas NF-e': 'Entradas NF\u2011e', 'Saídas NF-e e NFC-e': 'Saídas NF\u2011e e NFC\u2011e', 'Serviços entrada NFS-e': 'Serviços entrada NFS\u2011e', 'Serviços saídas NFS-e': 'Serviços saídas NFS\u2011e', 'Retenções NFS-e': 'Retenções NFS\u2011e', 'EFD-Reinf': 'EFD\u2011Reinf', 'ICMS-ST e DIFAL': 'ICMS\u2011ST e DIFAL', 'Parcelamentos': 'Parcela\u00admentos', 'CND e e-CAC': 'CND e e\u2011CAC' };
   function trilha(tela) {
     var pg = tela.querySelector('.pagina'); if (!pg || !window.MF) return;
     var sid = tela.getAttribute('data-screen'), et = sid === '01-inicio' ? '' : (sid === '12-etapa-certificado' ? (function (x) { return x && x !== 'Certificado digital' ? x : ''; })(tela.getAttribute('data-etapa')) : window.MF.etapaDaTela(tela)); /* o certificado não é etapa: a tela 12 fica fora do roteiro */ // as etapas existem por empresa: o Início (visão de todas as empresas) não mostra etapas nem navegação entre elas
@@ -93,16 +93,13 @@
       var h0 = h; h = '';
       h += '<ol class="le-trilha" aria-label="Etapas">';
       ol = true;
-      // primeira etapa: escolher a empresa (é o Início). Concluída assim que uma empresa foi escolhida
-      var noInicio = sid === '01-inicio';
-      h += '<li class="le-it' + (noInicio ? ' atual pend' : ' feito') + '"' + (noInicio ? ' aria-current="step"' : '') + '><a href="#01-inicio" data-goto="01-inicio"><span class="le-pt" aria-hidden="true">' + (noInicio ? '' : '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.3 2.3L9.5 3.5"/></svg>') + '</span><span class="le-n" title="Escolher empresa">Empresa</span></a></li>';
       ids.forEach(function (n, i) {
         var q = window.MF.PENDENTES[n], atual = n === et;
         if (sid === '02-empresa' && window.__etapaFeita && !atual) q = window.__etapaFeita(n) ? 0 : (q || 1);
         var yel = !atual && ign(n); // seguiu sem resolver as pendências: bolinha e texto em amarelo
         if (yel) q = 1;
         h += '<li class="le-it' + (atual ? ' atual' : '') + (yel ? ' pend ign' : (q ? ' pend' : ' feito')) + '"' + (atual ? ' aria-current="step"' : '') + '><a href="#12-etapa-certificado" data-etapa-ir="' + esc(n) + '">' +
-          '<span class="le-pt" aria-hidden="true">' + (q ? '' : '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.3 2.3L9.5 3.5"/></svg>') + '</span><span class="le-n" title="' + esc(n) + '">' + esc(CURTO[n] || n) + '</span>' + '</a></li>';
+          '<span class="le-pt" aria-hidden="true">' + (yel ? '!' : q ? i + 1 : '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.3 2.3L9.5 3.5"/></svg>') + '</span><span class="le-n" title="' + esc(n) + '">' + esc(CURTO[n] || n) + '</span>' + '</a></li>';
       });
       h += '</ol>';
       olHtml = h; h = h0;

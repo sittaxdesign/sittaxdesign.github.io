@@ -1,0 +1,92 @@
+/* [PROPOSTA] Esteira de 17 etapas: coluna do início, trilha com números e checks, passo a passo interno e tabelas. Só tokens. */
+
+/* início: coluna Esteira e menu de ações */
+body.lay2 .visao-prog .es-seg { display: flex; gap: 3px; flex: none; }
+.es-seg i { width: 10px; height: 8px; border-radius: 2px; background: var(--surface-neutral); }
+.es-seg i.f { background: var(--surface-success-darker); }
+.es-seg i.a { background: var(--surface-neutral-darker); }
+.es-seg.st-error i.a { background: var(--surface-error-darker); }
+.es-seg.st-orange i.a { background: var(--surface-primary); }
+.es-seg.st-alert i.a { background: var(--surface-warning); }
+.es-seg.st-success i.a { background: var(--surface-success-contrast); }
+.es-fim { display: flex; justify-content: flex-end; align-items: center; gap: var(--spacing-small); position: relative; }
+.es-mais { min-width: 32px; }
+.es-menu { position: absolute; right: 0; top: calc(100% + var(--spacing-tiny)); z-index: 40; width: 264px; display: flex; flex-direction: column; padding: var(--spacing-tiny); border: var(--border-min) solid var(--surface-neutral); border-radius: var(--radius-default); background: var(--surface-default); box-shadow: var(--shadow-elevation-3); }
+.es-menu button { border: 0; background: transparent; text-align: left; font: 400 14px/20px var(--font-base); color: inherit; padding: var(--spacing-small); border-radius: var(--radius-default); cursor: pointer; }
+.es-menu button:hover, .es-menu button:focus-visible { background: var(--surface-soft); }
+
+/* trilha de 17 etapas */
+body.lay2 .faixa-etapas .le-trilha .le-it:not(#_) { flex: 1 1 0; min-width: 0; }
+body.lay2 .faixa-etapas .le-trilha .le-it .le-pt:not(#_) { width: 28px; height: 28px; display: grid; place-items: center; font: 600 12px/1 var(--font-base); }
+body.lay2 .faixa-etapas .le-trilha .le-it + .le-it:not(#_)::before { top: 13px; }
+body.lay2 .faixa-etapas .le-trilha .le-it a:not(#_) { font-size: 12px; line-height: 15px; overflow-wrap: normal; }
+body.lay2 .faixa-etapas .le-trilha .le-n:not(#_) { overflow-wrap: normal; hyphens: manual; }
+body.lay2 .faixa-etapas .le-trilha .le-it.feito .le-pt:not(#_) { color: var(--surface-default); }
+body.lay2 .faixa-etapas .le-trilha .le-it.feito .le-pt svg:not(#_) { display: block; opacity: 1; visibility: visible; width: 16px; height: 16px; stroke: currentColor; position: relative; z-index: 3; transform: none; }
+body.lay2 .faixa-etapas .le-trilha .le-it.ign .le-pt:not(#_) { background: var(--surface-warning-contrast); border: 2px solid var(--surface-warning); color: var(--typography-primary); }
+body.lay2 .faixa-etapas .le-trilha .le-it.critico:not(.atual) .le-pt:not(#_) { background: var(--surface-error-contrast); border: 2px solid var(--surface-error-darker); color: var(--surface-error-darker); }
+
+/* telas de etapa */
+.es { display: flex; flex-direction: column; gap: var(--spacing-medium); font: 400 14px/20px var(--font-base); }
+.es-cabeca { display: flex; align-items: center; gap: var(--spacing-small); }
+.es-passos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spacing-small); }
+.es-passos button { width: 100%; height: 100%; display: flex; align-items: center; gap: var(--spacing-small); padding: var(--spacing-small); border: var(--border-min) solid var(--surface-neutral); border-radius: var(--radius-default); background: var(--surface-default); font: 600 14px/20px var(--font-base); color: inherit; text-align: left; cursor: pointer; }
+.es-passos button:disabled { cursor: default; }
+.es-passos li.atual button { border: 2px solid var(--surface-primary); background: color-mix(in srgb, var(--surface-primary) 6%, var(--surface-default)); }
+.es-passos i { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 99px; font: 700 13px/1 var(--font-base); background: var(--surface-neutral-contrast); color: var(--surface-neutral-darker); }
+.es-passos li.atual i { background: var(--surface-primary); color: var(--surface-default); }
+.es-passos li.feito i { background: var(--surface-success-darker); color: var(--surface-default); }
+.es-passos span { min-width: 0; }
+.es-passos small { display: block; font: 400 12px/16px var(--font-base); color: var(--surface-neutral-darker); }
+
+.es-tab { border: var(--border-min) solid var(--surface-neutral); border-radius: var(--radius-default); overflow-x: auto; }
+.es-lin { display: grid; grid-template-columns: var(--es-cols); column-gap: var(--spacing-small); align-items: center; min-height: 40px; padding: var(--spacing-tiny) var(--spacing-default); }
+.es-lin:nth-child(odd) { background: var(--surface-soft); }
+.es-lin.es-cab { background: var(--surface-neutral-contrast); font-weight: 600; }
+.es-lin.es-tot { background: var(--surface-default); border-top: var(--border-min) solid var(--surface-neutral); font-weight: 700; }
+.es-lin > span { min-width: 0; }
+.es-a { font-weight: 600; }
+.es-b { font-size: 12px; line-height: 16px; color: var(--surface-neutral-darker); }
+.es-acoes { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-small); }
+.es-lin .es-acoes { flex-wrap: nowrap; white-space: nowrap; }
+
+.es-abas { display: flex; flex-wrap: wrap; gap: var(--spacing-large); border-bottom: var(--border-min) solid var(--surface-neutral); }
+.es-abas button { display: flex; align-items: center; gap: var(--spacing-tiny); border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: transparent; padding: 0 0 var(--spacing-small); font: 400 14px/20px var(--font-base); color: inherit; cursor: pointer; }
+.es-abas button[aria-selected="true"] { font-weight: 600; border-bottom-color: var(--typography-primary); }
+
+.es-caixa { border: var(--border-min) solid var(--surface-neutral); border-radius: var(--radius-default); padding: var(--spacing-default); }
+.es-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--spacing-small); }
+.es-kpi { font-size: 12px; line-height: 16px; color: var(--surface-neutral-darker); }
+.es-kpi strong { display: block; font: 700 22px/30px var(--font-base); color: var(--typography-primary); }
+.es-check { display: flex; align-items: flex-start; gap: var(--spacing-small); line-height: 22px; }
+.es-aviso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing-default); padding: var(--spacing-small) var(--spacing-default); border-radius: var(--radius-default); background: var(--surface-warning-contrast); }
+.es-canal { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-default); }
+.es-guia { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--spacing-medium); }
+.es-guia-v { display: flex; flex-direction: column; gap: var(--spacing-medium); }
+.es-guia-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--spacing-large); font-size: 12px; color: var(--surface-neutral-darker); }
+.es-guia-top strong { display: block; font: 700 32px/40px var(--font-base); color: var(--typography-primary); }
+.es-guia-top span { display: flex; gap: var(--spacing-large); }
+.es-guia-top b { display: block; font: 600 14px/22px var(--font-base); color: var(--typography-primary); }
+.es-log > div { margin-top: var(--spacing-small); padding-left: var(--spacing-small); border-left: 2px solid var(--surface-neutral); }
+.es-log small { display: block; font-size: 12px; color: var(--surface-neutral-darker); }
+.es-pe { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing-default); padding-top: var(--spacing-default); border-top: var(--border-min) solid var(--surface-neutral); }
+.es-pe .es-acoes { margin-left: auto; }
+
+@media (max-width: 1100px) { .es-passos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .es-guia { grid-template-columns: 1fr; } }
+
+/* lista de notas das etapas de auditoria */
+body.lay2 .passo-card .nt-tab.nt-es .mt-cab > :nth-child(4):not(#_) { text-align: left; }
+.nt-es .nt-d { display: block; font-size: 12px; line-height: 16px; color: var(--surface-neutral-darker); }
+
+/* número nas etapas pendentes; a atual mostra o ponto e a crítica o "!" */
+body.lay2 .faixa-etapas .le-trilha .le-it:not(.feito):not(.atual) .le-pt:not(#_) { color: var(--typography-secondary); }
+body.lay2 .faixa-etapas .le-trilha .le-it.atual .le-pt:not(#_) { font-size: 0; }
+body.lay2 .faixa-etapas .le-trilha .le-it.atual .le-pt:not(#_)::after { display: block; }
+body.lay2 .faixa-etapas .le-trilha .le-it.critico:not(.feito) .le-pt:not(#_):not(#__):not(#___) { font-size: 0; }
+body.lay2 .faixa-etapas .le-trilha .le-it.critico:not(.feito) .le-pt:not(#_):not(#__):not(#___)::before { font-size: 14px; }
+
+/* filtro da esteira: acima da trilha, à direita; some quando a trilha fica fixa */
+body.lay2 .faixa-etapas:not(.fixa):not(#_) { position: relative; }
+body.lay2 .faixa-etapas .es-filtro:not(#_):not(#__):not(#___) { position: absolute; right: 0; bottom: calc(100% + var(--spacing-default)); margin: 0; z-index: 3; }
+body.lay2 .faixa-etapas.fixa .es-filtro:not(#_):not(#__):not(#___) { display: none; }
+body.lay2 .faixa-etapas .le-it.es-fora:not(#_) { opacity: .25; }

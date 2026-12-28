@@ -146,7 +146,7 @@
     var det = no.querySelector('.asst-ctx-det'); if (!det) return;
     if (!E.ctxEmp) { det.hidden = true; return; }
     var d = descCtx(); det.hidden = false;
-    det.innerHTML = '<span><span class="cd-r">Etapa atual</span> <b>' + esc(d.etapa) + '</b>' + (d.etapa === 'Concluída' ? '' : ' <span class="cd-n">(' + d.n + ' de 10)</span>') + '</span>';
+    det.innerHTML = '<span><span class="cd-r">Etapa atual</span> <b>' + esc(d.etapa) + '</b>' + (d.etapa === 'Concluída' ? '' : ' <span class="cd-n">(' + d.n + ' de 17)</span>') + '</span>';
   }
   /* navegação da fila de sugestões: setas aparecem quando há mais cartões do que cabem */
   var flAnt = no.querySelector('.fl-ant'), flProx = no.querySelector('.fl-prox'), btnSug = no.querySelector('.asst-sug');
@@ -189,7 +189,7 @@
       E.notas = true;
       add('asst-aviso', '<b>Conferência concluída.</b> 309 notas estão certas. <b>' + (E.pend0 || E.pend) + ' notas</b> têm imposto diferente do esperado e precisam da sua decisão.', [
         { l: 'Aplicar as sugestões', fn: function () { resolvePend(); } },
-        { l: 'Abrir o passo', sec: true, fn: function () { ir(C.passo); add('', 'Abri o passo <b>Notas de saída</b>.'); } }
+        { l: 'Abrir o passo', sec: true, fn: function () { ir(C.passo); add('', 'Abri o passo <b>Saídas NF-e e NFC-e</b>.'); } }
       ]);
       E.oferta = 'resolve';
     });
@@ -214,7 +214,7 @@
   }
   function realApurar() {
     trabalha('Calculando ICMS e DIFAL…', 1600, function () {
-      E.apurado = true; E.oferta = 'guia'; E.etapa = 'Guia e envio ao cliente'; E.feitas = 9; pintaCtx();
+      E.apurado = true; E.oferta = 'guia'; E.etapa = 'Guia e envio'; E.feitas = 15; pintaCtx();
       add('asst-ok', '<b>Apuração concluída.</b><ul><li>ICMS a pagar: R$ 18.420,35</li><li>DIFAL: R$ 1.208,10</li></ul>Quer que eu gere as guias?', [
         { l: 'Gerar as guias', fn: gerarGuia }, { l: 'Depois', sec: true, fn: function () { E.oferta = null; add('', 'Combinado. É só pedir quando quiser.'); } }
       ]);
@@ -385,12 +385,12 @@
     document.querySelectorAll('[data-screen="01-inicio"] #visao-linhas .mt-lin').forEach(function (r) {
       var c = r.children; if (out || c.length < 4 || (c[0].textContent || '').trim().indexOf(nome) !== 0) return;
       var m = (c[3].textContent || '').match(/(\d+)\/10\s*\(([^)]+)\)/);
-      out = { sit: (c[1].textContent || '').trim(), precisa: (c[2].textContent || '').trim(), etapa: m ? m[2].trim() : 'Notas de saída', feitas: m ? parseInt(m[1], 10) : 1 };
+      out = { sit: (c[1].textContent || '').trim(), precisa: (c[2].textContent || '').trim(), etapa: m ? m[2].trim() : 'Saídas NF-e e NFC-e', feitas: m ? parseInt(m[1], 10) : 1 };
     });
     return out;
   }
   function estadoInicial(nome) {
-    var p = perfilDe(nome) || { sit: '', precisa: '', etapa: 'Notas de saída', feitas: 1 };
+    var p = perfilDe(nome) || { sit: '', precisa: '', etapa: 'Saídas NF-e e NFC-e', feitas: 1 };
     var longa = etapasRoteiro()[chaveEtapa(p.etapa)] || p.etapa;
     var num = (p.precisa.match(/(\d+)\s+(avisos?|pendências?|notas?)/) || [])[1];
     var pend = /nada por enquanto|ok final/i.test(p.precisa) ? 0 : num ? parseInt(num, 10) : (/precisa|urgente/i.test(p.sit) ? 1 : 0);
@@ -517,7 +517,7 @@
         pede: function (n) { return 'Enviar a EFD-Reinf de dezembro de ' + n; }, ok: 'Enviar à Receita', titulo: 'Enviando a EFD-Reinf', desfaz: false, confirma: 'Conferi os eventos acima',
         previa: function (n) { return '<b>Vou enviar a EFD-Reinf de dezembro de ' + esc(n) + '.</b> Os eventos foram montados com as retenções do mês e o prazo termina <b>hoje</b>.' + card('Eventos a enviar', [li('<b>R-2010</b> serviços tomados', '2 eventos'), li('<b>R-4020</b> pagamentos a PJ', '3 eventos'), li('<b>R-2099</b> fechamento', '1 evento')]) + '<div class="tf-aviso">' + WARN + '<span>O envio à Receita não pode ser desfeito. Para corrigir depois, é preciso retificar.</span></div><label class="tf-chk"><input type="checkbox"><i><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i><span>Conferi os eventos acima</span></label>'; },
         passos: [['Validação dos eventos', 'validando'], ['Assinatura com o certificado', 'assinando'], ['Envio à Receita', 'enviando'], ['Recibo de protocolo', 'aguardando']], dur: 1000,
-        res: function (n) { return '<b>EFD-Reinf enviada para a Receita.</b> O protocolo foi aceito e o recibo já está guardado em ' + esc(n) + '.<div class="tf-arq">📄 Recibo-EFD-Reinf-12-2026.pdf<span>protocolo 2026-0012345</span></div>' + nota('O próximo passo da empresa é a DCTFWeb e MIT.'); },
+        res: function (n) { return '<b>EFD-Reinf enviada para a Receita.</b> O protocolo foi aceito e o recibo já está guardado em ' + esc(n) + '.<div class="tf-arq">📄 Recibo-EFD-Reinf-12-2026.pdf<span>protocolo 2026-0012345</span></div>' + nota('O próximo passo da empresa é a DCTF Web.'); },
         acoes: [['Baixar recibo', 'recibo'], ['Ir para a DCTFWeb' + EXT, 'ver', 1]], recibo: function () { return 'Recibo <b>Recibo-EFD-Reinf-12-2026.pdf</b> baixado.'; }, resumo: function () { return 'EFD-Reinf enviada'; }
       }
     };

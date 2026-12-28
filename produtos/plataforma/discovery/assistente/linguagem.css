@@ -181,7 +181,7 @@ h1, .title-bar-hub h1, .saudacao h1 { font-family: var(--font-display); font-wei
 .button-tertiary.icon-only { color: var(--lg-escuro); }
 
 /* ---------- Vermelho fica para excluir e apagar: urgência e erro viram cinza-escuro com texto claro ---------- */
-.tags.type-error { background: var(--lg-escuro); color: var(--typography-contrast); }
+.tags.type-error { background: var(--surface-error-contrast); color: var(--typography-error-dark); } /* tag nunca é preta: preto é a cor dos botões */
 .messagebox-horizontal.type-error { background: var(--surface-soft); box-shadow: inset 0 0 0 var(--border-min) var(--lg-escuro); }
 .messagebox-horizontal.type-error .titulo { color: var(--typography-primary); }
 .messagebox-horizontal.type-alert .titulo { color: var(--typography-primary); }
@@ -298,7 +298,7 @@ body.proto-com-painel .asst { right: calc((var(--proto-painel) + var(--grid-xl-m
 .button-primary.style-fill:hover, .dec:first-of-type .button-primary.style-fill:hover { background: var(--surface-tertiary); border-color: var(--surface-tertiary); color: var(--typography-contrast); }
 .asst-acoes button.prim { color: var(--typography-black); }
 .tags, .tags.type-alert, .tags.type-success, .tags.type-info, .tags.type-neutral { color: var(--typography-black); font-weight: 600; }
-.tags.type-error { background: var(--lg-escuro); color: var(--typography-contrast); }
+.tags.type-error { background: var(--surface-error-contrast); color: var(--typography-error-dark); } /* tag nunca é preta: preto é a cor dos botões */
 .button-primary.style-fill[aria-disabled="true"], .button-primary.style-fill[aria-disabled="true"]:hover { background: var(--surface-soft); border-color: var(--surface-soft); color: var(--lg-apoio); }
 .cfg-cab { color: var(--lg-apoio); font-size: 14px; font-weight: 600; }
 /* Marca de concluído: verde escuro sobre branco (4,6:1) */

@@ -2247,7 +2247,7 @@ body.lay2 .mt-cab .mc-op input:checked + .checkbox { background: #fbfcfd; border
 body.lay2 .mt-cab .mc-op input:checked + .checkbox::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; border: 0; opacity: 1; transform: translate(-50%, -50%); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%2325242b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.3l2.4 2.4 4.6-5'/%3E%3C/svg%3E") center / 12px 12px no-repeat; }
 body.lay2 .mt-cab .mc-op input:focus-visible + .checkbox { outline: 2px solid #fff; outline-offset: 2px; }
 /* colunas ocultas pela personalização (1 = seleção, 2 = empresa, 3 = situação, 4 = o que precisa, 5 = andamento) */
-body.lay2 .mt-tab[data-oculta~="2"] :is(.mt-cab, .mt-lin) > :nth-child(3), body.lay2 .mt-tab[data-oculta~="3"] :is(.mt-cab, .mt-lin) > :nth-child(4), body.lay2 .mt-tab[data-oculta~="4"] :is(.mt-cab, .mt-lin) > :nth-child(5) { display: none; }
+body.lay2 .mt-tab[data-oculta~="2"] :is(.mt-cab, .mt-lin) > :nth-child(3), body.lay2 .mt-tab[data-oculta~="3"] :is(.mt-cab, .mt-lin) > :nth-child(4), body.lay2 .mt-tab[data-oculta~="4"] :is(.mt-cab, .mt-lin) > :nth-child(5), body.lay2 .mt-tab[data-oculta~="5"] :is(.mt-cab, .mt-lin) > :nth-child(6) { display: none; }
 /* filtros ativos, abaixo do cabeçalho */
 body.lay2 .mt-ativos { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 8px var(--spacing-small); background: #f7f8fc; box-shadow: inset 0 -1px 0 #e0e4f0, inset 1px 0 0 rgba(60, 60, 80, .1), inset -1px 0 0 rgba(60, 60, 80, .1); animation: ma-entra .22s ease-out; }
 body.lay2 .mt-ativos[hidden] { display: none; }
@@ -2527,7 +2527,7 @@ body.lay2 .faixa-etapas .le-it.tip-esq:hover .le-tip:not(#_):not(#__), body.lay2
 /* tabela da tela inicial: fontes menores no nome da empresa, no CNPJ e em "O que precisa" (teste) */
 body.lay2 [data-screen="01-inicio"] .mt-lin .mt-forte:not(#_):not(#__) { font-size: 14px; line-height: 1.3; }
 body.lay2 [data-screen="01-inicio"] .mt-lin .mt-forte small:not(#_):not(#__) { font-size: 12px; line-height: 1.3; }
-body.lay2 [data-screen="01-inicio"] .mt-lin > span[role="cell"]:nth-child(4):not(#_):not(#__) { font-size: 14px; line-height: 1.3; }
+body.lay2 [data-screen="01-inicio"] .mt-lin > span[role="cell"]:nth-child(5):not(#_):not(#__) { font-size: 14px; line-height: 1.3; }
 
 /* barra de resumo (Nota cancelada, Certificado vencendo...): número e texto centralizados em cada item */
 body.lay2 .mt-tab .mt-res .rs-it:not(#_):not(#__):not(#___) { justify-content: center; text-align: center; }
@@ -2681,3 +2681,64 @@ body.lay2 .asst-barra .asst-acoes button.button-secondary:not(#_):not(#__) { col
 :is(.cfg-sev, .sev-dica li) .tags.type-orange:not(#_):not(#__) { background: var(--tag-laranja-bg); color: var(--tag-laranja-tx); }
 :is(.cfg-sev, .sev-dica li) .tags.type-alert:not(#_):not(#__) { background: var(--surface-warning-contrast); color: var(--typography-warning-dark); }
 :is(.cfg-sev, .sev-dica li) .tags.type-neutral:not(#_):not(#__) { background: var(--surface-neutral-contrast); color: var(--typography-neutral-dark); }
+/* severidade dos avisos do passo: mesma escala do roteiro (Crítica, Alta, Média, Baixa) */
+body.lay2 .passo-card .achado .tags.ach-sev.type-orange:not(#_):not(#__) { background: var(--tag-laranja-bg); color: var(--tag-laranja-tx); }
+body.lay2 .passo-card .achado .tags.ach-sev.type-neutral:not(#_):not(#__) { background: var(--surface-neutral-contrast); color: var(--typography-neutral-dark); }
+/* lista de notas do passo (Notas de entrada e de saída) */
+body.lay2 .passo-card .nt-abas:not(#_) { margin-bottom: var(--spacing-small); }
+body.lay2 .passo-card.ver-notas :is(#ach-abas, .achado, .ach-vazio, .ach-cont):not(#_) { display: none; }
+body.lay2 .passo-card:not(.ver-notas) .nt-lista:not(#_) { display: none; }
+body.lay2 .passo-card .nt-topo:not(#_) { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-default); flex-wrap: wrap; margin-bottom: var(--spacing-small); }
+body.lay2 .passo-card .nt-leg:not(#_) { font-size: 13px; color: var(--typography-secondary); }
+body.lay2 .passo-card .nt-tab .mt-cab:not(#_) { position: static; }
+body.lay2 .passo-card .nt-lin .nt-v:not(#_) { text-align: right; font-variant-numeric: tabular-nums; }
+body.lay2 .passo-card .nt-tab .mt-cab > :nth-child(4):not(#_) { text-align: right; }
+body.lay2 .passo-card .nt-tab .mt-cab > :last-child:not(#_) { text-align: right; }
+body.lay2 .passo-card .nt-sit:not(#_) { display: flex; align-items: center; gap: var(--spacing-tiny); flex-wrap: wrap; }
+body.lay2 .passo-card .nt-t:not(#_) { font-size: 13px; }
+body.lay2 .passo-card .nt-ok:not(#_) { font-size: 13px; color: var(--typography-secondary); }
+body.lay2 .passo-card .nt-lin.nt-prob:not(#_) { box-shadow: inset 3px 0 0 var(--tag-laranja-tx); }
+body.lay2 .passo-card .nt-lin .tags.type-error:not(#_) { background: var(--surface-error-contrast); color: var(--typography-error-dark); }
+body.lay2 .passo-card .nt-lin .tags.type-orange:not(#_) { background: var(--tag-laranja-bg); color: var(--tag-laranja-tx); }
+body.lay2 .passo-card .nt-lin .tags.type-alert:not(#_) { background: var(--surface-warning-contrast); color: var(--typography-warning-dark); }
+body.lay2 .passo-card .nt-lin .tags.type-neutral:not(#_) { background: var(--surface-neutral-contrast); color: var(--typography-neutral-dark); }
+/* Cápsula: padrão único de filtro e de troca de visão (borda laranja para chamar atenção). Usada nos passos (Avisos / Lista de notas e Todas / Com problema) e no Arquivo da empresa. */
+body.lay2 .capsula:not(#_) { display: inline-flex; align-items: center; gap: 2px; padding: 4px; border: 1.5px solid var(--border-primary); border-radius: var(--radius-max); background: var(--surface-default); box-shadow: none; }
+body.lay2 .capsula .tab:not(#_) { display: inline-flex; padding: 0; border: 0; background: none; border-radius: var(--radius-max); cursor: pointer; }
+body.lay2 .capsula :is(.tab > span, .cap-b):not(#_) { display: inline-flex; align-items: center; gap: var(--spacing-small); padding: var(--spacing-tiny) 16px; border: 0; border-radius: var(--radius-max); font: 400 15px/1.3 var(--font-base); color: var(--typography-primary); background: none; cursor: pointer; }
+body.lay2 .capsula :is(.tab > span, .cap-b):hover:not(#_) { background: var(--surface-default-hover); }
+body.lay2 .capsula :is(.tab[aria-selected="true"] > span, .cap-b[aria-pressed="true"]):not(#_) { background: var(--typography-primary); color: var(--typography-white); }
+body.lay2 .capsula :is(.tab-n, .cap-n):not(#_) { font-size: 13px; font-weight: 600; line-height: 1.4; min-width: 0; padding: 0 var(--spacing-small); border-radius: var(--radius-max); background: var(--surface-highlighted); color: var(--typography-primary); }
+body.lay2 .capsula :is(.tab[aria-selected="true"] .tab-n, .cap-b[aria-pressed="true"] .cap-n):not(#_) { background: none; padding: 0; font-weight: 700; color: var(--typography-white); }
+body.lay2 .passo-card .nt-abas:not(#_) { margin: 0 0 0 auto; }
+body.lay2 .passo-card .nt-so:not(#_) { font-size: 14px; cursor: pointer; }
+/* regra: abas em cápsula ficam sempre no canto direito do card; abas sublinhadas ficam sempre à esquerda */
+body.lay2 .passo-card .ach-abas:not(#_):not(#__) { align-self: flex-start; justify-content: flex-start; }
+body.lay2 .passo-card .nt-topo:not(#_):not(#__) { justify-content: flex-start; }
+body.lay2 .capsula:not(#_):not(#__) { margin-left: auto; }
+body.lay2 .capsula:not(#_):not(#__):not(#___) { display: flex; width: fit-content; margin-left: auto; }
+body.lay2 .ex-edita > .capsula:not(#_):not(#__):not(#___) { margin-bottom: var(--spacing-default); }
+/* micro interação do botão Guia: um anel laranja pulsa e a agulha da bússola balança, 3 vezes depois de 2 s; no hover a agulha dá uma volta */
+body.lay2 .btn-guia:not(.flut):not(#_) { position: relative; }
+body.lay2 .btn-guia:not(#_)::after { content: ""; position: absolute; inset: -1px; border: 2px solid var(--border-primary); border-radius: inherit; opacity: 0; pointer-events: none; animation: guia-pulso 120s ease-out 3s infinite; }
+body.lay2 .btn-guia .bg-ic svg path:not(#_) { transform-box: fill-box; transform-origin: center; animation: guia-agulha 120s ease-in-out 3s infinite; }
+body.lay2 .btn-guia:hover .bg-ic svg path:not(#_) { animation: guia-gira .7s cubic-bezier(.3, .7, .2, 1); }
+body.lay2 .btn-guia:active:not(#_) { transform: scale(.96); }
+@keyframes guia-pulso { 0%, 0.225% { opacity: .9; transform: scale(1); } 1.35%, 100% { opacity: 0; transform: scale(1.25, 1.7); } }
+@keyframes guia-agulha { 0% { transform: rotate(0); } 0.3% { transform: rotate(-38deg); } 0.6% { transform: rotate(28deg); } 0.9% { transform: rotate(-12deg); } 1.2%, 100% { transform: rotate(0); } }
+@keyframes guia-gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { body.lay2 .btn-guia::after, body.lay2 .btn-guia .bg-ic svg path { animation: none !important; } }
+/* aviso flutuante: mais respiro à esquerda, onde o texto começa junto da borda arredondada */
+body.lay2 .barra-topo .aviso-flut:not(#_):not(#__) { padding-left: var(--spacing-default); }
+/* botão Guia maior para ser notado; a animação repete a cada 9 s */
+body.lay2 :is(.faixa-topo .btn-guia, .ft-dir .btn-guia, .vis-topo > .btn-guia):not(#_):not(#__):not(#___) { height: 32px; padding: 0 14px 0 8px; gap: 6px; font-size: 14px; border-radius: 16px; border-color: var(--border-primary); }
+body.lay2 :is(.faixa-topo .btn-guia .bg-ic, .ft-dir .btn-guia .bg-ic, .vis-topo > .btn-guia .bg-ic):not(#_):not(#__):not(#___) { width: 20px; height: 20px; }
+body.lay2 :is(.faixa-topo .btn-guia .bg-ic svg, .ft-dir .btn-guia .bg-ic svg, .vis-topo > .btn-guia .bg-ic svg):not(#_):not(#__):not(#___) { width: 20px; height: 20px; }
+body.lay2 .btn-guia .bg-t:not(#_):not(#__) { max-width: 60px; }
+/* botão Guia em vidro; de tempos em tempos (ciclo de 2 min) ele se preenche de branco e o anel laranja expande; fica preenchido por cerca de 10 s e volta ao vidro, onde permanece por alguns minutos */
+body.lay2 .btn-guia:not(.flut):not(#_):not(#__):not(#___) { position: relative; isolation: isolate; background: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .22)); -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8); border: 1px solid rgba(255, 255, 255, .85); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -6px 10px -8px rgba(70, 90, 160, .35), 0 6px 14px -8px rgba(60, 80, 150, .35); color: var(--typography-primary); }
+body.lay2 .btn-guia:not(.flut):not(#_):not(#__)::before { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; background: var(--surface-default); box-shadow: 0 6px 16px -8px rgba(60, 80, 150, .4); opacity: 0; pointer-events: none; animation: guia-enche 120s ease-in-out 3s infinite; }
+body.lay2 .btn-guia:not(.flut) .bg-ic:not(#_):not(#__):not(#___):not(#____), body.lay2 .btn-guia:not(.flut) .bg-t:not(#_):not(#__):not(#___) { color: inherit; }
+body.lay2 .btn-guia:not(.flut):hover:not(#_):not(#__):not(#___) { background: linear-gradient(180deg, rgba(255, 255, 255, .85), rgba(255, 255, 255, .45)); }
+@keyframes guia-enche { 0% { opacity: 0; } 0.45% { opacity: 1; } 8.25% { opacity: 1; } 11.25%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { body.lay2 .btn-guia:not(.flut), body.lay2 .btn-guia:not(.flut)::before { animation: none !important; } }

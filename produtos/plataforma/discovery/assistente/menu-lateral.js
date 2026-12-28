@@ -94,19 +94,19 @@
     return el.matches('.title-bar-hub .opcoes > a') || el.getClientRects().length > 0;
   }
   /* Empresas com ação pendente por passo (dados fictícios do protótipo) */
-  var PENDENTES = { 'Notas de entrada': 12, 'Notas de saída': 9, 'Serviço e retenções': 3, 'ICMS': 7, 'DIFAL, ST e Protege': 5, 'EFD-Reinf': 2, 'DCTFWeb e MIT': 8, 'CBS e IBS': 0, 'Parcelamento': 1, 'Guia e envio ao cliente': 11 };
+  var PENDENTES = { 'Certificado digital': 4, 'Entradas NF-e': 12, 'Saídas NF-e e NFC-e': 9, 'Serviços entrada NFS-e': 3, 'Serviços tomados': 6, 'Serviços saídas NFS-e': 2, 'Serviços prestados': 4, 'Retenções NFS-e': 5, 'EFD-Reinf': 2, 'DCTF Web': 8, 'Apuração ICMS': 7, 'ICMS-ST e DIFAL': 5, 'CBS e IBS': 0, 'Parcelamentos': 1, 'CND e e-CAC': 3, 'Guia e envio': 11, 'Arquivo': 2 };
   /* Outras empresas com pendência por etapa (dados fictícios do protótipo) */
   var EMPR = {
     'Certificado digital': [['Transportadora Rota Sul', 'vence em 9 dias'], ['Clínica Vida Plena', 'vence em 14 dias'], ['Escola Aprender Mais', 'vence em 15 dias'], ['Mercado Boa Vista Ltda', 'senha recusada']],
-    'Notas de entrada': [['Supermercado Dois Irmãos', '3 pendências'], ['Padaria Pão Quente', '1 aviso'], ['Farmácia Central Saúde', '2 avisos']],
-    'Notas de saída': [['Mercado Boa Vista Ltda', '3 avisos'], ['Auto Peças Santos', '1 nota cancelada'], ['Farmácia Central Saúde', '2 avisos']]
+    'Entradas NF-e': [['Supermercado Dois Irmãos', '3 pendências'], ['Padaria Pão Quente', '1 aviso'], ['Farmácia Central Saúde', '2 avisos']],
+    'Saídas NF-e e NFC-e': [['Mercado Boa Vista Ltda', '3 avisos'], ['Auto Peças Santos', '1 nota cancelada'], ['Farmácia Central Saúde', '2 avisos']]
   };
   /* Etapa atual da tela: telas de etapa trazem data-etapa; o passo a passo lê "Passo N de 10"; o início mostra a etapa da próxima tarefa */
   function etapaDaTela(tela) {
     var e = tela.getAttribute('data-etapa'); if (e) return e;
     var ids = Object.keys(PENDENTES), sid = tela.getAttribute('data-screen');
     if (sid === '02-empresa') { var t = tela.querySelector('#txt-prog'), m = t ? t.textContent.split(' ') : []; var n = parseInt(m[1], 10); return ids[n - 1] || ''; }
-    if (sid === '01-inicio') return 'Notas de saída';
+    if (sid === '01-inicio') return 'Saídas NF-e e NFC-e';
     return '';
   }
   window.MF = { PENDENTES: PENDENTES, etapaDaTela: etapaDaTela, EMPR: EMPR };

@@ -27,6 +27,7 @@
     '.ex-cab h2 { margin: 0; font: 600 22px/1.3 var(--font-base); }',
     '.ex-sub { color: var(--typography-secondary); font-size: 14px; }',
     '.ex-filtros { display: flex; gap: var(--spacing-tiny); flex-wrap: wrap; }',
+    '.ex-mes-sel { position: relative; }', '.ex-mes-menu { left: 0; right: auto; min-width: 340px; max-height: 320px; overflow-y: auto; overflow-x: hidden; }', '.ex-mes-menu button { white-space: nowrap; gap: var(--spacing-large); }', '.ex-mes-menu button small { margin-left: auto; opacity: .75; }',
     '.ex-mes { display: flex; align-items: center; gap: var(--spacing-small); }',
     '.ex-mes-setas { display: inline-flex; gap: var(--spacing-tiny); flex: none; }',
     '.ex-mes h3 { margin: 0; min-width: 12ch; text-align: left; font: 600 18px/1.3 var(--font-base); }',
@@ -80,7 +81,12 @@
     'Agosto de 2026': [['Guia ICMS 07/2026', 'Guias', '10/08/2026', 'PDF · 80 KB']],
     'Julho de 2026': [['Guia ICMS 06/2026', 'Guias', '09/07/2026', 'PDF · 79 KB']]
   };
-  var QTD = { 'Dezembro de 2026': 5, 'Novembro de 2026': 31, 'Outubro de 2026': 29, 'Setembro de 2026': 28, 'Agosto de 2026': 30, 'Julho de 2026': 27 };
+  /* competências anteriores de 2026 (janeiro a junho), para o seletor de mês ter histórico */
+  (function () {
+    var nomes = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho'], tam = ['123 KB', '82 KB', '79 KB', '81 KB', '80 KB', '84 KB'];
+    for (var m = 5; m >= 0; m--) { var ref = m === 0 ? '12/2025' : ('0' + m).slice(-2) + '/2026', dia = ('0' + (8 + m)).slice(-2) + '/' + ('0' + (m + 1)).slice(-2) + '/2026'; ARQ[nomes[m] + ' de 2026'] = [['Guia ICMS ' + ref, 'Guias', dia, 'PDF · ' + tam[m]], ['Recibo EFD-Reinf ' + ref, 'Recibos', dia, 'PDF · 60 KB']]; }
+  })();
+  var QTD = { 'Dezembro de 2026': 5, 'Novembro de 2026': 31, 'Outubro de 2026': 29, 'Setembro de 2026': 28, 'Agosto de 2026': 30, 'Julho de 2026': 27, 'Junho de 2026': 28, 'Maio de 2026': 30, 'Abril de 2026': 27, 'Março de 2026': 31, 'Fevereiro de 2026': 26, 'Janeiro de 2026': 29 };
   var estado = { arq: 'Dezembro de 2026', filtro: 'Todos', edita: null };
 
   /* dados cadastrais da empresa (fictícios); a edição grava aqui e a visualização lê daqui */
@@ -113,7 +119,7 @@
     var d = dados(), g = estado.edita === 'cert' ? 'cert' : 'gerais';
     function aba(k, rot) { return '<span class="tab" role="tab" tabindex="0" data-ex-aba="' + k + '" aria-selected="' + (g === k) + '"><span>' + rot + '</span></span>'; }
     return '<div class="ex-cab"><div><h2>Editar informações da empresa</h2><div class="ex-sub">Altere os dados de ' + esc(nomeEmp()) + ' e salve.</div></div></div>' +
-      '<form class="card-pagina ex-edita" novalidate><div class="tabs size-s" role="tablist">' + aba('gerais', 'Informações gerais') + aba('cert', 'Certificado') + '</div>' +
+      '<form class="card-pagina ex-edita" novalidate><div class="tabs size-s capsula" role="tablist">' + aba('gerais', 'Informações gerais') + aba('cert', 'Certificado') + '</div>' +
       '<div class="ex-form" data-ex-painel="gerais"' + (g === 'gerais' ? '' : ' hidden') + '>' + GER.map(function (c) { return campo(c, d); }).join('') + '</div>' +
       '<div class="ex-form" data-ex-painel="cert"' + (g === 'cert' ? '' : ' hidden') + '>' + CRT.map(function (c) { return campo(c, d); }).join('') + '</div>' +
       '<div class="ex-rodape">' + btn('Cancelar', S, 'data-ex-cancela') + btn('Salvar', P, 'data-ex-salva') + '</div></form>';
@@ -127,23 +133,31 @@
       '<h3 class="ex-sel-tit">Arquivos selecionados' + (ARQS.length ? ' (' + ARQS.length + ')' : '') + '</h3>' + lista +
       '<div class="ex-rodape">' + btn('Limpar', S, ARQS.length ? 'data-ex-limpa' : 'disabled') + btn('Enviar', P, ARQS.length ? 'data-ex-envia' : 'disabled') + '</div></div>';
   }
+  /* certificado da empresa em foco: vence em breve quando a lista inicial apontou o aviso, senão válido até 2027 */
+  function certDe() {
+    var n = window.__certDias ? window.__certDias(nomeEmp()) : null;
+    if (n == null) return { ok: true, vence: '14/06/2027', dias: 187 };
+    var d = new Date(); d.setDate(d.getDate() + n);
+    return { ok: false, vence: ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(), dias: n };
+  }
   function viCert() {
+    var c = certDe();
     return '<div class="ex-cab"><div><h2>Certificado digital</h2><div class="ex-sub">É com ele que a plataforma busca notas, transmite declarações e consulta certidões desta empresa.</div></div></div>' +
-      '<div class="card-pagina"><div class="ex-cab"><h3 style="margin:0">e-CNPJ A1</h3><span class="tags type-success">Válido</span></div>' +
-      '<dl class="ex-dados" style="margin-top:var(--spacing-default)"><div><dt>Vence em</dt><dd>14/06/2027 (187 dias)</dd></div><div><dt>Titular</dt><dd>Mercado Boa Vista Ltda</dd></div><div><dt>Última verificação</dt><dd>Hoje, 08:12</dd></div><div><dt>Acesso às notas e declarações</dt><dd>Funcionando</dd></div></dl>' +
-      '<div class="ex-acoes" style="margin-top:var(--spacing-default)">' + btn('Trocar certificado', P) + btn('Renovar', S) + btn('Avisar o cliente', S) + '</div></div>';
+      '<div class="card-pagina"><div class="ex-cab"><h3 style="margin:0">e-CNPJ A1</h3>' + (c.ok ? '<span class="tags type-success">Válido</span>' : '<span class="tags type-alert">Vence em ' + c.dias + ' dias</span>') + '</div>' +
+      '<dl class="ex-dados" style="margin-top:var(--spacing-default)"><div><dt>Vence em</dt><dd>' + c.vence + ' (' + c.dias + ' dias)</dd></div><div><dt>Titular</dt><dd>' + esc(nomeEmp()) + '</dd></div><div><dt>Última verificação</dt><dd>Hoje, 08:12</dd></div><div><dt>Acesso às notas e declarações</dt><dd>Funcionando</dd></div></dl>' +
+      '<div class="ex-acoes" style="margin-top:var(--spacing-default)">' + btn('Trocar certificado', c.ok ? P : S) + btn('Renovar', c.ok ? S : P) + btn('Avisar o cliente', S) + '</div></div>';
   }
   function viArq() {
     var meses = Object.keys(ARQ), ix = meses.indexOf(estado.arq);
-    function seta(dir, alvo) { return '<button type="button" class="button-pill-secondary icon-only ex-mes-b"' + (alvo ? ' data-ex-pasta="' + alvo + '"' : ' disabled') + ' aria-label="' + (dir === 'e' ? 'Competência anterior' : 'Próxima competência') + '"><span class="icone icone-caret-' + (dir === 'e' ? 'left' : 'right') + '" aria-hidden="true"></span></button>'; }
-    var ctrl = '<div class="ex-mes" role="group" aria-label="Competência">' + '<span class="ex-mes-setas">' + seta('e', meses[ix + 1]) + seta('d', meses[ix - 1]) + '</span><h3>' + estado.arq + '</h3><small class="ex-sub">' + QTD[estado.arq] + ' documentos' + (ix === 0 ? ' · em andamento' : ' · concluído') + '</small></div>';
+    var itensMes = meses.map(function (m, k) { return '<button type="button" role="menuitemradio" data-ex-pasta="' + m + '" aria-checked="' + (m === estado.arq) + '"><span>' + m + '</span><small>' + QTD[m] + ' documentos</small></button>'; }).join('');
+    var ctrl = '<div class="ex-mes" role="group" aria-label="Competência"><div class="ex-mes-sel"><button type="button" class="select-button-primary" data-ex-mes-abre aria-haspopup="menu" aria-expanded="false"><span>' + estado.arq + '</span><span class="icone icone-caret-down" aria-hidden="true"></span></button><div class="menu-ord ex-mes-menu" role="menu" aria-label="Escolher a competência">' + itensMes + '</div></div><small class="ex-sub">' + QTD[estado.arq] + ' documentos' + (ix === 0 ? ' · em andamento' : ' · concluído') + '</small></div>';
     var tipos = ['Todos', 'Guias', 'Recibos', 'Declarações', 'Notas'];
-    var filtros = tipos.map(function (t) { return '<button type="button" class="' + (t === estado.filtro ? 'button-primary' : 'button-secondary style-outline') + ' size-s ' + (t === estado.filtro ? 'style-fill' : '') + '" data-ex-filtro="' + t + '">' + t + '</button>'; }).join('');
+    var filtros = tipos.map(function (t) { return '<button type="button" class="cap-b" aria-pressed="' + (t === estado.filtro) + '" data-ex-filtro="' + t + '">' + t + '</button>'; }).join('');
     var linhas = (ARQ[estado.arq] || []).filter(function (f) { return estado.filtro === 'Todos' || f[1] === estado.filtro; }).map(function (f) {
       return '<div class="ex-lin"><div class="ex-ico">' + ic.arq + '</div><div><b>' + f[0] + '</b><small>' + f[1] + ' · ' + f[2] + '</small></div><small>' + f[3] + '</small>' + btn(ic.baixa, S, 'aria-label="Baixar"') + '</div>';
     }).join('') || '<p class="ex-sub">Nenhum documento deste tipo na competência.</p>';
     return '<div class="ex-cab"><div><h2>Arquivo</h2><div class="ex-sub">Tudo o que a plataforma gerou para Mercado Boa Vista Ltda, organizado por competência.</div></div>' + btn('Baixar a competência', S) + '</div>' +
-      '<div class="card-pagina"><div class="ex-cab">' + ctrl + '<div class="ex-filtros">' + filtros + '</div></div>' + linhas + '</div>';
+      '<div class="card-pagina"><div class="ex-cab">' + ctrl + '<div class="ex-filtros capsula" role="group" aria-label="Filtrar documentos">' + filtros + '</div></div>' + linhas + '</div>';
   }
   function viCnd() {
     var cn = [['Federal', 'success', 'Negativa', 'até 28/02/2027', 'Baixar'], ['Estadual', 'success', 'Negativa', 'até 15/01/2027', 'Baixar'], ['Municipal', 'alert', 'Vence em 9 dias', 'até 18/12/2026', 'Emitir nova'], ['FGTS', 'success', 'Regular', 'até 30/12/2026', 'Baixar'], ['Trabalhista', 'error', 'Vencida', 'desde 02/12/2026', 'Emitir nova']];
@@ -187,7 +201,8 @@
   function chipEm(t, fora) {
     if (!t) return;
     var emp = t.querySelector('.le-emp'); if (!emp) return;
-    if (emp.parentNode.querySelector('.cert-chip')) return;
+    var chipAtual = emp.parentNode.querySelector('.cert-chip'), cc = certDe();
+    if (chipAtual) { var tx = chipAtual.querySelector('.cert-txt'), tg = chipAtual.querySelector('.tags'), tp = chipAtual.querySelector('.cert-tip b'), tv = chipAtual.querySelector('.cert-tip'); var rot = cc.ok ? 'Certificado válido' : 'Certificado vence em ' + cc.dias + ' dias'; if (tx && tx.textContent !== rot) { tx.textContent = rot; tg.className = 'tags ' + (cc.ok ? 'type-success' : 'type-alert'); tp.textContent = rot; tv.childNodes[1].textContent = 'Vence em ' + cc.vence + ' · e-CNPJ A1'; } return; }
     var c = document.createElement('span'); c.className = 'cert-chip'; c.tabIndex = 0; if (fora) c.setAttribute('data-goto', '02-empresa'); c.setAttribute('data-ex-abre', 'certificado');
     c.innerHTML = '<span class="tags type-success">' + ic.escudo + '<span class="cert-txt">Certificado válido</span></span><span class="cert-tip" role="tooltip"><b>Certificado válido</b>Vence em 14/06/2027 · e-CNPJ A1<br><a href="#" data-ex-abre="certificado">Alterar certificado</a><a href="#" data-ex-abre="certificado">Detalhes</a></span>';
     if (fora) c.querySelectorAll('[data-ex-abre]').forEach(function (x) { x.setAttribute('data-goto', '02-empresa'); });
@@ -216,6 +231,9 @@
     var ea = e.target.closest('[data-emp-acao]');
     if (ea) { var tp = ea.getAttribute('data-emp-acao'); if (tp === 'info') estado.edita = null; mostra(VIS[tp] ? tp : null); if (ea.hasAttribute('data-goto')) manter = true; return; }
     if (e.target.closest('[data-ex-volta]')) { mostra(null); return; }
+    var mb = e.target.closest('[data-ex-mes-abre]');
+    if (mb) { e.preventDefault(); var mn = mb.parentNode.querySelector('.ex-mes-menu'), ab2 = mn.classList.toggle('is-aberto'); mb.setAttribute('aria-expanded', ab2); return; }
+    document.querySelectorAll('.ex-mes-menu.is-aberto').forEach(function (m2) { m2.classList.remove('is-aberto'); });
     var pa = e.target.closest('[data-ex-pasta]');
     if (pa) { estado.arq = pa.getAttribute('data-ex-pasta'); mostra('arquivo'); return; }
     var fi = e.target.closest('[data-ex-filtro]');
