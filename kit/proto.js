@@ -386,7 +386,7 @@
   };
   let scriptsDoFluxo = null;
   const carregarScripts = () => scriptsDoFluxo || (scriptsDoFluxo = Promise.all([...document.scripts].filter((s) => !s.src || !s.src.includes('/kit/')).map((s) =>
-    s.src ? fetch(s.src).then((r) => r.ok ? r.text() : '').then((txt) => ({nome: s.src.split('/').pop(), txt})).catch(() => ({nome: s.src.split('/').pop(), txt: ''}))
+    s.src ? fetch(s.src).then((r) => r.ok ? r.text() : '').then((txt) => ({nome: s.src.split('/').pop().split('?')[0], txt})).catch(() => ({nome: s.src.split('/').pop().split('?')[0], txt: ''}))
           : Promise.resolve({nome: '<script> do fluxo', txt: s.textContent}))));
   const jsDoElemento = async (t) => {
     const partes = [];

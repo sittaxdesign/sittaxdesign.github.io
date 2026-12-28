@@ -90,3 +90,14 @@ body.lay2 .faixa-etapas:not(.fixa):not(#_) { position: relative; }
 body.lay2 .faixa-etapas .es-filtro:not(#_):not(#__):not(#___) { position: absolute; right: 0; bottom: calc(100% + var(--spacing-default)); margin: 0; z-index: 3; }
 body.lay2 .faixa-etapas.fixa .es-filtro:not(#_):not(#__):not(#___) { display: none; }
 body.lay2 .faixa-etapas .le-it.es-fora:not(#_) { opacity: .25; }
+
+/* trilha fixa na rolagem: fundo sólido, para a tabela não aparecer por trás dos nomes */
+body.lay2 .faixa-etapas.fixa:not(#_):not(#__)::before { display: block; background: var(--surface-default); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--shadow-elevation-3); }
+/* lista de notas: botão de correções à direita dos filtros, com respiro antes da tabela */
+body.lay2 .passo-card .nt-lista .nt-topo:not(#_):not(#__):not(#___) { justify-content: space-between; margin-bottom: var(--spacing-default); }
+body.lay2 .passo-card .nt-lista .nt-topo > .ach-abas:not(#_):not(#__):not(#___) { flex: 1 1 0; width: auto; min-width: 0; }
+
+/* etapa recém-concluída: o check anima e permanece no círculo */
+body.lay2 .faixa-etapas .le-it.feito.conclui .le-pt svg:not(#_):not(#__):not(#___) { width: 16px; height: 16px; margin: -8px 0 0 -8px; opacity: 1; animation: es-check .8s ease-out both; }
+@keyframes es-check { 0% { opacity: 0; transform: scale(.4); } 60% { opacity: 1; transform: scale(1.3); } 100% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { body.lay2 .faixa-etapas .le-it.feito.conclui .le-pt svg:not(#_):not(#__):not(#___) { animation: none; } }
