@@ -101,3 +101,9 @@ body.lay2 .passo-card .nt-lista .nt-topo > .ach-abas:not(#_):not(#__):not(#___) 
 body.lay2 .faixa-etapas .le-it.feito.conclui .le-pt svg:not(#_):not(#__):not(#___) { width: 16px; height: 16px; margin: -8px 0 0 -8px; opacity: 1; animation: es-check .8s ease-out both; }
 @keyframes es-check { 0% { opacity: 0; transform: scale(.4); } 60% { opacity: 1; transform: scale(1.3); } 100% { opacity: 1; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { body.lay2 .faixa-etapas .le-it.feito.conclui .le-pt svg:not(#_):not(#__):not(#___) { animation: none; } }
+
+/* menu guardado nas páginas da empresa */
+body.lay2 .menu-trilho[hidden]:not(#_) { display: none; }
+/* sem o menu, a lista de passos do corpo continua escondida (a trilha do topo já mostra) e o conteúdo usa toda a largura */
+body.lay2 :is([data-screen="02-empresa"], [data-screen="04-empresa-ajuste"]) .passo-corpo > :first-child:has(.trilha) { display: none; }
+body.lay2 :is([data-screen="02-empresa"], [data-screen="04-empresa-ajuste"]) .passo-corpo > :first-child:has(.trilha) + * { grid-column: 1 / -1; }

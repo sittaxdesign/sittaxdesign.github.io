@@ -5,6 +5,7 @@
    - abaixo, as ações específicas da tela (mesmos links e data-goto das ações do título). */
 (function () {
   var seq = 0;
+  var OCULTAR_NA_EMPRESA = true;
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   function id(el) { if (!el.id) el.id = 'mf-' + (++seq); return el.id; }
 
@@ -259,9 +260,12 @@
       trilho = document.createElement('div');
       trilho.className = 'menu-trilho';
       tela.appendChild(trilho);
-      tela.classList.add('com-menu');
     }
     trilho.innerHTML = html;
+    // Páginas da empresa: menu guardado e oculto por enquanto (vai para outro local). Para voltar a exibir, deixe OCULTAR_NA_EMPRESA = false
+    var oculto = OCULTAR_NA_EMPRESA && document.body.classList.contains('lay2') && /^(02-empresa|04-empresa-ajuste)$/.test(tela.getAttribute('data-screen'));
+    trilho.hidden = oculto;
+    tela.classList.toggle('com-menu', !oculto);
   }
 
   // Mensagem de erro/alerta no topo: modelo "wall" do componente. Cola na barra superior, de ponta a ponta da tela; o menu flutuante começa logo abaixo dela
