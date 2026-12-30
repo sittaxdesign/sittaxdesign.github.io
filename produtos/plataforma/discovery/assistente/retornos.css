@@ -266,3 +266,8 @@ body.lay2 #visao .mt-lin[data-sit="rev"] .es-seg i.a:not(#_):not(#__):not(#___):
 body.lay2 #visao .mt-lin[data-sit="aut"] .es-seg i.a:not(#_):not(#__):not(#___):not(#____)::before { content: "•"; }
 body.lay2 .visao-prog .es-seg:focus-visible:not(#_):not(#__):not(#___):not(#____), body.lay2 .visao-prog .es-seg i.foco:not(#_):not(#__):not(#___):not(#____) { outline: 2px solid var(--typography-black); outline-offset: 2px; }
 .es-menu button:focus-visible:not(#_) { outline: 2px solid var(--typography-black); outline-offset: -2px; }
+
+/* rodapé dos menus de filtro: limpar fica preso embaixo enquanto a lista rola */
+body.lay2 .mt-cab .mc-pe:not(#_) { position: sticky; bottom: calc(-1 * var(--spacing-tiny)); margin: var(--spacing-tiny) calc(-1 * var(--spacing-tiny)) calc(-1 * var(--spacing-tiny)); padding: var(--spacing-tiny); border-top: var(--border-min) solid color-mix(in srgb, var(--surface-default) 14%, transparent); background: linear-gradient(var(--typography-black), var(--typography-black)), var(--typography-primary); }
+body.lay2 .mt-cab .mc-it.mc-limpar:not(#_) { justify-content: center; font-weight: 600; }
+body.lay2 .mt-cab .mc-it.mc-limpar:disabled:not(#_) { opacity: .4; cursor: default; background: transparent; }
