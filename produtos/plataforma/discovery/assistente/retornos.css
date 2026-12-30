@@ -188,13 +188,6 @@ body.lay2 .btn-guia:not(#_):not(#__):not(#___)::after { border-color: color-mix(
 /* filtros críticos: texto vermelho e um risco vermelho percorrendo a borda */
 body.lay2 .pv-linha #vis-resumo .rs-it.tom-c:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { position: relative; }
 body.lay2 .pv-linha #vis-resumo .rs-it.tom-c .rs-t:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { color: var(--typography-error-dark); font-weight: 600; }
-/* o risco corre sobre a própria borda do filtro: contorno da faixa e divisórias, sem um segundo contorno */
-body.lay2 .pv-linha #vis-resumo:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { overflow: visible; }
-body.lay2 .pv-linha #vis-resumo .rs-it:first-child:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { border-radius: var(--radius-default) 0 0 var(--radius-default); }
-.pv-risco { position: absolute; left: -1px; top: -1px; overflow: visible; pointer-events: none; }
-.pv-risco path { fill: none; stroke-width: 1.5px; stroke-linecap: round; stroke: var(--surface-error-darker); stroke-dasharray: 22 78; animation: pv-risco 4.5s linear infinite; }
-@keyframes pv-risco { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) { .pv-risco path { animation: none; stroke-dasharray: none; } }
 
 /* botão Guia: ícone maior, com o texto e a altura de antes */
 body.lay2 :is(.faixa-topo, .ft-dir, .vis-topo, .vis-saud, .tit-emp) .btn-guia .bg-ic:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________), body.lay2 :is(.faixa-topo, .ft-dir, .vis-topo, .vis-saud, .tit-emp) .btn-guia .bg-ic svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { width: 26px; height: 26px; }
@@ -207,7 +200,6 @@ body.lay2 .passo-card .tabs.nt-abas .tab:not(#_):not(#__):not(#___):not(#____):n
 body.lay2 .passo-card .tabs.nt-abas .tab:hover:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { background: var(--surface-default-hover); }
 body.lay2 .passo-card .tabs.nt-abas .tab[aria-selected="true"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { background: var(--typography-primary); color: var(--surface-default); }
 body.lay2 .passo-card .tabs.nt-abas .tab:focus-visible:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { outline: 2px solid var(--typography-black); outline-offset: 1px; }
-/* a barra do primeiro filtro selecionado acompanha a curva da faixa */
 body.lay2 .pv-linha #vis-resumo button.rs-it:first-child[aria-pressed="true"]:not(#_):not(#__)::after { top: 0; height: auto; border-radius: inherit; background: none; box-shadow: inset 0 -3px 0 var(--tom); pointer-events: none; }
 
 /* toast: fechar só com o ícone; a ação, quando existe, fica ao lado */
@@ -215,3 +207,8 @@ body.lay2 .pv-linha #vis-resumo button.rs-it:first-child[aria-pressed="true"]:no
 .rt-aviso .rt-acao + .rt-x { margin-left: 0; }
 .rt-aviso .rt-x:hover { background: var(--surface-default-hover); color: var(--typography-primary); }
 .rt-aviso .rt-x:focus-visible { outline: 2px solid var(--typography-black); outline-offset: 1px; }
+
+/* filtros críticos: o fundo pisca em vermelho claro */
+body.lay2 .pv-linha #vis-resumo .rs-it.tom-c:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { animation: pv-fundo 2.8s ease-in-out infinite; }
+@keyframes pv-fundo { 0%, 100% { background-color: transparent; } 50% { background-color: color-mix(in srgb, var(--surface-error-darker) 14%, var(--surface-default)); } }
+@media (prefers-reduced-motion: reduce) { body.lay2 .pv-linha #vis-resumo .rs-it.tom-c:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { animation: none; background-color: var(--surface-errorbox); } }
