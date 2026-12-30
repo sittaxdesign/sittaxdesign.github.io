@@ -99,7 +99,7 @@
         var yel = !atual && ign(n); // seguiu sem resolver as pendências: bolinha e texto em amarelo
         if (yel) q = 1;
         h += '<li class="le-it' + (atual ? ' atual' : '') + (yel ? ' pend ign' : (q ? ' pend' : ' feito')) + '"' + (atual ? ' aria-current="step"' : '') + '><a href="#12-etapa-certificado" data-etapa-ir="' + esc(n) + '">' +
-          '<span class="le-pt" aria-hidden="true">' + (yel ? '!' : q ? i + 1 : '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.3 2.3L9.5 3.5"/></svg>') + '</span><span class="le-n" title="' + esc(n) + '">' + esc(CURTO[n] || n) + '</span>' + '</a></li>';
+          '<span class="le-pt" aria-hidden="true">' + (yel ? '!' : q || atual ? i + 1 : '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.3 2.3L9.5 3.5"/></svg>') + '</span><span class="le-n" title="' + esc(n) + '">' + esc(CURTO[n] || n) + '</span>' + '</a></li>';
       });
       h += '</ol>';
       olHtml = h; h = h0;

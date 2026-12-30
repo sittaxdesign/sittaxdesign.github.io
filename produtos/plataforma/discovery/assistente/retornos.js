@@ -76,3 +76,32 @@
   }
   window.addEventListener('load', function () { setTimeout(convite, 1500); });
 })();
+
+/* leva as demais abas do protótipo para o padrão de cápsula, com a cor conforme o que cada uma pede */
+(function () {
+  var GRUPOS = '.tabs.nt-abas, .tabs.ach-abas, .tabs.av-tabs, #mt-abas, .ex-edita .tabs';
+  function tom(g, t) {
+    var n = (t.querySelector('.tab-n') || t.querySelector(':scope > span > span')), q = n ? parseInt(n.textContent, 10) : null, f = t.getAttribute('data-f'), s = t.getAttribute('data-s');
+    if (g.id === 'mt-abas') return { pre: 'tm-r', rev: 'tm-a', aut: 'tm-v' }[f] || 'tm-n';
+    if (s) return { error: 'tm-r', alert: 'tm-a' }[s] || 'tm-n';
+    if (t.hasAttribute('data-nt-v')) return t.getAttribute('data-nt-v') === 'avisos' ? (q ? 'tm-a' : 'tm-v') : 'tm-n';
+    if (t.hasAttribute('data-nt-f')) return t.getAttribute('data-nt-f') === 'prob' ? (q ? 'tm-a' : 'tm-v') : 'tm-n';
+    if (t.hasAttribute('data-gr')) return t.classList.contains('tem-crit') ? 'tm-r' : q ? 'tm-a' : 'tm-v';
+    return 'tm-n';
+  }
+  function aplica() {
+    document.querySelectorAll(GRUPOS).forEach(function (g) {
+      g.classList.add('pv-tabset');
+      g.querySelectorAll('.tab').forEach(function (t) {
+        var nome = tom(g, t), n = (t.querySelector('.tab-n') || t.querySelector(':scope > span > span')), tem = !n || parseInt(n.textContent, 10) > 0;
+        ['tm-n', 'tm-v', 'tm-a', 'tm-r'].forEach(function (x) { t.classList.toggle(x, x === nome); });
+        t.classList.toggle('tem-item', tem);
+      });
+    });
+  }
+  var marcado = false;
+  function agenda() { if (marcado) return; marcado = true; requestAnimationFrame(function () { marcado = false; aplica(); }); }
+  new MutationObserver(agenda).observe(document.body, { childList: true, subtree: true, characterData: true });
+  document.addEventListener('click', agenda, true);
+  window.addEventListener('load', agenda); agenda();
+})();

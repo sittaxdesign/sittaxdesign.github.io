@@ -108,6 +108,33 @@ body.lay2 .es-filtro .tab[aria-selected="true"]:not(#_):not(#__):not(#___), body
 body.lay2 .es-filtro .tab[aria-selected="true"] .tab-n:not(#_):not(#__):not(#___), body.lay2 .es-abas button[aria-selected="true"] .tags:not(#_):not(#__):not(#___) { background: transparent; }
 body.lay2 .es-abas:not(#_):not(#__) { display: flex; flex-wrap: wrap; gap: var(--spacing-tiny); align-self: center; justify-content: center; padding: var(--spacing-tiny); border: var(--border-min) solid var(--surface-neutral); border-radius: var(--radius-max); background: var(--surface-default); }
 
+/* ---------- o mesmo padrão nas demais abas do protótipo ---------- */
+body.lay2 .pv-tabset:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display: flex; flex-wrap: wrap; gap: var(--spacing-tiny); width: auto; max-width: 100%; margin-inline: 0; padding: var(--spacing-tiny); border: var(--border-min) solid var(--surface-neutral); border-radius: var(--radius-max); background: var(--surface-default); box-shadow: none; overflow: visible; }
+body.lay2 .passo-card .pv-tabset.ach-abas:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { align-self: center; justify-content: center; width: auto; flex: 0 1 auto; margin-inline: auto; }
+body.lay2 .passo-card .pv-tabset.nt-abas:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { margin-left: auto; }
+body.lay2 .pv-tabset:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______)::before, body.lay2 .pv-tabset:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______)::after, body.lay2 .pv-tabset .tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______)::before, body.lay2 .pv-tabset .tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______)::after { content: none; }
+body.lay2 .pv-tabset .tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display: flex; align-items: center; gap: var(--spacing-small); height: 42px; min-height: 0; margin: 0; padding: 0 var(--spacing-default); border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-max); background: var(--tint); box-shadow: none; color: var(--tf); font: 600 14px/20px var(--font-base); white-space: nowrap; cursor: pointer; }
+body.lay2 .pv-tabset.nt-abas .tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { height: 36px; }
+body.lay2 .pv-tabset .tab:has(.tab-n):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { padding-right: var(--spacing-small); }
+body.lay2 .pv-tabset .tab[aria-selected="true"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { border: 2px solid var(--line); background: var(--mid); color: var(--tf); font-weight: 700; }
+body.lay2 .pv-tabset .tab:focus-visible:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { outline: 2px solid var(--line); outline-offset: 2px; }
+body.lay2 .pv-tabset .tab > span:not(.tab-sev):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display: flex; align-items: center; gap: var(--spacing-small); height: auto; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: inherit; font: inherit; }
+body.lay2 .pv-tabset .tab > .tab-sev:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display: none; }
+body.lay2 .pv-tabset .tab > span > span:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { min-width: 28px; height: 22px; margin: 0; padding: 0 var(--spacing-tiny); border: 0; border-radius: var(--radius-max); background: var(--mid); color: inherit; font: 700 13px/22px var(--font-base); text-align: center; }
+body.lay2 .pv-tabset .tab[aria-selected="true"] > span > span:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { background: transparent; }
+body.lay2 .pv-tabset .tab.tm-r.tem-item:not([aria-selected="true"]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______), body.lay2 .pv-tabset .tab.tm-r.tem-item[aria-selected="true"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { animation: mi-anel 4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { body.lay2 .pv-tabset .tab.tm-r.tem-item:not([aria-selected="true"]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______), body.lay2 .pv-tabset .tab.tm-r.tem-item[aria-selected="true"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { animation: none; } }
+
+/* painel de avisos: abas menores, numa linha só */
+body.lay2 .pv-tabset.av-tabs:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { flex-wrap: nowrap; gap: 4px; padding: 0; border: 0; background: transparent; }
+body.lay2 .pv-tabset.av-tabs .tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { height: 30px; gap: 4px; padding: 0 4px 0 var(--spacing-tiny); font-size: 12px; }
+body.lay2 .pv-tabset.av-tabs .tab > span:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { gap: 4px; }
+body.lay2 .pv-tabset.av-tabs .tab > span > span:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { min-width: 20px; height: 20px; padding: 0 4px; font: 700 12px/20px var(--font-base); }
+
+/* passo atual: número no círculo, na mesma cor dele */
+body.lay2 .faixa-etapas .le-trilha .le-it.atual:not(.critico) .le-pt:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { font-size: 12px; font-weight: 700; color: var(--surface-primary); }
+body.lay2 .faixa-etapas .le-trilha .le-it.atual:not(.critico) .le-pt:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______)::after { display: none; }
+
 /* ---------- telas dos passos ---------- */
 body.lay2 .es-lin.pv-voce:not(#_):not(#__) { background: var(--surface-warningtbox); box-shadow: inset 6px 0 0 var(--surface-warning); }
 body.lay2 .es-lin.pv-ok:not(#_):not(#__) { background: var(--surface-successbox); box-shadow: inset 6px 0 0 var(--surface-success-darker); }
