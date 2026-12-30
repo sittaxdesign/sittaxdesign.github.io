@@ -323,3 +323,6 @@ body.lay2 .mt-lin .pv-ia i:not(#_) { color: var(--surface-primary); font-style: 
 .rt-msg { min-height: 140px; max-height: 220px; overflow: auto; padding: var(--spacing-small); font: 400 14px/20px var(--font-base); outline: none; }
 .rt-envio .rt-msg p { margin: 0 0 var(--spacing-tiny); font: inherit; }
 .rt-envio .rt-msg :is(ul, ol) { margin: 0 0 var(--spacing-tiny); padding: 0 0 0 var(--spacing-default); background: none; font: inherit; }
+
+/* rodapé da etapa: Voltar e Avançar maiores */
+body.lay2 :is(.es .es-pe .es-acoes, .rodape-passo) > button:not(#_):not(#__):not(#___) { min-height: 56px; height: auto; padding: var(--spacing-small) var(--spacing-extra); font-size: 18px; line-height: 24px; font-weight: 700; border-radius: var(--radius-default); }
