@@ -246,3 +246,7 @@ body.lay2 .passo-card #nt-filtro button:focus-visible:not(#_):not(#__):not(#___)
 /* o atalho da linha passou para o menu de três pontos; na coluna ele só reaparece enquanto a ação está em andamento */
 body.lay2 #visao .mt-lin a.pv-ir:not(.pa-exec):not(#_):not(#__):not(#___):not(#____) { display: none; }
 .es-menu button.pv-acao:not(#_) { font-weight: 700; }
+
+/* contagem ao lado do nome de cada filtro de coluna */
+body.lay2 .mt-cab .mc-q:not(#_) { font-weight: 400; color: var(--typography-tertiary); }
+body.lay2 .mt-cab .mc-q.ativo:not(#_) { font-weight: 700; color: var(--typography-black); }
