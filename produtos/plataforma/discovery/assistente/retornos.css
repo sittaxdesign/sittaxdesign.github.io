@@ -88,10 +88,10 @@ body.lay2 #visao .mt-lin a.pv-ir:not(#_):not(#__):not(#___) { padding: 0 var(--s
 .rt-aviso b { display: block; font: 700 16px/22px var(--font-base); color: var(--typography-success-dark); }
 .rt-aviso .rt-ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--radius-max); background: var(--surface-success-darker); color: var(--surface-default); font: 700 20px/1 var(--font-base); }
 .rt-aviso button { margin-left: auto; border: 0; background: transparent; color: inherit; font: 700 14px/20px var(--font-base); text-decoration: underline; white-space: nowrap; cursor: pointer; }
-.rt-convite { position: fixed; z-index: 8800; display: flex; align-items: center; gap: var(--spacing-default); width: 420px; transform: translateX(-50%); padding: var(--spacing-default); border-radius: var(--radius-default); background: var(--typography-primary); color: var(--surface-default); box-shadow: var(--shadow-elevation-3); font: 400 14px/20px var(--font-base); cursor: pointer; }
-.rt-convite b { display: block; font: 700 15px/20px var(--font-base); }
-.rt-convite .rt-ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-max); background: var(--surface-primary); font-size: 23px; }
-.rt-convite i { position: absolute; left: 50%; bottom: -8px; width: 16px; height: 16px; margin-left: -8px; background: var(--typography-primary); transform: rotate(45deg); }
+.rt-convite { position: fixed; z-index: 8800; display: flex; align-items: center; gap: var(--spacing-tiny); width: max-content; max-width: 300px; transform: translateX(-50%); padding: var(--spacing-tiny) var(--spacing-small); border-radius: var(--radius-default); background: var(--typography-primary); color: var(--surface-default); box-shadow: var(--shadow-elevation-3); font: 400 12px/16px var(--font-base); cursor: pointer; }
+.rt-convite b { display: block; font: 700 12px/16px var(--font-base); }
+.rt-convite .rt-ic { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-max); background: var(--surface-primary); font-size: 13px; }
+.rt-convite i { position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; margin-left: -5px; background: var(--typography-primary); transform: rotate(45deg); }
 
 /* ---------- filtros da esteira e abas das notas: tom suave ---------- */
 .tm-n { --tf: var(--typography-primary); --tint: var(--surface-soft); --mid: var(--surface-neutral-contrast); --line: var(--surface-neutral-darker); }
@@ -167,7 +167,8 @@ body.lay2 #visao .mt-lin:is(.pv-crit, .pv-urg) .tags:not(#_) { animation: mi-ane
 body.lay2 #visao .mt-lin:is(.pv-crit, .pv-urg) .es-seg i.a:not(#_) { background: var(--c); animation: mi-suave 2.4s ease-in-out infinite; }
 @keyframes mi-suave { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 body.lay2 #visao .mt-lin:is(.pv-crit, .pv-urg) .pv-ir em:not(#_) { animation: mi-seta var(--t) ease-in-out infinite; }
-.pv-tab[data-f="pre"] { animation: mi-anel 4s ease-out infinite; }
+.pv-tab[data-f="pre"] { animation: mi-halo 3.2s ease-in-out infinite; }
+@keyframes mi-halo { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 0%, transparent); } 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent); } }
 body.lay2 .pv-linha #vis-resumo .rs-it.tom-c b:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { --c: var(--surface-error-darker); animation: mi-anel 4s ease-out infinite; }
 body.lay2 .es-filtro .tab.tm-r.tem-item:not(#_) { animation: mi-anel 4s ease-out infinite; }
 body.lay2 .es-abas button.tm-a.tem-item:not(#_) { --c: var(--surface-warning); animation: mi-anel 6s ease-out infinite; }
@@ -183,3 +184,7 @@ body.lay2 .linha-etapas > .ft-dir:not(#_):not(#__) { margin-left: 0; }
 /* modo compacto: telas com escala do Windows acima de 100% */
 html.pv-compacto-125 { zoom: .9; }
 html.pv-compacto-150 { zoom: .85; }
+
+/* botão Guia: o anel da micro interação em azul suave */
+body.lay2 .btn-guia:not(#_):not(#__):not(#___)::after { border-color: color-mix(in srgb, var(--border-info) 55%, transparent); }
+@media (prefers-reduced-motion: reduce) { .pv-tab[data-f="pre"][data-f] { animation: none; } }

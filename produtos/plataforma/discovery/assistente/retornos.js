@@ -62,7 +62,7 @@
   function convite() {
     var tela = document.querySelector('[data-screen="01-inicio"]'), campoAsst = document.querySelector('.barra-topo .asst-form');
     if (!tela || !tela.classList.contains('is-active') || !campoAsst || window.__guiaAtivo || document.querySelector('.asst.is-aberto')) return;
-    var c = el('rt-convite', '<span class="rt-ic" aria-hidden="true">✦</span><div><b>Precisa de ajuda? Use o assistente</b>Ele confere, refaz e envia por você. Escreva aqui embaixo.</div><i></i>');
+    var c = el('rt-convite', '<span class="rt-ic" aria-hidden="true">✦</span><div><b>Precisa de ajuda?</b>Peça ao assistente aqui embaixo.</div><i></i>');
     c.setAttribute('role', 'status');
     document.body.appendChild(c);
     var r = campoAsst.getBoundingClientRect(), z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
