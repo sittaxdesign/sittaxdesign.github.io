@@ -1,0 +1,71 @@
+/* [PROPOSTA] Retornos das ações: diálogo de decisão, aviso de resultado e convite do assistente. */
+(function () {
+  function el(cls, html) { var d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; }
+
+  /* o: { tom: 'acao' | 'perigo' | 'ok', titulo, texto, lista: [], campos: html, cancelar, ok, motivo: bool } */
+  function dialogo(o, fn) {
+    fecha();
+    var antes = document.activeElement;
+    var v = el('rt-veu', '<div class="rt-dlg t-' + (o.tom || 'acao') + '" role="dialog" aria-modal="true" aria-labelledby="rt-t"><h3 id="rt-t">' + o.titulo + '</h3><p>' + (o.texto || '') + '</p>'
+      + (o.lista ? '<ul>' + o.lista.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + (o.campos || '')
+      + '<div class="rt-ac"><button type="button" class="rt-bt" data-rt="nao">' + (o.cancelar || 'Agora não') + '</button><button type="button" class="rt-bt p" data-rt="sim">' + o.ok + '</button></div></div>');
+    document.body.appendChild(v);
+    var sim = v.querySelector('[data-rt="sim"]');
+    if (o.motivo) sim.disabled = true;
+    function sai() { document.removeEventListener('keydown', tecla, true); v.remove(); if (antes && antes.isConnected) antes.focus({ preventScroll: true }); }
+    function tecla(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sai(); return; }
+      if (e.key !== 'Tab') return;
+      var f = [].slice.call(v.querySelectorAll('button:not(:disabled), input')), k = f.indexOf(document.activeElement);
+      e.preventDefault(); f[(k + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    }
+    v.__sai = sai;
+    v.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var chip = e.target.closest('.rt-chips button');
+      if (chip) { chip.parentNode.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === chip)); }); sim.disabled = false; return; }
+      var b = e.target.closest('[data-rt]');
+      if (!b) { if (e.target === v) sai(); return; }
+      var escolhas = [].slice.call(v.querySelectorAll('.rt-chips button[aria-pressed="true"]')).map(function (x) { return x.textContent; });
+      sai();
+      if (b.getAttribute('data-rt') === 'sim' && fn) fn(escolhas);
+    });
+    document.addEventListener('keydown', tecla, true);
+    (o.motivo ? v.querySelector('.rt-chips button') : sim).focus({ preventScroll: true });
+  }
+  function fecha() { var v = document.querySelector('.rt-veu'); if (v) v.__sai(); }
+
+  var tm;
+  /* aviso de resultado, com uma ação opcional (ex.: desfazer) */
+  function aviso(titulo, desc, rotulo, fn, tom) {
+    var a = document.querySelector('.rt-aviso'); if (a) a.remove();
+    clearTimeout(tm);
+    a = el('rt-aviso' + (tom ? ' t-' + tom : ''), '<span class="rt-ic" aria-hidden="true">' + (tom ? '!' : '✓') + '</span><div><b>' + titulo + '</b>' + desc + '</div>' + (rotulo ? '<button type="button">' + rotulo + '</button>' : ''));
+    a.setAttribute('role', 'status');
+    document.body.appendChild(a);
+    var b = a.querySelector('button'); if (b) b.addEventListener('click', function (e) { e.stopPropagation(); a.remove(); if (fn) fn(); });
+    var some = function () { if (a.matches(':hover, :focus-within')) { tm = setTimeout(some, 1500); return; } a.remove(); };
+    tm = setTimeout(some, 7000);
+  }
+  function campo(rotulo, itens) { return '<div class="rt-campo">' + rotulo + '<div class="rt-chips">' + itens.map(function (x) { return '<button type="button" aria-pressed="false">' + x + '</button>'; }).join('') + '</div></div>'; }
+  window.RETORNO = { dialogo: dialogo, aviso: aviso, campo: campo, fecha: fecha };
+  window.addEventListener('hashchange', function () { fecha(); var a = document.querySelector('.rt-convite'); if (a) a.remove(); });
+
+  /* convite do assistente na tela inicial: aparece uma vez, por 6 segundos, sem abrir o painel */
+  function convite() {
+    var tela = document.querySelector('[data-screen="01-inicio"]'), campoAsst = document.querySelector('.barra-topo .asst-form');
+    if (!tela || !tela.classList.contains('is-active') || !campoAsst || window.__guiaAtivo || document.querySelector('.asst.is-aberto')) return;
+    var c = el('rt-convite', '<span class="rt-ic" aria-hidden="true">✦</span><div><b>Precisa de ajuda? Use o assistente</b>Ele confere, refaz e envia por você. Escreva aqui embaixo.</div><i></i>');
+    c.setAttribute('role', 'status');
+    document.body.appendChild(c);
+    var r = campoAsst.getBoundingClientRect();
+    c.style.left = (r.left + r.width / 2) + 'px';
+    c.style.bottom = (window.innerHeight - r.top + 14) + 'px';
+    var sai = function () { c.remove(); };
+    setTimeout(sai, 6500);
+    campoAsst.addEventListener('focusin', sai, { once: true });
+    document.addEventListener('click', sai, { once: true, capture: true });
+    c.addEventListener('click', function () { sai(); var t = campoAsst.querySelector('textarea, input'); if (t) t.focus(); });
+  }
+  window.addEventListener('load', function () { setTimeout(convite, 1500); });
+})();

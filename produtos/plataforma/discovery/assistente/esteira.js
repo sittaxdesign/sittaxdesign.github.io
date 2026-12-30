@@ -247,7 +247,8 @@ var est = {}; /* estado por empresa e etapa: { cur, aba, max, feito: {chave: tex
 function estado(nome, emp) { var k = emp + '|' + nome; return est[k] || (est[k] = { cur: 0, aba: 0, max: 0, feito: {} }); }
 function achar(nome) { var i = NOMES.indexOf(nome); return E.filter(function (e) { return e.idx === i; })[0]; }
 function tg(c, t) { return '<span class="tags ' + c + '">' + t + '</span>'; }
-function bt(x, attr) { var p = x[0] === '!'; return '<button type="button" class="' + (p ? 'button-primary size-s style-fill' : 'button-secondary size-s style-outline') + '" ' + (attr || '') + '>' + x.slice(1) + '</button>'; }
+var SIM = /^(Acatar|Confirmar|Aprovar|Aplicar)/, NAO = /^(Recusar|Cancelar nota)/;
+function bt(x, attr) { var p = x[0] === '!', r = x.slice(1), tom = /data-es-linha/.test(attr || '') ? (SIM.test(r) ? ' pv-sim' : NAO.test(r) ? ' pv-nao' : '') : ''; return '<button type="button" class="' + (p ? 'button-primary size-s style-fill' : 'button-secondary size-s style-outline') + tom + '" ' + (attr || '') + '>' + r + '</button>'; }
 function cel(v, k) {
   v = String(v);
   if (v[0] === '#') return v.split(';').map(function (x) { return tg(T[x[1]], x.slice(3)); }).join(' ');
@@ -256,24 +257,35 @@ function cel(v, k) {
   return v;
 }
 function pendente(linha) { return linha.some(function (c) { return /^#[we]:/.test(c); }) && linha.some(function (c) { return /^[!?]/.test(c); }); }
-function tabela(b, ch, feito) {
+function espera(r) { return r.some(function (c) { return /^#[we]:/.test(c); }) && r.some(function (c) { return /^[!?]/.test(c); }); }
+function tabela(b, ch, feito, sel) {
   var w = (b.sel ? '20px ' : '') + b.w;
   var h = '<div class="es-tab" role="table" style="--es-cols:' + w + '"><div class="es-lin es-cab" role="row">' + (b.sel ? '<span></span>' : '') + b.t.map(function (c) { return '<span role="columnheader">' + c + '</span>'; }).join('') + '</div>';
   b.r.forEach(function (r, i) {
-    var k = ch + ':' + i, f = feito[k], cs = r;
+    var k = ch + ':' + i, f = feito[k], cs = r, pend = espera(r);
+    if (sel === 'Precisam de você' && !pend) return;
+    if ((sel === 'Acatadas' || sel === 'Conferidas') && pend && !f) return;
     if (f) {
       var temTag = r.some(function (c) { return /^#/.test(c); });
       cs = r.map(function (c) { if (/^#/.test(c)) return '#s:' + f; if (/^[!?]/.test(c)) return temTag ? 'Nada a fazer' : '#s:' + f; return c; });
     }
-    h += '<div class="es-lin" role="row">' + (b.sel ? '<span><label class="checkbox-label"><input type="checkbox" aria-label="Selecionar guia"' + (i < 2 ? ' checked' : '') + '><span class="checkbox"></span></label></span>' : '') + cs.map(function (c) { return '<span role="cell">' + cel(c, k) + '</span>'; }).join('') + '</div>';
+    h += '<div class="es-lin' + (f && pend ? ' pv-ok' : pend ? ' pv-voce' : '') + '" role="row">' + (b.sel ? '<span><label class="checkbox-label"><input type="checkbox" aria-label="Selecionar guia"' + (i < 2 ? ' checked' : '') + '><span class="checkbox"></span></label></span>' : '') + cs.map(function (c) { return '<span role="cell">' + cel(c, k) + '</span>'; }).join('') + '</div>';
   });
   if (b.tot) h += '<div class="es-lin es-tot" role="row">' + (b.sel ? '<span></span>' : '') + b.tot.map(function (c) { return '<span role="cell">' + c + '</span>'; }).join('') + '</div>';
   return h + '</div>';
 }
-function bloco(b, ch, feito, emp) {
+function tomAba(n) { return n === 'Precisam de você' ? 'tm-a' : /^(Acatadas|Conferidas)$/.test(n) ? 'tm-v' : 'tm-n'; }
+function abasDe(tabs, ok, rec) {
+  var precisa = tabs.filter(function (t) { return t[0] === 'Precisam de você'; })[0];
+  if (!precisa) return tabs;
+  return [precisa].concat(tabs.filter(function (t) { return t !== precisa && t[0] !== 'Todas'; }), tabs.filter(function (t) { return t[0] === 'Todas'; }))
+    .map(function (t) { return [t[0], t === precisa ? t[1] - ok - rec : /^(Acatadas|Conferidas)$/.test(t[0]) ? t[1] + ok : t[1]]; });
+}
+function bloco(b, ch, feito, emp, ok, sel, rec) {
+  if (b.kpi && rec) b = { kpi: b.kpi.map(function (k) { return k[0] === 'Notas acatadas' ? [k[0], String(k[1] - rec)] : k[0] === 'Notas recusadas' ? [k[0], String(+k[1] + rec)] : k; }) };
   if (b.kpi) return '<div class="es-kpis">' + b.kpi.map(function (k) { return '<div class="es-caixa es-kpi">' + k[0] + '<strong>' + k[1] + '</strong>' + (k[2] || '') + '</div>'; }).join('') + '</div>';
-  if (b.tabs) return '<div class="es-abas" role="tablist">' + b.tabs.map(function (t, i) { return '<button type="button" role="tab" aria-selected="' + (i === 0) + '" data-es-aba="' + t[0] + '">' + t[0] + tg('type-neutral', t[1]) + '</button>'; }).join('') + '</div>';
-  if (b.t) return tabela(b, ch, feito);
+  if (b.tabs) { var abas = abasDe(b.tabs, ok || 0, rec || 0); return '<div class="es-abas" role="tablist">' + abas.map(function (t, i) { var on = sel ? t[0] === sel : i === 0; return '<button type="button" role="tab" class="' + tomAba(t[0]) + (t[0] === 'Precisam de você' && t[1] ? ' tem-item' : '') + '" aria-selected="' + on + '" data-es-aba="' + t[0] + '">' + t[0] + tg('type-neutral', t[1]) + '</button>'; }).join('') + '</div>'; }
+  if (b.t) return tabela(b, ch, feito, sel);
   if (b.check) return '<label class="es-caixa es-check checkbox-label"><input type="checkbox"><span class="checkbox"></span><span>' + b.check.replace('{emp}', emp).replace('Mercado Boa Vista Ltda', emp) + '</span></label>';
   if (b.aviso) return feito[ch] ? '<div class="messagebox-horizontal type-success"><div class="container"><p class="titulo">Resolvido e registrado</p><p class="descricao">' + feito[ch] + '</p></div></div>'
     : '<div class="es-aviso"><span>' + b.aviso + '</span><span class="es-acoes">' + b.btn.split(';').map(function (x) { return bt(x, 'data-es-aviso="' + ch + '"'); }).join('') + '</span></div>';
@@ -282,7 +294,7 @@ function bloco(b, ch, feito, emp) {
     var g = b.guia;
     return '<div class="es-guia"><div class="es-caixa es-guia-v"><div class="es-guia-top"><div>' + g.rot + '<strong>' + g.valor + '</strong></div><span>' + g.cols.map(function (c) { return '<div>' + c[0] + '<b>' + c[1] + '</b></div>'; }).join('') + '</span></div>'
       + (g.table ? tabela(g.table, ch + 'g', feito) : '')
-      + (feito[ch] ? '<div class="messagebox-horizontal type-success"><div class="container"><p class="titulo">Feito e registrado</p><p class="descricao">' + g.btn + ' · hoje</p></div></div>' : '<div>' + bt('!' + g.btn, 'data-es-guia="' + ch + '"') + '</div>')
+      + (feito[ch] ? '' : '<div>' + bt('!' + g.btn, 'data-es-guia="' + ch + '"') + '</div>')
       + '</div><div class="es-caixa es-log"><b>' + g.lt + '</b>' + g.log.map(function (l) { return '<div><small>' + l[0] + '</small>' + l[1] + '</div>'; }).join('') + '</div></div>';
   }
   return '';
@@ -292,6 +304,22 @@ function passos(nomes, subs, cur, max) {
     var cls = i === cur ? 'atual' : (i < max ? 'feito' : 'depois');
     return '<li class="' + cls + '"><button type="button" data-es-passo="' + i + '"' + (i > max ? ' disabled' : '') + (i === cur ? ' aria-current="step"' : '') + '><i>' + (cls === 'feito' ? '✓' : i + 1) + '</i><span>' + n + '<small>' + subs[i] + '</small></span></button></li>';
   }).join('') + '</ol>';
+}
+function faixa(tom, ic, titulo, desc, acoes) { return '<div class="es-faixa' + (tom ? ' t-' + tom : '') + '" role="status"><span class="rt-ic" aria-hidden="true">' + ic + '</span><div><b>' + titulo + '</b>' + desc + '</div>' + (acoes ? '<span class="es-faixa-ac">' + acoes + '</span>' : '') + '</div>'; }
+/* linhas que esperavam decisão e já foram resolvidas na tela */
+function resolvidas(t, s) { var n = 0, total = 0, rec = 0; t.blocos.forEach(function (b, j) { if (b.t && !b.sel) b.r.forEach(function (r, i) { if (espera(r)) { total++; var f = s.feito[t.arq + j + ':' + i]; if (f) { n++; if (/^Recusada/.test(f)) rec++; } } }); }); return { n: n, total: total, rec: rec }; }
+function recusadas(s) { return Object.keys(s.feito).filter(function (k) { return /^Recusada/.test(s.feito[k]); }).length; }
+function temFiltro(t) { return t.blocos.some(function (b) { return b.tabs && b.tabs.some(function (x) { return x[0] === 'Precisam de você'; }); }); }
+function faixaDaGuia(t, s) {
+  var f = '';
+  t.blocos.forEach(function (b, j) {
+    if (!b.guia) return;
+    var ch = t.arq + j, g = b.guia, est = s.guia && s.guia[ch], venc = g.cols.filter(function (c) { return c[0] === 'Vencimento'; })[0];
+    if (est === 'andando') f = faixa('andando', '', 'Enviando para o órgão responsável…', 'Leva alguns segundos. Você pode continuar usando a tela.');
+    else if (est === 'erro') f = faixa('erro', '!', 'A prefeitura não respondeu', 'Nenhuma guia foi emitida.' + (venc ? ' O vencimento é ' + venc[1] + '.' : ''), '<button type="button" class="rt-bt" data-es-avisar>Avisar quando voltar</button><button type="button" class="rt-bt p" data-es-guia="' + ch + '">Tentar de novo</button>');
+    else if (s.feito[ch]) f = /^Emitir/.test(g.btn) ? faixa('', '✓', 'Guia emitida', g.valor + (venc ? ' · vence em ' + venc[1] : '') + '.', '<button type="button" class="rt-bt" data-es-retorno="PDF baixado">Baixar PDF</button><button type="button" class="rt-bt" data-es-retorno="Linha digitável copiada">Copiar linha digitável</button><button type="button" class="rt-bt p" data-es-enviar="' + g.valor + '">Enviar ao cliente</button>') : faixa('', '✓', 'Feito e registrado', g.btn + ' · hoje.');
+  });
+  return f;
 }
 function atualDe(e, s) { var v = e.telas.filter(function (t) { return t.cur === s.cur; }); return { vars: v, t: v[Math.min(s.aba, v.length - 1)] }; }
 function pendencias(nome, emp) {
@@ -306,9 +334,17 @@ function pendencias(nome, emp) {
 function html(nome, ctx) {
   var e = achar(nome), s = estado(nome, ctx.emp), t = atualDe(e, s).t;
   var n = pendencias(nome, ctx.emp), ultimo = !e.nomes || s.cur === e.nomes.length - 1;
-  var h = '<div class="es-cabeca">' + tg('type-neutral', 'Você confere') + '<span>' + t.intro + '</span></div>';
-  if (e.nomes) { s.max = Math.max(s.max, s.cur); h += passos(e.nomes, t.subs, s.cur, s.max); }
-  h += t.blocos.map(function (b, j) { return bloco(b, t.arq + j, s.feito, ctx.emp); }).join('');
+  var res = resolvidas(t, s), intro = t.intro, subs = t.subs, filtra = temFiltro(t), sel = filtra ? (s.sel || 'Precisam de você') : null;
+  var rec = recusadas(s), ok = res.n - res.rec;
+  if (res.n || rec) {
+    intro = intro.replace(/^(\d+) notas precisam de você · as outras (\d+) foram (\w+)$/, function (m, a, b, verbo) { var falta = a - res.n, total = +b + ok, fora = res.rec ? ', ' + res.rec + (res.rec > 1 ? ' recusadas' : ' recusada') : ''; return falta ? falta + (falta > 1 ? ' notas precisam' : ' nota precisa') + ' de você · ' + total + ' ' + verbo + fora : res.rec ? total + ' notas ' + verbo + fora : 'As ' + total + ' notas estão ' + verbo; });
+    if (subs) subs = subs.map(function (x, i) { return i ? x : x.replace(/^(\d+) de (\d+) (acatadas|conferidas)$/, function (m, a, b, v) { return (res.total ? +a + ok : +a - rec) + ' de ' + b + ' ' + v; }); });
+  }
+  var h = '<div class="es-cabeca">' + tg('type-neutral', 'Você confere') + '<span>' + intro + '</span></div>';
+  if (e.nomes) { s.max = Math.max(s.max, s.cur); h += passos(e.nomes, subs, s.cur, s.max); }
+  if (filtra && res.total && res.n === res.total) h += faixa('', '✓', 'Tudo resolvido neste passo', 'Você pode seguir para o próximo.');
+  h += faixaDaGuia(t, s);
+  h += t.blocos.map(function (b, j) { return bloco(b, t.arq + j, s.feito, ctx.emp, ok, sel, res.total ? res.rec : rec); }).join('');
   var btns = t.botoes.map(function (x) {
     if (x === V) return ctx.primeira && s.cur === 0 ? '' : bt(x, 'data-es-volta');
     if (x === '?Trocar certificado') return bt(x, 'data-emp-acao="certificado"');
@@ -316,8 +352,59 @@ function html(nome, ctx) {
     return bt(x, 'data-es-segue');
   }).join('');
   if (ultimo) btns += bt('!' + (ctx.proxima ? 'Avançar para ' + ctx.proxima : 'Concluir empresa'), 'data-es-etapa');
-  h += '<div class="es-pe"><span>' + (t.pe || '') + '</span><span class="es-acoes">' + btns + '</span></div>';
+  var pe = t.pe || '';
+  if (sel && sel !== 'Todas') t.blocos.forEach(function (b, j) { if (b.t && !b.sel) pe = pe.replace(/^Mostrando \d+/, 'Mostrando ' + b.r.filter(function (r, i) { return sel === 'Precisam de você' ? espera(r) : !espera(r) || (s.feito[t.arq + j + ':' + i] && !/^Recusada/.test(s.feito[t.arq + j + ':' + i])); }).length); });
+  h += '<div class="es-pe"><span>' + pe + '</span><span class="es-acoes">' + btns + '</span></div>';
   return '<div class="es">' + h + '</div>';
+}
+function linhaDe(t, chave) {
+  var achada = null;
+  t.blocos.forEach(function (b, j) {
+    var tab = b.t ? b : b.guia && b.guia.table, ch = t.arq + j + (b.t ? '' : 'g');
+    if (tab) tab.r.forEach(function (r, i) { if (ch + ':' + i === chave) achada = r; });
+  });
+  return achada;
+}
+function decideLinha(a, t, s, ctx) {
+  var r = a.textContent.trim(), chave = a.getAttribute('data-es-linha'), linha = linhaDe(t, chave) || [];
+  if (/^(Ver|Baixar|Ver pendência)$/.test(r)) return;
+  var parte = function (c) { return String(c || '').split('|')[0]; }, doc = parte(linha[0]);
+  var nota = /^NF/.test(doc), alvoTxt = nota ? 'a ' + doc : doc;
+  var aplica = function (texto, titulo, desc) {
+    s.feito[chave] = texto; ctx.redesenha();
+    window.RETORNO.aviso(titulo, desc, 'Desfazer', function () { delete s.feito[chave]; ctx.redesenha(); });
+  };
+  var itens = [parte(linha[1]), parte(linha[2])].filter(function (x) { return x && x !== '—' && !/^[#!?]/.test(x); });
+  if (NAO.test(r)) {
+    var cancela = /^Cancelar/.test(r);
+    window.RETORNO.dialogo({ tom: 'perigo', titulo: (cancela ? 'Cancelar ' : 'Recusar ') + alvoTxt + '?', texto: 'A nota sai da escrituração de novembro e o registro vai para a prefeitura.', lista: itens, campos: window.RETORNO.campo('Motivo (obrigatório)', ['Serviço não contratado', 'Valor errado', 'Nota duplicada', 'Outro']), motivo: true, cancelar: 'Manter a nota', ok: cancela ? 'Cancelar nota' : 'Recusar nota' }, function (m) { aplica('Recusada e registrada', doc + (cancela ? ' cancelada' : ' recusada'), 'Motivo: ' + (m[0] || 'não informado') + '.'); });
+    return;
+  }
+  if (SIM.test(r)) {
+    var verbo = r.split(' ')[0], retido = nota && /^R\$/.test(parte(linha[3])) ? 'ISS retido de ' + parte(linha[3]) + ' entra na guia' : '';
+    var feitoTxt = { Acatar: 'Acatada por você', Confirmar: 'Confirmada por você', Aprovar: 'Aprovada por você', Aplicar: 'Aplicada por você' }[verbo];
+    window.RETORNO.dialogo({ titulo: (nota ? r.replace(verbo, verbo + ' a ' + doc) : r + ': ' + doc) + '?', texto: linha[3] && /\|/.test(linha[3]) ? String(linha[3]).split('|')[1] + '.' : 'Confira os dados antes de continuar.', lista: retido ? itens.concat(retido) : itens, ok: r }, function () { aplica(feitoTxt, doc + ' · ' + feitoTxt.toLowerCase(), retido ? retido + '.' : 'Registrado na escrituração.'); });
+    return;
+  }
+  var texto = /^Gerar/.test(r) ? 'Guia gerada' : /^Emitir/.test(r) ? 'Emitida' : /^Enviar/.test(r) ? 'Enviada' : 'Resolvido';
+  aplica(texto, texto === 'Resolvido' ? 'Registrado' : texto, doc + '.');
+}
+/* emissão com diálogo e andamento; em Serviços tomados a primeira tentativa falha para mostrar o retorno de erro */
+function emiteGuia(ch, nome, t, s, ctx) {
+  var g = null; t.blocos.forEach(function (b, j) { if (b.guia && t.arq + j === ch) g = b.guia; }); if (!g) return;
+  s.guia = s.guia || {};
+  if (s.guia[ch] === 'andando') return;
+  var anda = function () {
+    s.guia[ch] = 'andando'; ctx.redesenha();
+    setTimeout(function () {
+      if (nome === 'Serviços tomados' && !s.falhou) { s.falhou = true; s.guia[ch] = 'erro'; }
+      else { s.guia[ch] = 'ok'; s.feito[ch] = 1; }
+      if (document.querySelector('[data-screen="02-empresa"].is-active')) ctx.redesenha();
+    }, 1800);
+  };
+  if (s.guia[ch] === 'erro') { anda(); return; }
+  var emitir = /^Emitir/.test(g.btn);
+  window.RETORNO.dialogo({ titulo: g.btn + (emitir ? ' · ' + g.valor : '') + '?', texto: 'A plataforma usa o certificado digital da empresa.', lista: g.cols.map(function (c) { return c[0] + ': ' + c[1]; }), ok: g.btn }, anda);
 }
 /* devolve true quando o clique foi tratado; ctx.redesenha(), ctx.avanca() e ctx.volta() vêm da tela */
 function clique(ev, nome, ctx) {
@@ -327,25 +414,40 @@ function clique(ev, nome, ctx) {
   if (alvo('[data-es-passo]')) { s.cur = +a.getAttribute('data-es-passo'); s.aba = 0; }
   else if (alvo('[data-es-aba]')) {
     var rot = a.getAttribute('data-es-aba'), ix = -1;
+    if (temFiltro(t)) { s.sel = rot; ctx.redesenha(); return true; }
     vars.forEach(function (v, i) { if (v.blocos[0].tabs && v.blocos[0].tabs[0][0] === rot) ix = i; });
     if (vars.length > 1 && ix > -1) s.aba = ix;
     else { a.parentNode.querySelectorAll('[data-es-aba]').forEach(function (x) { x.setAttribute('aria-selected', String(x === a)); }); return true; }
   }
   else if (alvo('[data-es-canal]')) { a.parentNode.querySelectorAll('[data-es-canal]').forEach(function (x) { x.setAttribute('aria-selected', String(x === a)); }); return true; }
-  else if (alvo('[data-es-linha]')) {
-    var r = a.textContent.trim(); if (/^(Ver|Baixar|Ver pendência)$/.test(r)) return true;
-    s.feito[a.getAttribute('data-es-linha')] = /^Gerar/.test(r) ? 'Guia gerada' : /^Emitir/.test(r) ? 'Emitida' : /^Enviar/.test(r) ? 'Enviada' : /^(Recusar|Cancelar)/.test(r) ? 'Recusada e registrada' : 'Resolvido';
-  }
+  else if (alvo('[data-es-linha]')) { decideLinha(a, t, s, ctx); return true; }
   else if (alvo('[data-es-aviso]')) s.feito[a.getAttribute('data-es-aviso')] = a.textContent.trim();
-  else if (alvo('[data-es-guia]')) s.feito[a.getAttribute('data-es-guia')] = 1;
-  else if (alvo('[data-es-volta]')) { if (s.cur > 0) { s.cur--; s.aba = 0; } else { ctx.volta(); return true; } }
-  else if (alvo('[data-es-etapa]')) { ctx.avanca(pendencias(nome, ctx.emp)); return true; }
+  else if (alvo('[data-es-guia]')) { emiteGuia(a.getAttribute('data-es-guia'), nome, t, s, ctx); return true; }
+  else if (alvo('[data-es-enviar]')) {
+    var valor = a.getAttribute('data-es-enviar');
+    window.RETORNO.dialogo({ titulo: 'Enviar a guia ao cliente?', texto: ctx.emp + ' recebe a guia de ' + valor + ' e o vencimento.', campos: window.RETORNO.campo('Enviar por', ['E-mail', 'WhatsApp']), motivo: true, ok: 'Enviar guia' }, function (por) { window.RETORNO.aviso('Guia enviada', 'O cliente recebeu por ' + (por[0] || 'e-mail') + '.'); });
+    return true;
+  }
+  else if (alvo('[data-es-retorno]')) { window.RETORNO.aviso(a.getAttribute('data-es-retorno'), 'Guia de ' + nome + '.'); return true; }
+  else if (alvo('[data-es-avisar]')) { window.RETORNO.aviso('Combinado', 'Você recebe um aviso quando a prefeitura responder.'); return true; }
+  else if (alvo('[data-es-volta]')) { if (s.cur > 0) { s.cur--; s.aba = 0; s.sel = null; } else { ctx.volta(); return true; } }
+  else if (alvo('[data-es-etapa]')) {
+    var falta = pendencias(nome, ctx.emp); ctx.avanca(falta);
+    if (!falta) window.RETORNO.aviso(nome + ' concluído', 'Etapa ' + (NOMES.indexOf(nome) + 1) + ' de ' + NOMES.length + (ctx.proxima ? '. Agora: ' + ctx.proxima + '.' : '.'));
+    return true;
+  }
   else if (alvo('[data-es-segue]')) {
     var n = pendencias(nome, ctx.emp), vai = function () {
-      if (e.nomes && s.cur < e.nomes.length - 1) { s.cur++; s.aba = 0; ctx.redesenha(); return; }
+      if (e.nomes && s.cur < e.nomes.length - 1) { s.cur++; s.aba = 0; s.sel = null; ctx.redesenha(); return; }
       t.blocos.forEach(function (b, j) { if (b.t) b.r.forEach(function (x, i) { if (b.sel ? i < 2 : x.some(function (c) { return /^!Gerar/.test(c); })) s.feito[t.arq + j + ':' + i] = b.sel ? 'Enviada' : 'Guia gerada'; }); });
       ctx.redesenha();
     };
+    if (/^Encerrar competência/.test(a.textContent.trim())) {
+      var marca = a.closest('.es').querySelector('.es-check input');
+      if (marca && !marca.checked) return true;
+      window.RETORNO.dialogo({ titulo: 'Encerrar novembro/2026 na prefeitura?', texto: 'Depois de encerrar, uma nota nova só entra reabrindo a competência.', lista: (t.blocos.filter(function (b) { return b.kpi; })[0] || { kpi: [] }).kpi.map(function (k) { return k[0] + ': ' + k[1]; }), cancelar: 'Voltar e revisar', ok: 'Encerrar competência' }, function () { vai(); window.RETORNO.aviso('Competência encerrada', 'Novembro/2026 informado à prefeitura. Falta emitir a guia.'); });
+      return true;
+    }
     if (n && window.__confirmaIgnorar) window.__confirmaIgnorar(vai); else vai();
     return true;
   }
@@ -380,7 +482,7 @@ window.ESTEIRA = { nomes: NOMES, lista: LISTA, tem: function (n) { return !!acha
     if (cap && cap.getAttribute('data-chave') === chave) return;
     if (!cap) { cap = document.createElement('div'); cap.className = 'tabs size-s capsula es-filtro'; cap.setAttribute('role', 'tablist'); cap.setAttribute('aria-label', 'Filtrar etapas'); nav.appendChild(cap); }
     cap.setAttribute('data-chave', chave);
-    cap.innerHTML = TIPOS.map(function (x) { return '<span class="tab" role="tab" tabindex="0" data-es-filtro="' + x[0] + '" aria-selected="' + (filtro === x[0]) + '"><span>' + x[1] + '<span class="tab-n">' + (n[x[0]] || 0) + '</span></span></span>'; }).join('');
+    cap.innerHTML = TIPOS.map(function (x) { var tom = { feito: 'tm-v', aviso: 'tm-a', bloq: 'tm-r' }[x[0]] || 'tm-n'; return '<span class="tab ' + tom + (n[x[0]] ? ' tem-item' : '') + '" role="tab" tabindex="0" data-es-filtro="' + x[0] + '" aria-selected="' + (filtro === x[0]) + '"><span>' + x[1] + '<span class="tab-n">' + (n[x[0]] || 0) + '</span></span></span>'; }).join('');
   }
   function agenda() { if (!agendado) { agendado = true; setTimeout(aplica, 0); } }
   function escolhe(ev) { var t = ev.target.closest('[data-es-filtro]'); if (!t) return; ev.preventDefault(); ev.stopPropagation(); filtro = t.getAttribute('data-es-filtro'); aplica(); }

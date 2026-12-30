@@ -601,7 +601,6 @@
   sync(); setInterval(sync, 400);
   /* ao carregar a tela inicial o agente se apresenta e depois de alguns segundos se recolhe; só fica aberto se o cursor estiver no campo de digitação */
   function fechaAuto() { if (autoAberto && E.aberto && document.activeElement !== campo) abre(false); }
-  if (BARRA) setTimeout(function () { if (!E.aberto && E.tela === '01-inicio' && !window.__guiaAtivo) { abre(true, true); setTimeout(fechaAuto, 6000); } }, 1500);
   campo.addEventListener('blur', function () { if (autoAberto) setTimeout(fechaAuto, 600); });
   window.addEventListener('hashchange', sync);
 })();
