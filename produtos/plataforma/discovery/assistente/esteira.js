@@ -340,7 +340,7 @@ function html(nome, ctx) {
     intro = intro.replace(/^(\d+) notas precisam de você · as outras (\d+) foram (\w+)$/, function (m, a, b, verbo) { var falta = a - res.n, total = +b + ok, fora = res.rec ? ', ' + res.rec + (res.rec > 1 ? ' recusadas' : ' recusada') : ''; return falta ? falta + (falta > 1 ? ' notas precisam' : ' nota precisa') + ' de você · ' + total + ' ' + verbo + fora : res.rec ? total + ' notas ' + verbo + fora : 'As ' + total + ' notas estão ' + verbo; });
     if (subs) subs = subs.map(function (x, i) { return i ? x : x.replace(/^(\d+) de (\d+) (acatadas|conferidas)$/, function (m, a, b, v) { return (res.total ? +a + ok : +a - rec) + ' de ' + b + ' ' + v; }); });
   }
-  var h = '<div class="es-cabeca">' + tg('type-neutral', 'Você confere') + '<span>' + intro + '</span></div>';
+  var h = '<div class="es-cabeca"><span>' + intro + '</span></div>';
   if (e.nomes) { s.max = Math.max(s.max, s.cur); h += passos(e.nomes, subs, s.cur, s.max); }
   if (filtra && res.total && res.n === res.total) h += faixa('', '✓', 'Tudo resolvido neste passo', 'Você pode seguir para o próximo.');
   h += faixaDaGuia(t, s);

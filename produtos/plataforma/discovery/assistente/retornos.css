@@ -284,3 +284,13 @@ body.lay2 [data-screen="01-inicio"] .pagina:not(#_):not(#__):not(#___) { padding
 body.lay2 [data-screen="01-inicio"] #visao:not(#_):not(#__):not(#___) { gap: var(--spacing-medium); }
 body.lay2 [data-screen="01-inicio"] #visao .visao-filtros:not(#_):not(#__):not(#___) { margin-bottom: 0; }
 body.lay2 [data-screen="01-inicio"] .pv-linha:not(#_):not(#__):not(#___) { margin-bottom: var(--spacing-medium); }
+
+/* cabeçalho da etapa: as abas ocupam a primeira linha do cartão */
+body.lay2 .passo-card .linha-titulo-passo:not(#_) { flex-wrap: wrap; align-items: center; gap: var(--spacing-medium); }
+body.lay2 .passo-card .linha-titulo-passo:empty:not(#_) { display: none; }
+body.lay2 .passo-card .linha-titulo-passo > .ach-abas:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { align-self: center; margin: 0; }
+
+/* botão Guia chapado: sem sombra e sem efeito de vidro */
+body.lay2 .btn-guia:not(.flut):not(#_):not(#__):not(#___):not(#____), body.lay2 .btn-guia:not(.flut):hover:not(#_):not(#__):not(#___):not(#____) { background: var(--surface-default); border: var(--border-min) solid var(--border-dark); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.lay2 .btn-guia:not(.flut):hover:not(#_):not(#__):not(#___):not(#____):not(#_____) { background: var(--surface-default-hover); }
+body.lay2 .btn-guia:not(.flut):not(#_):not(#__):not(#___):not(#____)::before { content: none; }
