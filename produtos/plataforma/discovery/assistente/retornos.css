@@ -164,7 +164,8 @@ body.lay2 #visao .mt-lin.pv-urg .tags:not(#_):not(#__):not(#___):not(#____)::bef
 @keyframes mi-salto { 0%, 34%, 100% { transform: none; } 8% { transform: scale(1.09); } 16% { transform: none; } 25% { transform: scale(1.09); } }
 @keyframes mi-seta { 0%, 34%, 100% { transform: none; } 8%, 25% { transform: translateX(5px); } 16% { transform: none; } }
 body.lay2 #visao .mt-lin:is(.pv-crit, .pv-urg) .tags:not(#_) { animation: mi-anel var(--t) ease-out infinite, mi-salto var(--t) ease-in-out infinite; }
-body.lay2 #visao .mt-lin:is(.pv-crit, .pv-urg) .es-seg i.a:not(#_) { background: var(--c); animation: mi-anel var(--t) ease-out infinite; }
+body.lay2 #visao .mt-lin:is(.pv-crit, .pv-urg) .es-seg i.a:not(#_) { background: var(--c); animation: mi-suave 2.4s ease-in-out infinite; }
+@keyframes mi-suave { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 body.lay2 #visao .mt-lin:is(.pv-crit, .pv-urg) .pv-ir em:not(#_) { animation: mi-seta var(--t) ease-in-out infinite; }
 .pv-tab[data-f="pre"] { animation: mi-anel 4s ease-out infinite; }
 body.lay2 .pv-linha #vis-resumo .rs-it.tom-c b:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { --c: var(--surface-error-darker); animation: mi-anel 4s ease-out infinite; }
