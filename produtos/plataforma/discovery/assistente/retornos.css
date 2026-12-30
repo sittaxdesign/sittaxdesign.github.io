@@ -191,11 +191,11 @@ body.lay2 .pv-linha #vis-resumo .rs-it.tom-c .rs-t:not(#_):not(#__):not(#___):no
 
 /* botão Guia: ícone maior, com o texto e a altura de antes */
 body.lay2 :is(.faixa-topo, .ft-dir, .vis-topo, .vis-saud, .tit-emp) .btn-guia .bg-ic:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________), body.lay2 :is(.faixa-topo, .ft-dir, .vis-topo, .vis-saud, .tit-emp) .btn-guia .bg-ic svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { width: 26px; height: 26px; }
-body.lay2 :is(.faixa-topo, .ft-dir, .vis-topo, .vis-saud, .tit-emp) .btn-guia:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { padding-left: var(--spacing-micro); }
+body.lay2 :is(.faixa-topo, .ft-dir, .vis-topo, .vis-saud, .tit-emp) .btn-guia:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { padding-left: var(--spacing-min); }
 
 /* Avisos / Lista de notas: troca de exibição, só ícones e sem cor de situação */
-body.lay2 .passo-card .tabs.nt-abas:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { margin-left: auto; display: inline-flex; gap: var(--spacing-micro); padding: var(--spacing-micro); background: var(--surface-default); border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-max); box-shadow: none; }
-body.lay2 .passo-card .tabs.nt-abas .tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display: grid; place-items: center; width: 40px; height: 32px; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: var(--radius-max); background: transparent; box-shadow: none; color: var(--typography-tertiary); cursor: pointer; }
+body.lay2 .passo-card .tabs.nt-abas:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { margin-left: auto; display: inline-flex; gap: var(--spacing-min); padding: var(--spacing-min); background: var(--surface-default); border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-max); box-shadow: none; }
+body.lay2 .passo-card .tabs.nt-abas .tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-tiny); height: 32px; min-width: 0; margin: 0; padding: 0 var(--spacing-default); font: 600 13px/18px var(--font-base); white-space: nowrap; border: 0; border-radius: var(--radius-max); background: transparent; box-shadow: none; color: var(--typography-tertiary); cursor: pointer; }
 body.lay2 .passo-card .tabs.nt-abas .tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______)::before, body.lay2 .passo-card .tabs.nt-abas .tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______)::after { content: none; }
 body.lay2 .passo-card .tabs.nt-abas .tab:hover:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { background: var(--surface-default-hover); }
 body.lay2 .passo-card .tabs.nt-abas .tab[aria-selected="true"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { background: var(--typography-primary); color: var(--surface-default); }
@@ -212,3 +212,20 @@ body.lay2 .pv-linha #vis-resumo button.rs-it:first-child[aria-pressed="true"]:no
 body.lay2 .pv-linha #vis-resumo .rs-it.tom-c:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { animation: pv-fundo 2.8s ease-in-out infinite; }
 @keyframes pv-fundo { 0%, 100% { background-color: transparent; } 50% { background-color: color-mix(in srgb, var(--surface-error-darker) 14%, var(--surface-default)); } }
 @media (prefers-reduced-motion: reduce) { body.lay2 .pv-linha #vis-resumo .rs-it.tom-c:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { animation: none; background-color: var(--surface-errorbox); } }
+body.lay2 .passo-card .tabs.nt-abas .tab > span:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display: inline; height: auto; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: inherit; font: inherit; }
+body.lay2 .passo-card .tabs.nt-abas .tab > span:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______)::before, body.lay2 .passo-card .tabs.nt-abas .tab > span:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______)::after { content: none; }
+
+/* filtro da lista de notas: começa na mesma linha vertical das abas de cima; a ação segue à direita */
+body.lay2 .passo-card #nt-lista .nt-topo:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display: flex; justify-content: flex-start; align-items: center; flex-wrap: wrap; }
+body.lay2 .passo-card #nt-lista .nt-topo > #nt-filtro:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { margin-right: 0; }
+body.lay2 .passo-card #nt-lista .nt-topo > button:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { margin-left: auto; }
+
+/* filtro da lista de notas: seletor compacto, de cantos retos, para não se confundir com as abas de cima */
+body.lay2 .passo-card #nt-filtro:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display: inline-flex; align-items: center; gap: var(--spacing-tiny); }
+body.lay2 .passo-card #nt-filtro .ns-t:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { font: 600 13px/18px var(--font-base); color: var(--typography-primary); }
+body.lay2 .passo-card #nt-filtro .ns-caixa:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display: inline-flex; gap: var(--spacing-min); padding: var(--spacing-min); background: var(--border-dark); border: var(--border-min) solid var(--typography-tertiary); border-radius: var(--radius-tiny); }
+body.lay2 .passo-card #nt-filtro button:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display: inline-flex; align-items: center; gap: var(--spacing-tiny); height: 28px; padding: 0 var(--spacing-small); border: 0; border-radius: var(--radius-min); background: transparent; font: 500 13px/18px var(--font-base); color: var(--typography-primary); white-space: nowrap; cursor: pointer; }
+body.lay2 .passo-card #nt-filtro button b:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { font-weight: 700; }
+body.lay2 .passo-card #nt-filtro button:hover:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { background: color-mix(in srgb, var(--surface-default) 50%, transparent); }
+body.lay2 .passo-card #nt-filtro button[aria-pressed="true"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { background: var(--surface-default); font-weight: 700; box-shadow: var(--shadow-elevation-3); }
+body.lay2 .passo-card #nt-filtro button:focus-visible:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { outline: 2px solid var(--typography-black); outline-offset: 1px; }

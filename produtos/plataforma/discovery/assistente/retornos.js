@@ -106,3 +106,18 @@
   document.addEventListener('click', agenda, true);
   window.addEventListener('load', agenda); agenda();
 })();
+
+/* alinha o filtro da lista de notas à borda esquerda das abas de cima (que ficam centralizadas) */
+(function () {
+  function esq(e) { var x = 0; while (e) { x += e.offsetLeft; e = e.offsetParent; } return x; }
+  function alinha() {
+    var f = document.getElementById('nt-filtro'), a = document.getElementById('ach-abas');
+    if (!f || !f.offsetWidth) return;
+    var m = a && a.offsetWidth ? Math.max(0, esq(a) - esq(f.parentNode)) + 'px' : '0px';
+    if (f.style.marginLeft !== m) f.style.marginLeft = m;
+  }
+  var marcado = false;
+  function agenda() { if (marcado) return; marcado = true; requestAnimationFrame(function () { marcado = false; alinha(); }); }
+  new MutationObserver(agenda).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+  window.addEventListener('resize', agenda); agenda();
+})();
