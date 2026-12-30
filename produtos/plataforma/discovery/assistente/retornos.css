@@ -18,7 +18,7 @@ body.lay2 #visao-abas:not(#_):not(#__):not(#___) { display: none; }
 .pv-tab { border-color: var(--border-dark); }
 .pv-tab[data-f=""] { background: var(--surface-default); --forte: var(--typography-primary); }
 .pv-tab[data-f=""] small { color: var(--surface-neutral-darker); }
-.pv-tab[data-f="pre"] { background: color-mix(in srgb, var(--surface-errorbox) 55%, var(--surface-default)); --forte: var(--surface-error-darker); --c: var(--surface-error-darker); }
+.pv-tab[data-f="pre"] { background: color-mix(in srgb, var(--surface-errorbox) 55%, var(--surface-default)); --forte: var(--surface-error-darker); --c: var(--surface-error-darker); border-color: var(--surface-error-darker); }
 .pv-tab[data-f="pre"] :is(b, small) { color: var(--typography-error-dark); }
 .pv-tab[data-f="rev"] { background: color-mix(in srgb, var(--surface-warningtbox) 55%, var(--surface-default)); --forte: var(--typography-warning-dark); }
 .pv-tab[data-f="rev"] :is(b, small) { color: var(--typography-warning-dark); }
