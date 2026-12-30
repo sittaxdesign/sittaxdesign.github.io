@@ -87,7 +87,7 @@
     if (s) return { error: 'tm-r', alert: 'tm-a' }[s] || 'tm-n';
     if (t.hasAttribute('data-nt-v')) return t.getAttribute('data-nt-v') === 'avisos' ? (q ? 'tm-a' : 'tm-v') : 'tm-n';
     if (t.hasAttribute('data-nt-f')) return t.getAttribute('data-nt-f') === 'prob' ? (q ? 'tm-a' : 'tm-v') : 'tm-n';
-    if (t.hasAttribute('data-gr')) return t.classList.contains('tem-crit') ? 'tm-r' : q ? 'tm-a' : 'tm-v';
+    if (t.hasAttribute('data-gr')) return t.classList.contains('tem-crit') || q ? 'tm-r' : 'tm-v'; /* tudo o que falta resolver fica vermelho */
     return 'tm-n';
   }
   function aplica() {
