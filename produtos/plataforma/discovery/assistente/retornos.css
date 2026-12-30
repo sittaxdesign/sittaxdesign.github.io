@@ -326,3 +326,13 @@ body.lay2 .mt-lin .pv-ia i:not(#_) { color: var(--surface-primary); font-style: 
 
 /* rodapé da etapa: Voltar e Avançar maiores */
 body.lay2 :is(.es .es-pe .es-acoes, .rodape-passo) > button:not(#_):not(#__):not(#___) { min-height: 56px; height: auto; padding: var(--spacing-small) var(--spacing-extra); font-size: 18px; line-height: 24px; font-weight: 700; border-radius: var(--radius-default); }
+
+/* tour: botão "Fazer o tour" e narração no cartão */
+body.lay2 .btn-guia .bg-t:not(#_):not(#__):not(#___):not(#____) { max-width: 110px; }
+body.lay2 .btn-guia.min .bg-t:not(#_):not(#__):not(#___):not(#____) { max-width: 0; }
+body.lay2 .btn-guia:not(.flut):not(#_):not(#__):not(#___):not(#____):not(#_____) { border: 2px solid var(--surface-primary); }
+.gd-card .gd-voz { display: inline-flex; align-items: center; gap: var(--spacing-min); margin: 0 0 var(--spacing-small); min-height: 28px; padding: 0 var(--spacing-small); border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-max); background: var(--surface-default); color: var(--typography-black); font: 600 12px/20px var(--font-base); white-space: nowrap; cursor: pointer; }
+.gd-card .gd-voz[hidden] { display: none; }
+.gd-card .gd-voz svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.gd-card .gd-voz:focus-visible { outline: 2px solid var(--typography-black); outline-offset: 2px; }
+.gd-card :is(.gd-n, .gd-x span):not(#_):not(#__) { white-space: nowrap; }
