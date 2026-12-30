@@ -65,11 +65,9 @@ body.lay2 #visao .mt-lin a.pv-ir:not(#_):not(#__):not(#___) { padding: 0 var(--s
 
 /* menu da linha */
 .es-menu .pv-cab { padding: var(--spacing-tiny) var(--spacing-small) var(--spacing-small); font: 600 13px/18px var(--font-base); color: var(--typography-error-dark); }
-.es-menu button.pv-usar { display: flex; align-items: center; gap: var(--spacing-small); background: var(--surface-primary); color: var(--surface-default); }
-.es-menu button.pv-usar:hover, .es-menu button.pv-usar:focus-visible { background: color-mix(in srgb, var(--surface-primary) 85%, var(--typography-primary)); }
-.es-menu .pv-usar b { display: block; font: 700 15px/20px var(--font-base); }
-.es-menu .pv-usar small { display: block; font: 400 13px/18px var(--font-base); }
-.es-menu .pv-usar i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-max); background: var(--surface-default); color: var(--surface-primary); font-style: normal; font-size: 18px; }
+/* uma linha, sem fundo: só o ícone na cor da marca diferencia a opção */
+.es-menu button.pv-usar { display: flex; align-items: center; gap: var(--spacing-tiny); font-weight: 600; }
+.es-menu .pv-usar i { flex: none; color: var(--surface-primary); font-style: normal; font-size: 14px; line-height: 1; }
 
 /* ---------- retornos ---------- */
 .rt-veu { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: var(--spacing-default); background: color-mix(in srgb, var(--typography-primary) 55%, transparent); }
@@ -271,3 +269,18 @@ body.lay2 .visao-prog .es-seg:focus-visible:not(#_):not(#__):not(#___):not(#____
 body.lay2 .mt-cab .mc-pe:not(#_) { position: sticky; bottom: calc(-1 * var(--spacing-tiny)); margin: var(--spacing-tiny) calc(-1 * var(--spacing-tiny)) calc(-1 * var(--spacing-tiny)); padding: var(--spacing-tiny); border-top: var(--border-min) solid color-mix(in srgb, var(--surface-default) 14%, transparent); background: linear-gradient(var(--typography-black), var(--typography-black)), var(--typography-primary); }
 body.lay2 .mt-cab .mc-it.mc-limpar:not(#_) { justify-content: center; font-weight: 600; }
 body.lay2 .mt-cab .mc-it.mc-limpar:disabled:not(#_) { opacity: .4; cursor: default; background: transparent; }
+
+/* resumo baixo: número e nome na mesma linha e menos folga acima da tabela, para caberem mais empresas */
+.pv-tabs:not(#_) { gap: var(--spacing-min); padding: var(--spacing-min); }
+.pv-tab:not(#_) { display: flex; align-items: center; gap: var(--spacing-tiny); min-width: 0; padding: 0 var(--spacing-small); min-height: 36px; }
+.pv-tab b:not(#_) { font-size: 18px; line-height: 22px; }
+.pv-tab .pv-rot:not(#_) { font-size: 13px; }
+.pv-tab[data-f="aut"]:not(#_) { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; align-content: center; row-gap: 0; column-gap: var(--spacing-tiny); padding: 0 var(--spacing-tiny); }
+.pv-tab[data-f="aut"] .pv-anel:not(#_) { width: 34px; height: 34px; }
+.pv-anel em:not(#_) { font-size: 10px; }
+.pv-tab[data-f="aut"] .pv-rot:not(#_) { font-size: 12px; line-height: 15px; }
+.pv-tab[data-f="aut"] small:not(#_) { font-size: 11px; line-height: 14px; }
+body.lay2 [data-screen="01-inicio"] .pagina:not(#_):not(#__):not(#___) { padding-top: var(--spacing-small); }
+body.lay2 [data-screen="01-inicio"] #visao:not(#_):not(#__):not(#___) { gap: var(--spacing-tiny); }
+body.lay2 [data-screen="01-inicio"] #visao .visao-filtros:not(#_):not(#__):not(#___) { margin-bottom: 0; }
+body.lay2 [data-screen="01-inicio"] .pv-linha:not(#_):not(#__):not(#___) { margin-bottom: 0; }
