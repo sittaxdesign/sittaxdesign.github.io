@@ -43,6 +43,8 @@ body.lay2 .pv-linha #vis-resumo:not(#_):not(#__) { flex: 1 1 0; min-width: 0; ma
 body.lay2 .pv-linha #vis-resumo .rs-it:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { flex: 1 1 auto; min-width: 0; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: center; gap: var(--spacing-tiny); padding: 0 var(--spacing-tiny); white-space: nowrap; }
 body.lay2 .pv-linha #vis-resumo .rs-it .rs-t:not(#_):not(#__):not(#___) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 body.lay2 .pv-linha #vis-resumo .rs-limpa:not(#_):not(#__) { flex: none; }
+/* contagem em tag de 20px depois do nome */
+body.lay2 .pv-linha #vis-resumo .rs-it b:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { order: 2; top: 0; height: 20px; min-width: 20px; padding: 0 var(--spacing-tiny); border-radius: var(--radius-max); background: color-mix(in srgb, currentColor 14%, transparent); font: 700 12px/20px var(--font-base); text-align: center; }
 body.lay2 .pv-linha #vis-resumo .rs-t:not(#_):not(#__) { font-size: 13px; }
 body.lay2 .pv-linha #vis-resumo .rs-limpa:disabled:not(#_) { display: none; }
 
@@ -132,14 +134,18 @@ body.lay2 #visao .mt-lin:is(.pv-crit, .pv-urg) .tags:not(#_) { animation: mi-ane
 body.lay2 #visao .mt-lin:is(.pv-crit, .pv-urg) .es-seg i.a:not(#_) { background: var(--c); animation: mi-anel var(--t) ease-out infinite; }
 body.lay2 #visao .mt-lin:is(.pv-crit, .pv-urg) .pv-ir em:not(#_) { animation: mi-seta var(--t) ease-in-out infinite; }
 .pv-tab[data-f="pre"] { animation: mi-anel 4s ease-out infinite; }
-body.lay2 #vis-resumo .rs-it.tom-c b::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: var(--spacing-tiny); border-radius: var(--radius-max); background: var(--surface-error-darker); --c: var(--surface-error-darker); animation: mi-anel 4s ease-out infinite; }
+body.lay2 .pv-linha #vis-resumo .rs-it.tom-c b:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { --c: var(--surface-error-darker); animation: mi-anel 4s ease-out infinite; }
 body.lay2 .es-filtro .tab.tm-r.tem-item:not(#_) { animation: mi-anel 4s ease-out infinite; }
 body.lay2 .es-abas button.tm-a.tem-item:not(#_) { --c: var(--surface-warning); animation: mi-anel 6s ease-out infinite; }
 body.lay2 .faixa-etapas .le-it.critico:not(.feito) .le-pt:not(#_):not(#__) { --c: var(--surface-error-darker); animation: mi-anel 4s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  body.lay2 #visao .mt-lin :is(.tags, .es-seg i.a, .pv-ir em):not(#_):not(#__), .pv-tab[data-f="pre"], body.lay2 #vis-resumo .rs-it.tom-c b::before, body.lay2 .es-filtro .tab.tm-r.tem-item:not(#_):not(#__), body.lay2 .es-abas button.tm-a.tem-item:not(#_):not(#__), body.lay2 .faixa-etapas .le-it.critico .le-pt:not(#_):not(#__):not(#___), .es-faixa.t-andando .rt-ic { animation: none; }
+  body.lay2 #visao .mt-lin :is(.tags, .es-seg i.a, .pv-ir em):not(#_):not(#__), .pv-tab[data-f="pre"], body.lay2 .pv-linha #vis-resumo .rs-it.tom-c b:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______), body.lay2 .es-filtro .tab.tm-r.tem-item:not(#_):not(#__), body.lay2 .es-abas button.tm-a.tem-item:not(#_):not(#__), body.lay2 .faixa-etapas .le-it.critico .le-pt:not(#_):not(#__):not(#___), .es-faixa.t-andando .rt-ic { animation: none; }
 }
 @media (max-width: 1100px) { .pv-busca { flex-basis: 100%; } .pv-tab { min-width: 0; } }
 
 /* guia ao lado do nome da empresa */
 body.lay2 .linha-etapas > .ft-dir:not(#_):not(#__) { margin-left: 0; }
+
+/* modo compacto: telas com escala do Windows acima de 100% */
+html.pv-compacto-125 { zoom: .9; }
+html.pv-compacto-150 { zoom: .85; }

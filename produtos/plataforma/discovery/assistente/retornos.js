@@ -1,3 +1,10 @@
+/* modo compacto: a escala é lida só na abertura, para o Ctrl + e Ctrl − continuarem funcionando */
+(function () {
+  if (!/Windows/.test(navigator.userAgent)) return;
+  var k = window.devicePixelRatio || 1;
+  if (k >= 1.45) document.documentElement.classList.add('pv-compacto-150');
+  else if (k >= 1.2) document.documentElement.classList.add('pv-compacto-125');
+})();
 /* [PROPOSTA] Retornos das ações: diálogo de decisão, aviso de resultado e convite do assistente. */
 (function () {
   function el(cls, html) { var d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; }
@@ -58,9 +65,9 @@
     var c = el('rt-convite', '<span class="rt-ic" aria-hidden="true">✦</span><div><b>Precisa de ajuda? Use o assistente</b>Ele confere, refaz e envia por você. Escreva aqui embaixo.</div><i></i>');
     c.setAttribute('role', 'status');
     document.body.appendChild(c);
-    var r = campoAsst.getBoundingClientRect();
-    c.style.left = (r.left + r.width / 2) + 'px';
-    c.style.bottom = (window.innerHeight - r.top + 14) + 'px';
+    var r = campoAsst.getBoundingClientRect(), z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+    c.style.left = (r.left + r.width / 2) / z + 'px';
+    c.style.bottom = ((window.innerHeight - r.top) / z + 14) + 'px';
     var sai = function () { c.remove(); };
     setTimeout(sai, 6500);
     campoAsst.addEventListener('focusin', sai, { once: true });
