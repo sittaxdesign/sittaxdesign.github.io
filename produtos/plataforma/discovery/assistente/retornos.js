@@ -107,17 +107,42 @@
   window.addEventListener('load', agenda); agenda();
 })();
 
-/* alinha o filtro da lista de notas à borda esquerda das abas de cima (que ficam centralizadas) */
+/* tooltip dos quadrados da Esteira: nome da etapa, situação e, quando há, o problema */
 (function () {
-  function esq(e) { var x = 0; while (e) { x += e.offsetLeft; e = e.offsetParent; } return x; }
-  function alinha() {
-    var f = document.getElementById('nt-filtro'), a = document.getElementById('ach-abas');
-    if (!f || !f.offsetWidth) return;
-    var m = a && a.offsetWidth ? Math.max(0, esq(a) - esq(f.parentNode)) + 'px' : '0px';
-    if (f.style.marginLeft !== m) f.style.marginLeft = m;
+  var dica;
+  function some() { if (dica) { dica.remove(); dica = null; } }
+  function mostra(q) {
+    some();
+    var seg = q.parentNode, lin = seg.closest('.mt-lin'), i = [].indexOf.call(seg.children, q);
+    var nome = window.ESTEIRA && window.ESTEIRA.nomes[i];
+    if (!nome || !lin) return;
+    var tag = lin.querySelector('.tags'), que = lin.querySelector('.c-que'), sit = lin.getAttribute('data-sit');
+    var tom = 'pendente', texto = 'Ainda não começou';
+    if (q.classList.contains('f')) { tom = 'ok'; texto = 'Concluída'; }
+    else if (q.classList.contains('a')) {
+      if (sit === 'aut') { tom = 'anda'; texto = 'Em andamento pela plataforma'; }
+      else if (sit === 'rev') { tom = 'ok'; texto = 'Pronta para revisar'; }
+      else { tom = lin.classList.contains('pv-crit') ? 'crit' : lin.classList.contains('pv-urg') ? 'urg' : 'aten'; texto = (tag ? tag.textContent.trim() : 'Precisa de você'); }
+    }
+    var problema = q.classList.contains('a') && sit !== 'aut' && que ? que.textContent.trim() : '';
+    dica = document.createElement('div');
+    dica.className = 'pv-dica d-' + tom;
+    dica.setAttribute('role', 'tooltip');
+    dica.innerHTML = '<small>Etapa ' + (i + 1) + ' de ' + seg.children.length + '</small><b></b><span class="pd-s"></span>' + (problema ? '<span class="pd-p"></span>' : '');
+    dica.querySelector('b').textContent = nome;
+    dica.querySelector('.pd-s').textContent = texto;
+    if (problema) dica.querySelector('.pd-p').textContent = problema;
+    document.body.appendChild(dica);
+    var z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, r = q.getBoundingClientRect();
+    var w = dica.offsetWidth, h = dica.offsetHeight, cx = (r.left + r.width / 2) / z;
+    var x = Math.max(8, Math.min(cx - w / 2, window.innerWidth / z - w - 8)), acima = r.top / z - h - 8;
+    dica.style.left = x + 'px';
+    dica.style.top = (acima < 8 ? r.bottom / z + 8 : acima) + 'px';
+    if (acima < 8) dica.classList.add('abaixo');
+    dica.style.setProperty('--seta', (cx - x) + 'px');
   }
-  var marcado = false;
-  function agenda() { if (marcado) return; marcado = true; requestAnimationFrame(function () { marcado = false; alinha(); }); }
-  new MutationObserver(agenda).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
-  window.addEventListener('resize', agenda); agenda();
+  document.addEventListener('mouseover', function (e) { var q = e.target.closest && e.target.closest('.es-seg i'); if (q) mostra(q); else some(); });
+  window.addEventListener('scroll', some, true);
+  window.addEventListener('hashchange', some);
+  document.addEventListener('click', some, true);
 })();
