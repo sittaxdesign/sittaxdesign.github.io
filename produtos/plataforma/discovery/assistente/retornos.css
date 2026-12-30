@@ -29,7 +29,10 @@ body.lay2 #visao-abas:not(#_):not(#__):not(#___) { display: none; }
 .pv-busca:focus-within { border-color: var(--typography-primary); }
 .pv-busca input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: 400 15px/20px var(--font-base); color: var(--typography-primary); }
 body.lay2 .pv-linha #vis-resumo:not(#_):not(#__) { flex: 1 1 0; min-width: 0; margin: 0; }
-body.lay2 .pv-linha #vis-resumo .rs-it:not(#_):not(#__):not(#___) { flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: center; gap: var(--spacing-tiny); padding: 0 var(--spacing-tiny); white-space: nowrap; }
+/* sempre numa linha só, também com o filtro selecionado e o "Limpar" visível */
+body.lay2 .pv-linha #vis-resumo .rs-it:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { flex: 1 1 auto; min-width: 0; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: center; gap: var(--spacing-tiny); padding: 0 var(--spacing-tiny); white-space: nowrap; }
+body.lay2 .pv-linha #vis-resumo .rs-it .rs-t:not(#_):not(#__):not(#___) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+body.lay2 .pv-linha #vis-resumo .rs-limpa:not(#_):not(#__) { flex: none; }
 body.lay2 .pv-linha #vis-resumo .rs-t:not(#_):not(#__) { font-size: 13px; }
 body.lay2 .pv-linha #vis-resumo .rs-limpa:disabled:not(#_) { display: none; }
 
