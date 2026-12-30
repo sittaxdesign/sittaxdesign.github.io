@@ -303,3 +303,8 @@ body.lay2 .pv-tabset.ach-abas .tab.tm-r:not(.tem-crit):not(#_):not(#__):not(#___
 
 /* progresso do mês na barra inferior: oculto por enquanto */
 body.lay2 .barra-topo .progresso-mes:not(#_):not(#__):not(#___) { visibility: hidden; }
+
+/* coluna Assistente: resolver a etapa em aberto com um clique */
+body.lay2 .mt-tab[data-oculta~="6"] :is(.mt-cab, .mt-lin) > :nth-child(7):not(#_) { display: none; }
+body.lay2 .mt-lin .pv-ia:not(#_):not(#__):not(#___) { display: inline-flex; align-items: center; gap: var(--spacing-tiny); white-space: nowrap; }
+body.lay2 .mt-lin .pv-ia i:not(#_) { color: var(--surface-primary); font-style: normal; font-size: 14px; line-height: 1; }
