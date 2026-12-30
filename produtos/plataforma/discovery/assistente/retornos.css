@@ -14,14 +14,18 @@ body.lay2 #visao-abas:not(#_):not(#__):not(#___) { display: none; }
 .pv-tab b { grid-row: span 2; font: 700 30px/32px var(--font-base); }
 .pv-tab span { font: 600 14px/18px var(--font-base); }
 .pv-tab small { font: 600 12px/16px var(--font-base); }
-.pv-tab[data-f=""] { background: var(--surface-default); border-color: var(--border-dark); }
+/* sem seleção: tom suave e borda cinza clara; selecionada: cor cheia */
+.pv-tab { border-color: var(--border-dark); }
+.pv-tab[data-f=""] { background: var(--surface-default); --forte: var(--typography-primary); }
 .pv-tab[data-f=""] small { color: var(--surface-neutral-darker); }
-.pv-tab[data-f="pre"] { background: var(--surface-error-darker); color: var(--surface-default); --c: var(--surface-error-darker); }
-.pv-tab[data-f="rev"] { background: var(--surface-warningtbox); border-color: var(--surface-warning); }
+.pv-tab[data-f="pre"] { background: color-mix(in srgb, var(--surface-errorbox) 55%, var(--surface-default)); --forte: var(--surface-error-darker); --c: var(--surface-error-darker); }
+.pv-tab[data-f="pre"] :is(b, small) { color: var(--typography-error-dark); }
+.pv-tab[data-f="rev"] { background: color-mix(in srgb, var(--surface-warningtbox) 55%, var(--surface-default)); --forte: var(--typography-warning-dark); }
 .pv-tab[data-f="rev"] :is(b, small) { color: var(--typography-warning-dark); }
-.pv-tab[data-f="aut"] { background: var(--surface-successbox); border-color: var(--border-success); }
+.pv-tab[data-f="aut"] { background: color-mix(in srgb, var(--surface-successbox) 55%, var(--surface-default)); --forte: var(--typography-success-dark); }
 .pv-tab[data-f="aut"] :is(b, small) { color: var(--typography-success-dark); }
-.pv-tab[aria-selected="true"] { box-shadow: 0 0 0 2px var(--typography-primary); }
+.pv-tab[data-f][aria-selected="true"] { background: var(--forte); border-color: var(--forte); color: var(--surface-default); }
+.pv-tab[data-f][aria-selected="true"] :is(b, span, small) { color: var(--surface-default); }
 
 /* ---------- busca e filtros por tipo ---------- */
 .pv-linha { display: flex; flex-wrap: wrap; gap: var(--spacing-small); align-items: stretch; margin-bottom: var(--spacing-small); grid-column: 1 / -1; }
