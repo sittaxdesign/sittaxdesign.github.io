@@ -47,10 +47,11 @@
   function aviso(titulo, desc, rotulo, fn, tom) {
     var a = document.querySelector('.rt-aviso'); if (a) a.remove();
     clearTimeout(tm);
-    a = el('rt-aviso' + (tom ? ' t-' + tom : ''), '<span class="rt-ic" aria-hidden="true">' + (tom ? '!' : '✓') + '</span><div><b>' + titulo + '</b>' + desc + '</div>' + (rotulo ? '<button type="button">' + rotulo + '</button>' : ''));
+    a = el('rt-aviso' + (tom ? ' t-' + tom : ''), '<span class="rt-ic" aria-hidden="true">' + (tom ? '!' : '✓') + '</span><div><b>' + titulo + '</b>' + desc + '</div>' + (rotulo ? '<button type="button" class="rt-acao">' + rotulo + '</button>' : '') + '<button type="button" class="rt-x" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>');
     a.setAttribute('role', 'status');
     document.body.appendChild(a);
-    var b = a.querySelector('button'); if (b) b.addEventListener('click', function (e) { e.stopPropagation(); a.remove(); if (fn) fn(); });
+    a.querySelector('.rt-x').addEventListener('click', function (e) { e.stopPropagation(); clearTimeout(tm); a.remove(); });
+    var b = a.querySelector('.rt-acao'); if (b) b.addEventListener('click', function (e) { e.stopPropagation(); a.remove(); if (fn) fn(); });
     var some = function () { if (a.matches(':hover, :focus-within')) { tm = setTimeout(some, 1500); return; } a.remove(); };
     tm = setTimeout(some, 7000);
   }
