@@ -10,17 +10,16 @@ body.lay2 [data-screen="01-inicio"] .visao-filtros:not(#_):not(#__) { margin: 0 
 /* ---------- abas em cartões ---------- */
 body.lay2 #visao-abas:not(#_):not(#__):not(#___) { display: none; }
 /* resumo do mês: anel com o que já está resolvido e, ao lado, as escolhas que filtram a tabela */
-.pv-tabs { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--spacing-min); padding: var(--spacing-min); border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-default); background: var(--surface-default); font-family: var(--font-base); }
-.pv-tab { display: grid; grid-template-rows: auto auto; align-content: center; justify-items: start; min-width: 104px; padding: var(--spacing-min) var(--spacing-small); border: 0; border-radius: var(--radius-small); background: transparent; color: var(--typography-primary); text-align: left; cursor: pointer; --forte: var(--typography-primary); --fundo: var(--surface-neutral); }
+.pv-tabs { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--spacing-tiny); padding: var(--spacing-tiny); border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-default); background: var(--surface-default); font-family: var(--font-base); }
+.pv-tab { display: grid; grid-template-rows: auto auto; align-content: center; justify-items: start; min-width: 112px; padding: var(--spacing-tiny) var(--spacing-small); border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-small); background: var(--surface-default); color: var(--typography-primary); text-align: left; cursor: pointer; --forte: var(--typography-primary); --fundo: var(--surface-neutral); }
 .pv-tab b { font: 700 22px/26px var(--font-base); }
 .pv-tab .pv-rot { font: 600 12px/16px var(--font-base); }
 .pv-tab small { font: 600 12px/16px var(--font-base); }
-.pv-tab small:empty { display: none; }
 .pv-tab[data-f="pre"] { --forte: var(--surface-error-darker); --fundo: var(--surface-errorbox); --c: var(--surface-error-darker); }
-.pv-tab[data-f="pre"] :is(b, small) { color: var(--typography-error-dark); }
+.pv-tab[data-f="pre"] b { color: var(--typography-error-dark); }
 .pv-tab[data-f="rev"] { --forte: var(--typography-warning-dark); --fundo: var(--surface-warningtbox); }
 .pv-tab[data-f="rev"] b { color: var(--typography-warning-dark); }
-.pv-tab[data-f="aut"] { grid-template-columns: auto auto; column-gap: var(--spacing-small); align-items: center; margin-right: var(--spacing-small); --forte: var(--typography-success-dark); --fundo: var(--surface-successbox); }
+.pv-tab[data-f="aut"] { grid-template-columns: auto auto; column-gap: var(--spacing-small); align-items: center; border-color: transparent; --forte: var(--typography-success-dark); --fundo: var(--surface-successbox); }
 .pv-tab[data-f="aut"] .pv-anel { grid-row: span 2; position: relative; display: grid; place-items: center; width: 52px; height: 52px; }
 .pv-anel svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 4; }
 .pv-anel .pv-trilho { stroke: var(--surface-neutral); }
@@ -29,7 +28,13 @@ body.lay2 #visao-abas:not(#_):not(#__):not(#___) { display: none; }
 .pv-tab[data-f="aut"] .pv-rot { align-self: end; font: 700 14px/18px var(--font-base); }
 .pv-tab[data-f="aut"] small { align-self: start; color: var(--surface-neutral-darker); }
 .pv-tab:hover { background: color-mix(in srgb, var(--fundo) 55%, var(--surface-default)); }
-.pv-tab[data-f][aria-selected="true"] { background: var(--fundo); box-shadow: inset 0 0 0 2px var(--forte); }
+/* selecionada: cor cheia e texto claro; na âmbar, texto escuro */
+.pv-tab[data-f][aria-selected="true"] { background: var(--forte); border-color: var(--forte); color: var(--surface-default); }
+.pv-tab[data-f][aria-selected="true"] :is(b, small, em, .pv-rot) { color: var(--surface-default); }
+.pv-tab[data-f="rev"][aria-selected="true"] { background: var(--surface-warning); border-color: var(--surface-warning); }
+.pv-tab[data-f="rev"][aria-selected="true"] :is(b, .pv-rot) { color: var(--typography-black); }
+.pv-tab[data-f="aut"][aria-selected="true"] .pv-trilho { stroke: color-mix(in srgb, var(--surface-default) 35%, transparent); }
+.pv-tab[data-f="aut"][aria-selected="true"] .pv-arco { stroke: var(--surface-default); }
 .pv-tab:focus { outline: none; }
 .pv-tab:focus-visible { outline: 2px solid var(--forte); outline-offset: 2px; }
 
