@@ -270,17 +270,17 @@ body.lay2 .mt-cab .mc-pe:not(#_) { position: sticky; bottom: calc(-1 * var(--spa
 body.lay2 .mt-cab .mc-it.mc-limpar:not(#_) { justify-content: center; font-weight: 600; }
 body.lay2 .mt-cab .mc-it.mc-limpar:disabled:not(#_) { opacity: .4; cursor: default; background: transparent; }
 
-/* resumo baixo: número e nome na mesma linha e menos folga acima da tabela, para caberem mais empresas */
+/* resumo compacto em duas linhas, com respiro entre o topo, a busca com os filtros e a tabela */
 .pv-tabs:not(#_) { gap: var(--spacing-min); padding: var(--spacing-min); }
-.pv-tab:not(#_) { display: flex; align-items: center; gap: var(--spacing-tiny); min-width: 0; padding: 0 var(--spacing-small); min-height: 36px; }
+.pv-tab:not(#_) { min-width: 104px; padding: var(--spacing-min) var(--spacing-small); }
 .pv-tab b:not(#_) { font-size: 18px; line-height: 22px; }
-.pv-tab .pv-rot:not(#_) { font-size: 13px; }
+.pv-tab .pv-rot:not(#_) { font-size: 12px; line-height: 16px; }
 .pv-tab[data-f="aut"]:not(#_) { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; align-content: center; row-gap: 0; column-gap: var(--spacing-tiny); padding: 0 var(--spacing-tiny); }
-.pv-tab[data-f="aut"] .pv-anel:not(#_) { width: 34px; height: 34px; }
+.pv-tab[data-f="aut"] .pv-anel:not(#_) { width: 40px; height: 40px; }
 .pv-anel em:not(#_) { font-size: 10px; }
 .pv-tab[data-f="aut"] .pv-rot:not(#_) { font-size: 12px; line-height: 15px; }
 .pv-tab[data-f="aut"] small:not(#_) { font-size: 11px; line-height: 14px; }
 body.lay2 [data-screen="01-inicio"] .pagina:not(#_):not(#__):not(#___) { padding-top: var(--spacing-small); }
-body.lay2 [data-screen="01-inicio"] #visao:not(#_):not(#__):not(#___) { gap: var(--spacing-tiny); }
+body.lay2 [data-screen="01-inicio"] #visao:not(#_):not(#__):not(#___) { gap: var(--spacing-medium); }
 body.lay2 [data-screen="01-inicio"] #visao .visao-filtros:not(#_):not(#__):not(#___) { margin-bottom: 0; }
-body.lay2 [data-screen="01-inicio"] .pv-linha:not(#_):not(#__):not(#___) { margin-bottom: 0; }
+body.lay2 [data-screen="01-inicio"] .pv-linha:not(#_):not(#__):not(#___) { margin-bottom: var(--spacing-medium); }
