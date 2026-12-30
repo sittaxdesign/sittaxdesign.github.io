@@ -141,8 +141,30 @@
     if (acima < 8) dica.classList.add('abaixo');
     dica.style.setProperty('--seta', (cx - x) + 'px');
   }
-  document.addEventListener('mouseover', function (e) { var q = e.target.closest && e.target.closest('.es-seg i'); if (q) mostra(q); else some(); });
-  window.addEventListener('scroll', some, true);
+  /* leitor de tela: a etapa escolhida pelas setas é anunciada numa região fixa */
+  var voz = document.createElement('div'); voz.setAttribute('aria-live', 'polite'); voz.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)'; document.body.appendChild(voz);
+  function noFoco() { var a = document.activeElement; return a && a.classList && a.classList.contains('es-seg') ? a : null; }
+  function escolhe(seg, k) {
+    [].forEach.call(seg.children, function (x, i) { x.classList.toggle('foco', i === k); });
+    seg.__k = k; mostra(seg.children[k]);
+    if (dica) voz.textContent = [].map.call(dica.children, function (c) { return c.textContent; }).join(', ');
+  }
+  document.addEventListener('mouseover', function (e) { var q = e.target.closest && e.target.closest('.es-seg i'); if (q) mostra(q); else if (!noFoco()) some(); });
+  document.addEventListener('focusin', function (e) {
+    if (!e.target.classList || !e.target.classList.contains('es-seg') || !e.target.matches(':focus-visible')) return;
+    var k = [].findIndex.call(e.target.children, function (x) { return x.classList.contains('a'); });
+    escolhe(e.target, k < 0 ? 0 : k);
+  });
+  document.addEventListener('focusout', function (e) { if (e.target.classList && e.target.classList.contains('es-seg')) { [].forEach.call(e.target.children, function (x) { x.classList.remove('foco'); }); some(); } });
+  document.addEventListener('keydown', function (e) {
+    var seg = noFoco(); if (!seg) return;
+    var n = seg.children.length, k = seg.__k || 0;
+    var vai = e.key === 'ArrowRight' ? Math.min(n - 1, k + 1) : e.key === 'ArrowLeft' ? Math.max(0, k - 1) : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
+    if (e.key === 'Escape') { some(); e.stopPropagation(); return; }
+    if (vai < 0) return;
+    e.preventDefault(); e.stopPropagation(); escolhe(seg, vai);
+  }, true);
+  window.addEventListener('scroll', function () { var seg = noFoco(); if (seg && seg.matches(':focus-visible')) mostra(seg.children[seg.__k || 0]); else some(); }, true);
   window.addEventListener('hashchange', some);
   document.addEventListener('click', some, true);
 })();

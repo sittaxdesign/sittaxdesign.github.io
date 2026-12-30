@@ -459,19 +459,24 @@
   window.addEventListener('resize', posiciona);
   setInterval(posiciona, 400);
 })();
-/* Barra inferior recolhe ao rolar a tela (logotipo menor, sem o campo do Assistente e sem os rótulos dos ícones)
+/* Barra inferior recolhe ao rolar a tela ou depois de alguns segundos (logotipo menor, sem o campo do Assistente e sem os rótulos dos ícones)
    e volta ao tamanho normal quando o mouse se aproxima dela, quando algo dela está aberto ou ao voltar ao topo. */
 (function () {
-  var perto = false, tm = 0;
+  var perto = false, tm = 0, vencido = false, prazo = 0;
+  /* a tela abre com a barra completa; 8 s depois (o convite do assistente já sumiu) ela passa ao modo reduzido */
+  function conta() { vencido = false; clearTimeout(prazo); prazo = setTimeout(function () { vencido = true; aplica(); }, 8000); }
+  window.addEventListener('load', conta); window.addEventListener('hashchange', function () { conta(); aplica(); }); conta();
   function emUso() {
     var d = document, a = d.activeElement;
     return !!(d.querySelector('.asst.is-aberto') || d.querySelector('.barra-topo .bt-avisos:not([hidden])') || d.querySelector('.barra-topo .bt-menu:not([hidden])') ||
       (a && a.closest && a.closest('.barra-topo')) || d.body.classList.contains('guia-on'));
   }
   function aplica() {
-    var recolhe = window.scrollY > 40 && !perto && !emUso();
+    var recolhe = (vencido || window.scrollY > 40) && !perto && !emUso();
     if (document.body.classList.contains('bt-min') !== recolhe) document.body.classList.toggle('bt-min', recolhe);
   }
+  /* quem vai escrever no campo do assistente abre a barra antes */
+  window.__barraAbre = function () { conta(); document.body.classList.remove('bt-min'); };
   window.addEventListener('scroll', aplica, { passive: true });
   document.addEventListener('mousemove', function (e) {
     var n = e.clientY > window.innerHeight - 110; /* faixa de aproximação: a barra recolhida tem ~34px, a normal ~67px */
