@@ -105,3 +105,15 @@
   document.addEventListener('click', agenda, true);
   window.addEventListener('load', agenda); agenda();
 })();
+
+/* risco vermelho na borda dos filtros críticos (o filtro é redesenhado a cada troca de aba) */
+(function () {
+  function risca() {
+    document.querySelectorAll('#vis-resumo .rs-it.tom-c').forEach(function (b) {
+      if (b.querySelector('.pv-risco')) return;
+      b.insertAdjacentHTML('beforeend', '<svg class="pv-risco" aria-hidden="true"><rect class="trilho"/><rect class="corre" pathLength="100"/></svg>');
+    });
+  }
+  new MutationObserver(risca).observe(document.body, { childList: true, subtree: true });
+  risca();
+})();

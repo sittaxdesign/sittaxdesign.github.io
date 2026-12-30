@@ -46,7 +46,6 @@ body.lay2 .pv-linha #vis-resumo .rs-limpa:not(#_):not(#__) { flex: none; }
 /* contagem em tag de 20px depois do nome */
 body.lay2 .pv-linha #vis-resumo .rs-it b:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { order: 2; top: 0; height: 20px; min-width: 20px; padding: 0 var(--spacing-tiny); border-radius: var(--radius-max); background: color-mix(in srgb, currentColor 14%, transparent); font: 700 12px/20px var(--font-base); text-align: center; }
 body.lay2 .pv-linha #vis-resumo .rs-t:not(#_):not(#__) { font-size: 13px; }
-body.lay2 .pv-linha #vis-resumo .rs-limpa:disabled:not(#_) { display: none; }
 
 /* ---------- tabela ---------- */
 body.lay2 #visao .mt-cab > [data-k="que"]:not(#_):not(#__), body.lay2 #visao .mt-lin > .c-que:not(#_):not(#__) { display: none; }
@@ -169,7 +168,6 @@ body.lay2 #visao .mt-lin:is(.pv-crit, .pv-urg) .es-seg i.a:not(#_) { background:
 body.lay2 #visao .mt-lin:is(.pv-crit, .pv-urg) .pv-ir em:not(#_) { animation: mi-seta var(--t) ease-in-out infinite; }
 .pv-tab[data-f="pre"] { animation: mi-halo 3.2s ease-in-out infinite; }
 @keyframes mi-halo { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 0%, transparent); } 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent); } }
-body.lay2 .pv-linha #vis-resumo .rs-it.tom-c b:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { --c: var(--surface-error-darker); animation: mi-anel 4s ease-out infinite; }
 body.lay2 .es-filtro .tab.tm-r.tem-item:not(#_) { animation: mi-anel 4s ease-out infinite; }
 body.lay2 .es-abas button.tm-a.tem-item:not(#_) { --c: var(--surface-warning); animation: mi-anel 6s ease-out infinite; }
 body.lay2 .faixa-etapas .le-it.critico:not(.feito) .le-pt:not(#_):not(#__) { --c: var(--surface-error-darker); animation: mi-anel 4s ease-out infinite; }
@@ -188,3 +186,17 @@ html.pv-compacto-150 { zoom: .85; }
 /* botão Guia: o anel da micro interação em azul suave */
 body.lay2 .btn-guia:not(#_):not(#__):not(#___)::after { border-color: color-mix(in srgb, var(--border-info) 55%, transparent); }
 @media (prefers-reduced-motion: reduce) { .pv-tab[data-f="pre"][data-f] { animation: none; } }
+
+/* filtros críticos: texto vermelho e um risco vermelho percorrendo a borda */
+body.lay2 .pv-linha #vis-resumo .rs-it.tom-c:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { position: relative; }
+body.lay2 .pv-linha #vis-resumo .rs-it.tom-c .rs-t:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { color: var(--typography-error-dark); font-weight: 600; }
+.pv-risco { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); overflow: visible; pointer-events: none; }
+.pv-risco rect { x: 0; y: 0; width: 100%; height: 100%; rx: 12px; fill: none; stroke-width: 1.5px; stroke-linecap: round; stroke: var(--surface-error-darker); }
+.pv-risco .trilho { opacity: .14; }
+.pv-risco .corre { stroke-dasharray: 22 78; opacity: .8; animation: pv-risco 4.5s linear infinite; }
+@keyframes pv-risco { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .pv-risco .corre { display: none; } .pv-risco .trilho { opacity: .5; } }
+
+/* botão Guia: ícone maior, com o texto e a altura de antes */
+body.lay2 :is(.faixa-topo, .ft-dir, .vis-topo, .vis-saud, .tit-emp) .btn-guia .bg-ic:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________), body.lay2 :is(.faixa-topo, .ft-dir, .vis-topo, .vis-saud, .tit-emp) .btn-guia .bg-ic svg:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { width: 26px; height: 26px; }
+body.lay2 :is(.faixa-topo, .ft-dir, .vis-topo, .vis-saud, .tit-emp) .btn-guia:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { padding-left: var(--spacing-micro); }
