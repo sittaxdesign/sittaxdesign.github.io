@@ -26,6 +26,12 @@ body.lay2 #visao-abas:not(#_):not(#__):not(#___) { display: none; }
 .pv-tab[data-f="aut"] :is(b, small) { color: var(--typography-success-dark); }
 .pv-tab[data-f][aria-selected="true"] { background: var(--forte); border-color: var(--forte); color: var(--surface-default); }
 .pv-tab[data-f][aria-selected="true"] :is(b, span, small) { color: var(--surface-default); }
+/* âmbar vivo com texto escuro, para manter o contraste */
+.pv-tab[data-f="rev"][aria-selected="true"] { background: var(--surface-warning); border-color: var(--surface-warning); }
+.pv-tab[data-f="rev"][aria-selected="true"] :is(b, span, small) { color: var(--typography-black); }
+/* sem o contorno escuro do navegador no clique; no teclado, anel na cor da aba */
+.pv-tab:focus { outline: none; }
+.pv-tab:focus-visible { outline: 2px solid var(--forte); outline-offset: 3px; }
 
 /* ---------- busca e filtros por tipo ---------- */
 .pv-linha { display: flex; flex-wrap: wrap; gap: var(--spacing-small); align-items: stretch; margin-bottom: var(--spacing-small); grid-column: 1 / -1; }
