@@ -154,6 +154,12 @@ body.lay2 .es:has(.es-check input:not(:checked)) .es-pe .button-primary:not(#_):
 @keyframes rt-gira { to { transform: rotate(360deg); } }
 
 /* ---------- micro interações: dois pulsos curtos e descanso ---------- */
+/* tags Crítico e Urgente da tabela: ficam paradas, só o ponto pisca (o da urgente, mais devagar) */
+body.lay2 #visao .mt-lin:is(.pv-crit, .pv-urg) .tags:not(#_):not(#__):not(#___) { display: inline-flex; align-items: center; gap: 4px; animation: none; }
+body.lay2 #visao .mt-lin:is(.pv-crit, .pv-urg) .tags:not(#_):not(#__):not(#___)::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: var(--radius-max); background: var(--surface-default); animation: mi-ponto 3s ease-in-out infinite; }
+body.lay2 #visao .mt-lin.pv-urg .tags:not(#_):not(#__):not(#___):not(#____)::before { animation-duration: 5s; }
+@media (prefers-reduced-motion: reduce) { body.lay2 #visao .mt-lin:is(.pv-crit, .pv-urg) .tags:not(#_):not(#__):not(#___)::before { animation: none; } }
+@keyframes mi-ponto { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
 @keyframes mi-anel { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 65%, transparent); } 16% { box-shadow: 0 0 0 9px transparent; } 17% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 65%, transparent); } 33% { box-shadow: 0 0 0 9px transparent; } 34%, 100% { box-shadow: 0 0 0 0 transparent; } }
 @keyframes mi-salto { 0%, 34%, 100% { transform: none; } 8% { transform: scale(1.09); } 16% { transform: none; } 25% { transform: scale(1.09); } }
 @keyframes mi-seta { 0%, 34%, 100% { transform: none; } 8%, 25% { transform: translateX(5px); } 16% { transform: none; } }
