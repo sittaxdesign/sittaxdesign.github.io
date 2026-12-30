@@ -308,3 +308,18 @@ body.lay2 .barra-topo .progresso-mes:not(#_):not(#__):not(#___) { visibility: hi
 body.lay2 .mt-tab[data-oculta~="6"] :is(.mt-cab, .mt-lin) > :nth-child(7):not(#_) { display: none; }
 body.lay2 .mt-lin .pv-ia:not(#_):not(#__):not(#___) { display: inline-flex; align-items: center; gap: var(--spacing-tiny); white-space: nowrap; }
 body.lay2 .mt-lin .pv-ia i:not(#_) { color: var(--surface-primary); font-style: normal; font-size: 14px; line-height: 1; }
+
+/* janela de envio da guia */
+.rt-dlg.rt-envio { width: min(600px, 100%); }
+.rt-envio .rt-campo { display: block; margin-bottom: var(--spacing-medium); font: 600 14px/20px var(--font-base); }
+.rt-envio .rt-para { display: block; box-sizing: border-box; width: 100%; margin-top: var(--spacing-tiny); padding: var(--spacing-tiny) var(--spacing-small); border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-small); background: var(--surface-default); color: inherit; font: 400 14px/20px var(--font-base); }
+.rt-envio .rt-para:read-only { background: var(--surface-soft); }
+.rt-editor { margin-top: var(--spacing-tiny); border: var(--border-min) solid var(--border-dark); border-radius: var(--radius-small); overflow: hidden; }
+.rt-editor:focus-within, .rt-envio .rt-para:focus-visible { outline: 2px solid var(--typography-black); outline-offset: 1px; }
+.rt-barra { display: flex; flex-wrap: wrap; gap: var(--spacing-min); padding: var(--spacing-min); border-bottom: var(--border-min) solid var(--border-dark); background: var(--surface-soft); }
+.rt-barra button { min-width: 32px; height: 28px; padding: 0 var(--spacing-tiny); border: 0; border-radius: var(--radius-tiny); background: transparent; color: inherit; font: 600 13px/1 var(--font-base); cursor: pointer; }
+.rt-barra button:hover { background: var(--surface-default); }
+.rt-barra button:focus-visible { outline: 2px solid var(--typography-black); outline-offset: -2px; }
+.rt-msg { min-height: 140px; max-height: 220px; overflow: auto; padding: var(--spacing-small); font: 400 14px/20px var(--font-base); outline: none; }
+.rt-envio .rt-msg p { margin: 0 0 var(--spacing-tiny); font: inherit; }
+.rt-envio .rt-msg :is(ul, ol) { margin: 0 0 var(--spacing-tiny); padding: 0 0 0 var(--spacing-default); background: none; font: inherit; }

@@ -233,8 +233,9 @@
         'Quer que eu envie ao cliente?', [{ l: 'Enviar ao cliente', fn: enviarCliente }, { l: 'Só revisar', sec: true, fn: function () { E.oferta = null; add('', 'Certo, ficam salvas em Documentos.'); } }]);
     });
   }
-  function enviarCliente() {
+  function enviarCliente(revisado) {
     if (!E.guia) { gerarGuia(); return; }
+    if (revisado !== true && window.RETORNO) { window.RETORNO.enviarGuia({ emp: E.ctx }, function () { enviarCliente(true); }); return; }
     trabalha('Enviando por e-mail…', 900, function () {
       E.enviado = true; E.oferta = null; E.etapa = 'Concluída'; E.feitas = 10; pintaCtx();
       add('asst-ok', 'Enviei as guias para <b>contato@' + String(E.ctx || 'cliente').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/s+(ltda|me|sa|epp)/g, '').replace(/[^a-z0-9]+/g, '') + '.com.br</b>. O passo <b>Guias e envio ao cliente</b> foi marcado como feito.');
@@ -589,7 +590,10 @@
         return { l: a[0].replace(/<[^>]+>/g, '').trim(), sec: !!a[2], fn: function () {
           if (a[1] === 'ver') h.ver();
           else if (a[1] === 'desfaz') { h.desfaz(); tarefa = null; add('', 'Desfeito. <b>' + esc(nome) + '</b> voltou ao estado anterior.'); }
-          else trabalha('Um instante…', 700, function () { add('asst-ok', T[a[1]](nome)); if (h.avanca) h.avanca(a[1]); });
+          else {
+            var segue = function () { trabalha('Um instante…', 700, function () { add('asst-ok', T[a[1]](nome)); if (h.avanca) h.avanca(a[1]); }); };
+            if (a[1] === 'envia' && window.RETORNO) window.RETORNO.enviarGuia({ emp: nome, valor: 'R$ 1.208,10' }, segue); else segue();
+          }
         } };
       });
       var m = add('asst-ok', T.res(nome), acoes);

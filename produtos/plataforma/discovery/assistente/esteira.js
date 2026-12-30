@@ -425,7 +425,8 @@ function clique(ev, nome, ctx) {
   else if (alvo('[data-es-guia]')) { emiteGuia(a.getAttribute('data-es-guia'), nome, t, s, ctx); return true; }
   else if (alvo('[data-es-enviar]')) {
     var valor = a.getAttribute('data-es-enviar');
-    window.RETORNO.dialogo({ titulo: 'Enviar a guia ao cliente?', texto: ctx.emp + ' recebe a guia de ' + valor + ' e o vencimento.', campos: window.RETORNO.campo('Enviar por', ['E-mail', 'WhatsApp']), motivo: true, ok: 'Enviar guia' }, function (por) { window.RETORNO.aviso('Guia enviada', 'O cliente recebeu por ' + (por[0] || 'e-mail') + '.'); });
+    var perto = a.parentNode.parentNode.textContent.match(/vence em (\d{2}\/\d{2}\/\d{4})/);
+    window.RETORNO.enviarGuia({ emp: ctx.emp, valor: valor, venc: perto && perto[1] });
     return true;
   }
   else if (alvo('[data-es-retorno]')) { window.RETORNO.aviso(a.getAttribute('data-es-retorno'), 'Guia de ' + nome + '.'); return true; }

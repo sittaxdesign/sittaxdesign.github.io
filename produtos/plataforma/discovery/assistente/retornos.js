@@ -23,7 +23,7 @@
     function tecla(e) {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sai(); return; }
       if (e.key !== 'Tab') return;
-      var f = [].slice.call(v.querySelectorAll('button:not(:disabled), input')), k = f.indexOf(document.activeElement);
+      var f = [].slice.call(v.querySelectorAll('button:not(:disabled), input, [contenteditable="true"]')), k = f.indexOf(document.activeElement);
       e.preventDefault(); f[(k + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
     }
     v.__sai = sai;
@@ -56,7 +56,38 @@
     tm = setTimeout(some, 7000);
   }
   function campo(rotulo, itens) { return '<div class="rt-campo">' + rotulo + '<div class="rt-chips">' + itens.map(function (x) { return '<button type="button" aria-pressed="false">' + x + '</button>'; }).join('') + '</div></div>'; }
-  window.RETORNO = { dialogo: dialogo, aviso: aviso, campo: campo, fecha: fecha };
+  /* envio da guia ao cliente: canal, destinatário e mensagem editável com formatação. Todo "Enviar ao cliente" passa por aqui */
+  var CANAIS = ['E-mail', 'WhatsApp', 'Acessórias'];
+  var FORMATOS = [['bold', '<b>N</b>', 'Negrito'], ['italic', '<i>I</i>', 'Itálico'], ['underline', '<u>S</u>', 'Sublinhado'], ['insertUnorderedList', '• Lista', 'Lista com marcadores'], ['insertOrderedList', '1. Lista', 'Lista numerada'], ['removeFormat', 'Limpar', 'Limpar formatação']];
+  function txt(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+  function enviarGuia(o, fn) {
+    var emp = o.emp || 'o cliente';
+    var dominio = emp.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+(ltda|me|sa|epp)\b/g, '').replace(/[^a-z0-9]+/g, '') || 'cliente';
+    var para = { 'E-mail': 'financeiro@' + dominio + '.exemplo', 'WhatsApp': '(11) 90000-0000', 'Acessórias': 'Contatos do cliente no Acessórias' };
+    var msg = '<p>Olá!</p><p>Segue a guia' + (o.valor ? ' de <b>' + txt(o.valor) + '</b>' : '') + ' de ' + txt(emp) + ', referente a ' + txt(o.comp || 'novembro/2026') + '.' + (o.venc ? ' Vencimento: <b>' + txt(o.venc) + '</b>.' : '') + '</p><p>Qualquer dúvida, estamos à disposição.</p><p>Abraço,<br>Fernanda</p>';
+    var campos = '<div class="rt-campo">Enviar por<div class="rt-chips">' + CANAIS.map(function (c, i) { return '<button type="button" aria-pressed="' + !i + '">' + c + '</button>'; }).join('') + '</div></div>'
+      + '<label class="rt-campo">Para<input class="rt-para" type="text" value="' + txt(para['E-mail']) + '"></label>'
+      + '<div class="rt-campo"><span id="rt-msg-r">Mensagem</span><div class="rt-editor"><div class="rt-barra" role="toolbar" aria-label="Formatar a mensagem">' + FORMATOS.map(function (f) { return '<button type="button" data-fmt="' + f[0] + '" title="' + f[2] + '" aria-label="' + f[2] + '">' + f[1] + '</button>'; }).join('') + '</div><div class="rt-msg" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="rt-msg-r">' + msg + '</div></div></div>';
+    var canal, destino, mensagem;
+    dialogo({ titulo: 'Enviar a guia ao cliente?', texto: txt(emp) + ' recebe a guia' + (o.valor ? ' de ' + txt(o.valor) : '') + ' e o vencimento.', campos: campos, ok: 'Enviar guia' }, function (por) {
+      if (fn) fn();
+      aviso('Guia enviada', 'O cliente recebeu por ' + (por[0] || canal) + (mensagem.textContent.trim() ? ', com a sua mensagem.' : ', sem mensagem.'));
+    });
+    var v = document.querySelector('.rt-veu');
+    v.querySelector('.rt-dlg').classList.add('rt-envio');
+    destino = v.querySelector('.rt-para'); mensagem = v.querySelector('.rt-msg'); canal = 'E-mail';
+    v.querySelector('.rt-barra').addEventListener('mousedown', function (e) { e.preventDefault(); }); /* mantém a seleção do texto */
+    v.querySelector('.rt-barra').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-fmt]'); if (!b) return;
+      if (!mensagem.contains(window.getSelection().anchorNode)) mensagem.focus();
+      document.execCommand(b.getAttribute('data-fmt'), false, null);
+    });
+    v.querySelector('.rt-chips').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      canal = b.textContent; destino.value = para[canal]; destino.readOnly = canal === 'Acessórias';
+    });
+  }
+  window.RETORNO = { dialogo: dialogo, aviso: aviso, campo: campo, fecha: fecha, enviarGuia: enviarGuia };
   window.addEventListener('hashchange', function () { fecha(); var a = document.querySelector('.rt-convite'); if (a) a.remove(); });
 
   /* convite do assistente na tela inicial: aparece uma vez, por 6 segundos, sem abrir o painel */
