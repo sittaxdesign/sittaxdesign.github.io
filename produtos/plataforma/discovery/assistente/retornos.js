@@ -79,7 +79,7 @@
 
 /* leva as demais abas do protótipo para o padrão de cápsula, com a cor conforme o que cada uma pede */
 (function () {
-  var GRUPOS = '.tabs.nt-abas, .tabs.ach-abas, .tabs.av-tabs, #mt-abas, .ex-edita .tabs';
+  var GRUPOS = '.tabs.ach-abas, .tabs.av-tabs, #mt-abas, .ex-edita .tabs';
   function tom(g, t) {
     var n = (t.querySelector('.tab-n') || t.querySelector(':scope > span > span')), q = n ? parseInt(n.textContent, 10) : null, f = t.getAttribute('data-f'), s = t.getAttribute('data-s');
     if (g.id === 'mt-abas') return { pre: 'tm-r', rev: 'tm-a', aut: 'tm-v' }[f] || 'tm-n';
@@ -108,10 +108,19 @@
 
 /* risco vermelho na borda dos filtros críticos (o filtro é redesenhado a cada troca de aba) */
 (function () {
+  var medidas = new ResizeObserver(function (l) { l.forEach(function (e) { desenha(e.target); }); });
+  /* o traçado passa no meio das linhas de 1px que já cercam o filtro; só o primeiro tem os cantos redondos da faixa */
+  function desenha(b) {
+    var s = b.querySelector('.pv-risco'); if (!s || !b.offsetWidth) return;
+    var w = b.offsetWidth + 1, h = b.offsetHeight + 2, x = w - .5, y = h - .5, r = b === b.parentNode.firstElementChild ? 16.5 : 0;
+    s.setAttribute('width', w); s.setAttribute('height', h);
+    s.firstChild.setAttribute('d', 'M' + (r + .5) + ' .5H' + x + 'V' + y + 'H' + (r + .5) + (r ? 'A' + r + ' ' + r + ' 0 0 1 .5 ' + (y - r) + 'V' + (r + .5) + 'A' + r + ' ' + r + ' 0 0 1 ' + (r + .5) + ' .5' : 'H.5V.5') + 'Z');
+  }
   function risca() {
     document.querySelectorAll('#vis-resumo .rs-it.tom-c').forEach(function (b) {
       if (b.querySelector('.pv-risco')) return;
-      b.insertAdjacentHTML('beforeend', '<svg class="pv-risco" aria-hidden="true"><rect class="trilho"/><rect class="corre" pathLength="100"/></svg>');
+      b.insertAdjacentHTML('beforeend', '<svg class="pv-risco" aria-hidden="true"><path pathLength="100"/></svg>');
+      medidas.observe(b); desenha(b);
     });
   }
   new MutationObserver(risca).observe(document.body, { childList: true, subtree: true });
