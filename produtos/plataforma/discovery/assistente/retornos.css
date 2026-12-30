@@ -212,8 +212,8 @@ body.lay2 .pv-linha #vis-resumo button.rs-it:first-child[aria-pressed="true"]:no
 .rt-aviso .rt-x:focus-visible { outline: 2px solid var(--typography-black); outline-offset: 1px; }
 
 /* filtros críticos: o fundo pisca em vermelho claro */
-body.lay2 .pv-linha #vis-resumo .rs-it.tom-c:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { animation: pv-fundo 2.8s ease-in-out infinite; }
-@keyframes pv-fundo { 0%, 100% { background-color: transparent; } 50% { background-color: color-mix(in srgb, var(--surface-error-darker) 14%, var(--surface-default)); } }
+body.lay2 .pv-linha #vis-resumo .rs-it.tom-c:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { animation: pv-fundo 7s ease-in-out infinite; }
+@keyframes pv-fundo { 0%, 65%, 100% { background-color: transparent; } 82% { background-color: color-mix(in srgb, var(--surface-error-darker) 14%, var(--surface-default)); } }
 @media (prefers-reduced-motion: reduce) { body.lay2 .pv-linha #vis-resumo .rs-it.tom-c:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { animation: none; background-color: var(--surface-errorbox); } }
 body.lay2 .passo-card .tabs.nt-abas .tab > span:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { display: inline; height: auto; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: inherit; font: inherit; }
 body.lay2 .passo-card .tabs.nt-abas .tab > span:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______)::before, body.lay2 .passo-card .tabs.nt-abas .tab > span:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______)::after { content: none; }
