@@ -336,3 +336,6 @@ body.lay2 .btn-guia:not(.flut):not(#_):not(#__):not(#___):not(#____):not(#_____)
 .gd-card .gd-voz svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .gd-card .gd-voz:focus-visible { outline: 2px solid var(--typography-black); outline-offset: 2px; }
 .gd-card :is(.gd-n, .gd-x span):not(#_):not(#__) { white-space: nowrap; }
+/* botão do tour: borda acompanha a cor escolhida no seletor Tema (um pouco mais escura para aparecer sobre o fundo) */
+body.lay2 .btn-guia:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { border-color: color-mix(in srgb, var(--tema-cor) 75%, var(--typography-neutral)); }
+body.lay2 .btn-guia:not(#_):not(#__):not(#___):not(#____)::after { border-color: color-mix(in srgb, var(--tema-cor) 75%, var(--typography-neutral)); }
