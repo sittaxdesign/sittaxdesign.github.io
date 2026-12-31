@@ -357,9 +357,6 @@ body.lay2 [data-screen="01-inicio"] .mt-tab .mt-cab.fixo:not(#_):not(#__):not(#_
 body.lay2 [data-screen="01-inicio"] .mt-tab .mt-cab.fixo:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________)::before { box-shadow: inset 0 calc(-1 * var(--border-min)) 0 var(--borda-forte); }
 /* etiqueta do filtro no cabeçalho: mesma cor do card escolhido */
 body.lay2 [data-screen="01-inicio"] .mt-cab .ft-etq { display: inline-flex; align-items: center; gap: var(--spacing-tiny); height: 20px; margin-left: var(--spacing-small); padding: 0 var(--spacing-tiny); border: 0; border-radius: var(--radius-max); background: var(--surface-contrast); color: var(--typography-contrast); font: 600 12px/20px var(--font-base); white-space: nowrap; cursor: pointer; }
-body.lay2 [data-screen="01-inicio"] .mt-cab .ft-etq[data-f="pre"] { background: var(--surface-error-darker); }
-body.lay2 [data-screen="01-inicio"] .mt-cab .ft-etq[data-f="rev"] { background: var(--surface-warning); color: var(--typography-black); }
-body.lay2 [data-screen="01-inicio"] .mt-cab .ft-etq[data-f="aut"] { background: var(--typography-success-dark); }
 body.lay2 [data-screen="01-inicio"] .mt-cab .ft-etq:focus-visible { outline: 2px solid var(--typography-black); outline-offset: 2px; }
 /* abas por tipo de problema: a linha com a cor da criticidade fica sempre visível; a escolhida ganha fundo */
 body.lay2 [data-screen="01-inicio"] #vis-resumo .rs-it.tom-u { --tom: var(--surface-primary); --tom-t: var(--surface-tertiary); }
@@ -390,3 +387,16 @@ body.lay2 [data-screen="01-inicio"] .pv-linha > .rs-limpa:hover { background: va
 body.lay2 [data-screen="01-inicio"] .pv-linha > .rs-limpa:focus-visible { outline: 2px solid var(--typography-black); outline-offset: 2px; }
 body.lay2 [data-screen="01-inicio"] .pv-linha > .rs-limpa[hidden] { display: none; }
 body.lay2 [data-screen="01-inicio"] .pv-linha > .rs-limpa:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { align-self: stretch; height: auto; min-height: 0; margin: 0; }
+/* a etiqueta usa a mesma cor da aba escolhida e das tags */
+body.lay2 [data-screen="01-inicio"] .mt-cab .ft-etq[data-tom="c"] { background: var(--surface-error-darker); color: var(--typography-contrast); }
+body.lay2 [data-screen="01-inicio"] .mt-cab .ft-etq[data-tom="u"] { background: var(--surface-tertiary); color: var(--typography-contrast); }
+body.lay2 [data-screen="01-inicio"] .mt-cab .ft-etq[data-tom="a"] { background: var(--surface-warning-darker); color: var(--typography-contrast); }
+body.lay2 [data-screen="01-inicio"] .mt-cab .ft-etq[data-tom="n"] { background: var(--surface-neutral-darker); color: var(--typography-contrast); }
+body.lay2 [data-screen="01-inicio"] .mt-cab .ft-etq[data-tom="r"] { background: var(--typography-success-dark); color: var(--typography-contrast); }
+body.lay2 [data-screen="01-inicio"] .mt-cab .ft-etq[data-tom="z"] { background: var(--typography-news-dark); color: var(--typography-contrast); }
+body.lay2 [data-screen="01-inicio"] #vis-resumo .rs-it.tom-z { --tom: var(--typography-news); --tom-t: var(--typography-news-dark); }
+body.lay2 [data-screen="01-inicio"] #vis-resumo button.rs-it.tom-z[aria-pressed="true"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________) { background: var(--typography-news-dark); }
+/* tour: som só com ícone, à esquerda, na linha de Anterior e Próximo */
+.gd-card .gd-ac .gd-voz:not(#_):not(#__) { justify-content: center; flex: none; align-self: center; width: 36px; height: 36px; min-height: 0; margin: 0 auto 0 0; padding: 0; border-radius: var(--radius-max); }
+.gd-card .gd-ac .gd-voz[hidden]:not(#_):not(#__) { display: none; }
+.gd-card .gd-ac .gd-voz svg:not(#_):not(#__) { width: 18px; height: 18px; }
