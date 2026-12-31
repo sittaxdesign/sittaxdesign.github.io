@@ -361,3 +361,8 @@ body.lay2 [data-screen="01-inicio"] .mt-cab .ft-etq[data-f="pre"] { background: 
 body.lay2 [data-screen="01-inicio"] .mt-cab .ft-etq[data-f="rev"] { background: var(--surface-warning); color: var(--typography-black); }
 body.lay2 [data-screen="01-inicio"] .mt-cab .ft-etq[data-f="aut"] { background: var(--typography-success-dark); }
 body.lay2 [data-screen="01-inicio"] .mt-cab .ft-etq:focus-visible { outline: 2px solid var(--typography-black); outline-offset: 2px; }
+/* abas por tipo de problema: a linha com a cor da criticidade fica sempre visível; a escolhida ganha fundo */
+body.lay2 [data-screen="01-inicio"] #vis-resumo .rs-it.tom-u { --tom: var(--surface-primary); --tom-t: var(--surface-tertiary); }
+body.lay2 [data-screen="01-inicio"] #vis-resumo .rs-it.tom-n { --tom: var(--surface-neutral-darker); --tom-t: var(--typography-neutral-dark); }
+body.lay2 [data-screen="01-inicio"] #vis-resumo button.rs-it:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { box-shadow: inset 0 -3px 0 var(--tom); }
+body.lay2 [data-screen="01-inicio"] #vis-resumo button.rs-it[aria-pressed="true"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { background: color-mix(in srgb, var(--tom) 18%, var(--surface-default)); font-weight: 700; }
