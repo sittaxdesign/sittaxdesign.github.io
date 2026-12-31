@@ -325,7 +325,7 @@ body.lay2 .mt-lin .pv-ia i:not(#_) { color: var(--surface-primary); font-style: 
 .rt-envio .rt-msg :is(ul, ol) { margin: 0 0 var(--spacing-tiny); padding: 0 0 0 var(--spacing-default); background: none; font: inherit; }
 
 /* rodapé da etapa: Voltar e Avançar maiores */
-body.lay2 :is(.es .es-pe .es-acoes, .rodape-passo) > button:not(#_):not(#__):not(#___) { min-height: 56px; height: auto; padding: var(--spacing-small) var(--spacing-extra); font-size: 18px; line-height: 24px; font-weight: 700; border-radius: var(--radius-default); }
+body.lay2 :is(.es .es-pe .es-acoes, .rodape-passo) > button:not(#_):not(#__):not(#___) { min-height: 44px; height: auto; padding: var(--spacing-tiny) var(--spacing-medium); font-size: 15px; line-height: 20px; font-weight: 700; border-radius: var(--radius-default); }
 
 /* tour: botão "Fazer o tour" e narração no cartão */
 body.lay2 .btn-guia .bg-t:not(#_):not(#__):not(#___):not(#____) { max-width: 110px; }
@@ -352,3 +352,6 @@ body.lay2 [data-screen="01-inicio"] #visao-linhas:not(#_):not(#__):not(#___):not
 body.lay2 [data-screen="01-inicio"] .mt-lin:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) { border-bottom: var(--border-min) solid var(--border-dark); }
 body.lay2 .asst-form:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) { border: var(--border-min) solid var(--borda-forte); }
 body.lay2 [data-screen="01-inicio"] #visao-mais .vf-fim:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { border: solid var(--borda-forte); border-width: 0 var(--border-min) var(--border-min); }
+/* cabeçalho fixo na rolagem: uma só linha, no tom da tabela, de ponta a ponta */
+body.lay2 [data-screen="01-inicio"] .mt-tab .mt-cab.fixo:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________) { border-color: transparent; }
+body.lay2 [data-screen="01-inicio"] .mt-tab .mt-cab.fixo:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________):not(#___________)::before { box-shadow: inset 0 calc(-1 * var(--border-min)) 0 var(--borda-forte); }
